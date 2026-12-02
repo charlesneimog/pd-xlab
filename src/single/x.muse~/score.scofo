@@ -1,0 +1,66 @@
+BPM 80
+
+// Measure 1
+NOTE C4 2
+PTECH aeolian C4 2
+
+// Measure 2
+NOTE C5 2
+REST 1
+PTECH key_click Db4 0.333333
+PTECH key_click F4 0.333333
+PTECH key_click G4 0.333333
+
+// Measure 3
+REST 0.5
+NOTE B4 2.5
+REST 1
+
+// Measure 4
+NOTE Db4 2
+PTECH aeolian E4 2
+
+// Measure 5
+NOTE Bb4 2
+REST 1
+REST 0.5
+NOTE Gb5 2.5
+
+// Measure 6
+NOTE C4 1.5
+NOTE Db4 2.5
+
+// Measure 7
+NOTE B4 0.5
+NOTE A4 0.5
+NOTE Eb4 0.5
+NOTE F4 0.5
+
+// Measure 8
+REST 1
+NOTE F5 2
+PTECH key_click C4 0.333333
+PTECH key_click Db4 0.333333
+PTECH key_click B4 0.333333
+
+// Measure 9
+PTECH key_click A4 0.333333
+PTECH key_click D4 0.333333
+PTECH key_click E4 0.333333
+REST 1
+NOTE C4 1
+NOTE Db4 0.5
+NOTE C4 1
+
+// Measure 10
+NOTE Db4 0.5
+NOTE C4 0.333333
+NOTE Db4 0.333333
+NOTE C4 0.333333
+NOTE Ab4 2
+
+// Measure 11
+REST 4
+
+// Measure 12
+REST 4

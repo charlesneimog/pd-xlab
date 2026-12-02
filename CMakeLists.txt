@@ -214,7 +214,6 @@ target_include_directories(x.clarinet_tilde PRIVATE "${stk_SOURCE_DIR}/include")
 # │                Utils                 │
 # ╰──────────────────────────────────────╯
 pd_add_external(x.darray "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.darray.cpp")
-pd_add_external(x.cputime "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.cputime.cpp")
 
 # ╭──────────────────────────────────────╮
 # │                Reverb                │
@@ -235,6 +234,7 @@ add_library(zitarev1 STATIC "${zita-rev1_SOURCE_DIR}/source/pareq.cpp;${zita-rev
 set_target_properties(zitarev1 PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(zitarev1 PUBLIC "${zita-rev1_SOURCE_DIR}/source")
 pd_add_external(x.zita.rev~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.zita.rev~.cpp" LINK_LIBRARIES zitarev1)
+pd_add_external(x.supermassive~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.supermassive~.c")
 
 set(PYTHON OFF)
 cpmaddpackage("gh:charlesneimog/loris#master")
@@ -292,6 +292,7 @@ endif()
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.pv~" "${CMAKE_BINARY_DIR}/single/pv")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.mar~" "${CMAKE_BINARY_DIR}/single/mar")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.dragonfly~" "${CMAKE_BINARY_DIR}/single/dragonfly")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.mask~" "${CMAKE_BINARY_DIR}/single/mask")
 
 if(LINUX)
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.muse~" "${CMAKE_BINARY_DIR}/single/muse")
@@ -300,6 +301,7 @@ endif()
 # Collections maintained as part of xlab.
 if(NOT APPLE)
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/mutable" "${CMAKE_BINARY_DIR}/mutable")
+
 endif()
 
 if(NOT TARGET x.onsetsds_tilde)
@@ -307,6 +309,7 @@ if(NOT TARGET x.onsetsds_tilde)
                     "${CMAKE_CURRENT_SOURCE_DIR}/src/mir/onsetsds.c;${CMAKE_CURRENT_SOURCE_DIR}/src/mir/x.onsetsds~.c")
 endif()
 pd_add_external(x.yin~ "${CMAKE_CURRENT_SOURCE_DIR}/src/mir/x.yin~.c")
+pd_add_external(x.msgafter "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.msgafter.c")
 
 # ╭──────────────────────────────────────╮
 # │             DDDD Package             │
@@ -356,8 +359,8 @@ else()
             YES)
 
         # loris
-        pd_add_external(x.loris.anal "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.anal.cpp" LINK_LIBRARIES loris)
-        target_link_libraries(x.loris.anal PRIVATE lua)
+        pd_add_external(x.loris.analyzer "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.analyzer.cpp" LINK_LIBRARIES
+                        loris)
         pd_add_external(x.loris.dilate "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.dilate.cpp" LINK_LIBRARIES loris)
         pd_add_external(x.loris.morph "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.morph.cpp" LINK_LIBRARIES loris)
     endif()
@@ -400,7 +403,6 @@ add_dependencies(
     x.mar_tilde
     x.dragonfly_tilde
     x.besseldrum_tilde
-    # # mutable x.elements_tilde x.rings_tilde synth
     x.tsf_tilde)
 
 if(NOT EMSCRIPTEN)

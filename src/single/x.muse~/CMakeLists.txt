@@ -44,8 +44,11 @@ target_include_directories(musesampler_tilde PRIVATE include)
 if(PD_HEADER_PATH)
     target_include_directories(musesampler_tilde PRIVATE "${PD_HEADER_PATH}")
 endif()
-target_link_libraries(musesampler_tilde PRIVATE ${CMAKE_DL_LIBS} rt)
+find_package(Threads REQUIRED)
+target_link_libraries(musesampler_tilde PRIVATE ${CMAKE_DL_LIBS} rt Threads::Threads)
 add_dependencies(musesampler_tilde mscore)
+# Refresh the copy in the Pd package when the helper is rebuilt.
+set_property(TARGET musesampler_tilde APPEND PROPERTY LINK_DEPENDS "$<TARGET_FILE:mscore>")
 add_custom_command(
     TARGET musesampler_tilde
     POST_BUILD

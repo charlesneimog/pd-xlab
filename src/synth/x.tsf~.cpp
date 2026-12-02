@@ -75,8 +75,9 @@ static int tsf_tilde_pd_channel(t_float f) {
 
 // ─────────────────────────────────────
 static int tsf_tilde_atom_channel(int argc, t_atom *argv, int index, int fallback) {
-    if (argc <= index || argv[index].a_type != A_FLOAT)
+    if (argc <= index || argv[index].a_type != A_FLOAT) {
         return fallback;
+    }
 
     return tsf_tilde_pd_channel(atom_getfloat(argv + index));
 }
@@ -93,13 +94,15 @@ static void tsf_tilde_resolve_path(t_tsf_tilde *x, const char *filename, char *r
 
 // ─────────────────────────────────────
 static void tsf_tilde_initialize_channels(tsf *sf) {
-    if (!sf)
+    if (!sf) {
         return;
+    }
 
     int count = tsf_get_presetcount(sf);
 
-    if (count <= 0)
+    if (count <= 0) {
         return;
+    }
 
     for (int ch = 0; ch < 16; ++ch) {
         tsf_channel_set_presetindex(sf, ch, 0);
@@ -108,8 +111,9 @@ static void tsf_tilde_initialize_channels(tsf *sf) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_configure_soundfont(t_tsf_tilde *x, tsf *sf) {
-    if (!sf)
+    if (!sf) {
         return;
+    }
 
     tsf_set_output(sf, TSF_MONO, x->sample_rate, 0.0f);
 
@@ -162,8 +166,9 @@ static void tsf_tilde_open(t_tsf_tilde *x, t_symbol *s) {
     }
 
     // Safe to destroy after swapping.
-    if (old_sf)
+    if (old_sf) {
         tsf_close(old_sf);
+    }
 
     post("[x.tsf~] loaded %s (%d presets)", path, tsf_get_presetcount(new_sf));
 }
@@ -171,8 +176,9 @@ static void tsf_tilde_open(t_tsf_tilde *x, t_symbol *s) {
 // ─────────────────────────────────────
 
 static void tsf_tilde_list(t_tsf_tilde *x, t_symbol *, int argc, t_atom *argv) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     if (argc < 2 || argv[0].a_type != A_FLOAT || argv[1].a_type != A_FLOAT) {
         pd_error(x, "[x.tsf~] expected: pitch velocity [channel]");
@@ -202,14 +208,17 @@ static void tsf_tilde_list(t_tsf_tilde *x, t_symbol *, int argc, t_atom *argv) {
     if (velocity == 0) {
         // Find the most recently allocated matching note.
         for (int ch = 15; ch >= 0; --ch) {
-            if (!x->notes[ch].active)
+            if (!x->notes[ch].active) {
                 continue;
+            }
 
-            if (explicit_channel && ch != requested_channel)
+            if (explicit_channel && ch != requested_channel) {
                 continue;
+            }
 
-            if (std::fabs(x->notes[ch].pitch - pitch) > 0.0001f)
+            if (std::fabs(x->notes[ch].pitch - pitch) > 0.0001f) {
                 continue;
+            }
 
             tsf_channel_note_off(x->soundfont, ch, x->notes[ch].key);
             x->notes[ch].active = false;
@@ -223,8 +232,9 @@ static void tsf_tilde_list(t_tsf_tilde *x, t_symbol *, int argc, t_atom *argv) {
     int channel = -1;
 
     if (explicit_channel) {
-        if (!x->notes[requested_channel].active)
+        if (!x->notes[requested_channel].active) {
             channel = requested_channel;
+        }
     } else {
         for (int ch = 0; ch < 16; ++ch) {
             if (!x->notes[ch].active) {
@@ -287,8 +297,9 @@ static void tsf_tilde_channel(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_preset(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     int preset = static_cast<int>(f);
 
@@ -316,8 +327,9 @@ static void tsf_tilde_preset(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_program(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     int program = std::clamp(static_cast<int>(f), 0, 127);
 
@@ -337,8 +349,9 @@ static void tsf_tilde_program(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_drums(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     int program = std::clamp(static_cast<int>(f), 0, 127);
 
@@ -356,8 +369,9 @@ static void tsf_tilde_drums(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_bank(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     int bank = std::max(0, static_cast<int>(f));
 
@@ -372,8 +386,9 @@ static void tsf_tilde_bank(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_bankpreset(t_tsf_tilde *x, t_floatarg bank_f, t_floatarg program_f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     int bank = std::max(0, static_cast<int>(bank_f));
 
@@ -393,8 +408,9 @@ static void tsf_tilde_bankpreset(t_tsf_tilde *x, t_floatarg bank_f, t_floatarg p
 
 // ─────────────────────────────────────
 static void tsf_tilde_pan(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     float pan = std::clamp(static_cast<float>(f), 0.0f, 1.0f);
 
@@ -413,8 +429,9 @@ static void tsf_tilde_pan(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_volume(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     float volume = std::max(0.0f, static_cast<float>(f));
 
@@ -435,8 +452,9 @@ static void tsf_tilde_gain(t_tsf_tilde *x, t_floatarg f) {
 
     x->global_volume = gain;
 
-    if (!x->soundfont)
+    if (!x->soundfont) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -450,8 +468,9 @@ static void tsf_tilde_gain(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_pitchwheel(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     int value = std::clamp(static_cast<int>(f), 0, 16383);
 
@@ -472,8 +491,9 @@ static void tsf_tilde_pitchwheel(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_bend(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     float bend = std::clamp(static_cast<float>(f), -1.0f, 1.0f);
 
@@ -496,8 +516,9 @@ static void tsf_tilde_bend(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_pitchrange(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     float range = std::max(0.0f, static_cast<float>(f));
 
@@ -519,8 +540,9 @@ static void tsf_tilde_pitchrange(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_tuning(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -533,8 +555,9 @@ static void tsf_tilde_tuning(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_sustain(t_tsf_tilde *x, t_floatarg f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -552,8 +575,9 @@ static void tsf_tilde_sustain(t_tsf_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_cc(t_tsf_tilde *x, t_floatarg controller_f, t_floatarg value_f) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     int controller = std::clamp(static_cast<int>(controller_f), 0, 127);
 
@@ -572,8 +596,9 @@ static void tsf_tilde_cc(t_tsf_tilde *x, t_floatarg controller_f, t_floatarg val
 
 // ─────────────────────────────────────
 static void tsf_tilde_alloff(t_tsf_tilde *x) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -588,8 +613,9 @@ static void tsf_tilde_alloff(t_tsf_tilde *x) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_alloffall(t_tsf_tilde *x) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -604,8 +630,9 @@ static void tsf_tilde_alloffall(t_tsf_tilde *x) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_panic(t_tsf_tilde *x) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -618,8 +645,9 @@ static void tsf_tilde_panic(t_tsf_tilde *x) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_panicall(t_tsf_tilde *x) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -636,8 +664,9 @@ static void tsf_tilde_panicall(t_tsf_tilde *x) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_reset(t_tsf_tilde *x) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -685,8 +714,9 @@ static void tsf_tilde_voices(t_tsf_tilde *x) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_presets(t_tsf_tilde *x) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
     int count = tsf_get_presetcount(x->soundfont);
@@ -699,8 +729,9 @@ static void tsf_tilde_presets(t_tsf_tilde *x) {
 
 // ─────────────────────────────────────
 static void tsf_tilde_info(t_tsf_tilde *x) {
-    if (!tsf_tilde_has_soundfont(x))
+    if (!tsf_tilde_has_soundfont(x)) {
         return;
+    }
 
     std::lock_guard<std::mutex> lock(*x->mutex);
     int ch = x->channel;
@@ -762,8 +793,9 @@ static void *tsf_tilde_new(t_symbol *s) {
     x->channel = 0;
 
     x->sample_rate = static_cast<int>(sys_getsr());
-    if (x->sample_rate <= 0)
+    if (x->sample_rate <= 0) {
         x->sample_rate = 44100;
+    }
 
     x->max_voices = 256;
     x->global_volume = 1.0f;

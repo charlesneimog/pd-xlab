@@ -56,29 +56,45 @@ endif()
 # ╭──────────────────────────────────────╮
 # │              Resampler               │
 # ╰──────────────────────────────────────╯
-CPMAddPackage(
-    NAME libsamplerate
-    GITHUB_REPOSITORY libsndfile/libsamplerate
-    GIT_TAG 0.2.2
+cpmaddpackage(
+    NAME
+    libsamplerate
+    GITHUB_REPOSITORY
+    libsndfile/libsamplerate
+    GIT_TAG
+    0.2.2
     OPTIONS
-        "BUILD_SHARED_LIBS OFF"
-        "BUILD_TESTING OFF"
-        "LIBSAMPLERATE_EXAMPLES OFF"
-        "LIBSAMPLERATE_INSTALL OFF")
-
-# The static library is linked into the Pd module, which requires PIC on ELF platforms.
-set_target_properties(samplerate PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    "BUILD_SHARED_LIBS OFF"
+    "BUILD_TESTING OFF"
+    "LIBSAMPLERATE_EXAMPLES OFF"
+    "LIBSAMPLERATE_INSTALL OFF")
 
 # ╭──────────────────────────────────────╮
 # │              Pd Object               │
 # ╰──────────────────────────────────────╯
-pd_add_external(
-    x.mar~
-    "${CMAKE_CURRENT_SOURCE_DIR}/x.mar~.cpp"
-    LINK_LIBRARIES
-    AudioFile
-    SampleRate::samplerate)
+pd_add_external(x.mar~ "${CMAKE_CURRENT_SOURCE_DIR}/x.mar~.cpp" LINK_LIBRARIES AudioFile SampleRate::samplerate)
 pd_add_datafile(x.mar~ "${CMAKE_CURRENT_SOURCE_DIR}/x.mar~-help.pd")
+
+# The static library is linked into the Pd module, which requires PIC on ELF platforms.
+set_target_properties(samplerate PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(NOT EMSCRIPTEN)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(SNDFILE QUIET IMPORTED_TARGET sndfile)
+        pkg_check_modules(SOXR QUIET IMPORTED_TARGET soxr)
+    endif()
+    if(TARGET PkgConfig::SNDFILE)
+        target_compile_definitions(x.mar_tilde PRIVATE X_MAR_HAVE_SNDFILE)
+        target_link_libraries(x.mar_tilde PRIVATE PkgConfig::SNDFILE)
+        if(SNDFILE_VERSION VERSION_GREATER_EQUAL 1.1)
+            target_compile_definitions(x.mar_tilde PRIVATE X_MAR_HAVE_SNDFILE_MPEG)
+        endif()
+    endif()
+    if(TARGET PkgConfig::SOXR)
+        target_compile_definitions(x.mar_tilde PRIVATE X_MAR_HAVE_SOXR)
+        target_link_libraries(x.mar_tilde PRIVATE PkgConfig::SOXR)
+    endif()
+endif()
 
 file(GLOB audio_files "${CMAKE_CURRENT_SOURCE_DIR}/resources/*")
 pd_add_datafile(x.mar~ "${audio_files}")

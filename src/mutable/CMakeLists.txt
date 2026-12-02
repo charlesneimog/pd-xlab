@@ -50,8 +50,8 @@ add_library(elements STATIC ${ELEMENTS_SOURCES})
 target_compile_definitions(elements PUBLIC TEST=1 _USE_MATH_DEFINES=1)
 set_target_properties(elements PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-# Headers use paths relative to the repository root. Adding elements/dsp would
-# shadow the standard <string.h> with elements/dsp/string.h on macOS.
+# Headers use paths relative to the repository root. Adding elements/dsp would shadow the standard <string.h> with
+# elements/dsp/string.h on macOS.
 target_include_directories(elements PRIVATE ${eurorack_SOURCE_DIR})
 
 # ---- Compile definitions ----
@@ -83,3 +83,7 @@ set_target_properties(rings PROPERTIES POSITION_INDEPENDENT_CODE ON)
 pd_add_external(x.rings~ "${CMAKE_CURRENT_SOURCE_DIR}/x.rings~.cpp")
 target_link_libraries(x.rings_tilde PRIVATE rings)
 target_include_directories(x.rings_tilde SYSTEM PUBLIC ${eurorack_SOURCE_DIR})
+
+pd_add_external(x.resonance~ "${CMAKE_CURRENT_SOURCE_DIR}/x.resonance~.cpp")
+target_link_libraries(x.resonance_tilde PRIVATE rings)
+target_include_directories(x.resonance_tilde SYSTEM PRIVATE ${eurorack_SOURCE_DIR})

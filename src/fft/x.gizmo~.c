@@ -23,6 +23,9 @@
 #define GIZMO_MIN_RATIO 0.125
 #define GIZMO_MAX_RATIO 8.0
 
+static t_class *gizmo_tilde_class;
+
+// ─────────────────────────────────────
 typedef struct _gizmo_peak {
     int bin;
     double frequency; /* fractional FFT bin */
@@ -30,6 +33,7 @@ typedef struct _gizmo_peak {
     double rotation;  /* common phase correction for the region */
 } t_gizmo_peak;
 
+// ─────────────────────────────────────
 typedef struct _gizmo {
     t_object obj;
     t_float f;
@@ -51,41 +55,51 @@ typedef struct _gizmo {
     double env_floor;
 } t_gizmo;
 
-static t_class *gizmo_tilde_class;
-
+// ─────────────────────────────────────
 static double gizmo_tilde_clamp(double v, double lo, double hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_reset(t_gizmo *x) {
-    if (!x->ready)
+    if (!x->ready) {
         return;
+    }
     memset(x->input, 0, (size_t)x->n * sizeof(double));
     memset(x->output, 0, (size_t)x->n * sizeof(double));
-    for (int k = 0; k <= x->half; ++k)
+    for (int k = 0; k <= x->half; ++k) {
         x->previous_owner[k] = -1;
+    }
     x->pos = x->pending = x->previous_count = 0;
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_ratio(t_gizmo *x, t_floatarg f) {
-    if (isfinite(f) && f > 0)
+    if (isfinite(f) && f > 0) {
         x->ratio = (t_float)gizmo_tilde_clamp(f, GIZMO_MIN_RATIO, GIZMO_MAX_RATIO);
+    }
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_semitones(t_gizmo *x, t_floatarg f) {
-    if (isfinite(f))
+    if (isfinite(f)) {
         gizmo_tilde_ratio(x, (t_float)exp2(gizmo_tilde_clamp(f, -36, 36) / 12.0));
+    }
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_formant(t_gizmo *x, t_floatarg f) {
-    if (isfinite(f))
+    if (isfinite(f)) {
         x->formant = (t_float)gizmo_tilde_clamp(f, 0, 1);
+    }
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_latency(t_gizmo *x) {
     post("gizmo~: latency %d samples (FFT %d, hop %d)", x->n, x->n, x->hop);
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_release(t_gizmo *x) {
     free(x->input);
     free(x->output);
@@ -110,13 +124,13 @@ static void gizmo_tilde_release(t_gizmo *x) {
     x->ready = 0;
 }
 
+// ─────────────────────────────────────
 static int gizmo_tilde_allocate(t_gizmo *x) {
     size_t n = (size_t)x->n, b = (size_t)x->half + 1;
 #define GIZMO_ALLOC(member, count)                                                                 \
     do {                                                                                           \
         x->member = calloc((count), sizeof(*x->member));                                           \
-        if (!x->member)                                                                            \
-            return 0;                                                                              \
+        if (!x->member) return 0;                                                                  \
     } while (0)
     GIZMO_ALLOC(input, n);
     GIZMO_ALLOC(output, n);
@@ -157,6 +171,7 @@ static int gizmo_tilde_allocate(t_gizmo *x) {
     return 1;
 }
 
+// ─────────────────────────────────────
 /* In-place radix-2 complex FFT. Inverse includes 1/N normalization. */
 static void gizmo_tilde_fft(t_gizmo *x, double *re, double *im, int inverse) {
     for (int i = 0; i < x->n; ++i) {
@@ -194,38 +209,47 @@ static void gizmo_tilde_fft(t_gizmo *x, double *re, double *im, int inverse) {
     }
 }
 
+// ─────────────────────────────────────
 /* Four-neighbor peak picking, allowing endpoints and resolving flat ties. */
 static int gizmo_tilde_is_peak(const double *mag, int k, int half) {
-    if (mag[k] <= 0)
+    if (mag[k] <= 0) {
         return 0;
+    }
     for (int d = -2; d <= 2; ++d) {
         int j = k + d;
-        if (!d || j < 0 || j > half)
+        if (!d || j < 0 || j > half) {
             continue;
-        if (mag[j] > mag[k] || (mag[j] == mag[k] && j < k))
+        }
+        if (mag[j] > mag[k] || (mag[j] == mag[k] && j < k)) {
             return 0;
+        }
     }
     return 1;
 }
 
+// ─────────────────────────────────────
 /* Quadratic interpolation in log magnitude, as in L&D section 2.2. */
 static double gizmo_tilde_peak_frequency(const double *mag, int k, int half) {
-    if (k == 0 || k == half)
+    if (k == 0 || k == half) {
         return k;
+    }
     double a = log(fmax(mag[k - 1], 1e-30));
     double b = log(fmax(mag[k], 1e-30));
     double c = log(fmax(mag[k + 1], 1e-30));
     double d = a - 2.0 * b + c;
-    if (d >= -1e-12)
+    if (d >= -1e-12) {
         return k;
+    }
     return k + gizmo_tilde_clamp(0.5 * (a - c) / d, -0.5, 0.5);
 }
 
+// ─────────────────────────────────────
 static int gizmo_tilde_find_peaks(t_gizmo *x) {
     int count = 0;
     for (int k = 0; k <= x->half; ++k) {
-        if (!gizmo_tilde_is_peak(x->mag, k, x->half))
+        if (!gizmo_tilde_is_peak(x->mag, k, x->half)) {
             continue;
+        }
         x->peaks[count].bin = k;
         x->peaks[count].frequency = gizmo_tilde_peak_frequency(x->mag, k, x->half);
         ++count;
@@ -233,17 +257,20 @@ static int gizmo_tilde_find_peaks(t_gizmo *x) {
     return count;
 }
 
+// ─────────────────────────────────────
 /* Assign each bin to the closest peak, using midpoints as boundaries. */
 static void gizmo_tilde_regions(t_gizmo *x, int count) {
     int lo = 0;
     for (int p = 0; p < count; ++p) {
         int hi = p + 1 < count ? (x->peaks[p].bin + x->peaks[p + 1].bin) / 2 : x->half;
-        for (int k = lo; k <= hi; ++k)
+        for (int k = lo; k <= hi; ++k) {
             x->owner[k] = p;
+        }
         lo = hi + 1;
     }
 }
 
+// ─────────────────────────────────────
 /*
  * Eq. (5): theta[u] = theta[u-1] + delta_omega[u] * hop.
  * Previous-region lookup is a practical tracking heuristic, not specified
@@ -263,22 +290,27 @@ static void gizmo_tilde_update_phase(t_gizmo *x, int count, double ratio) {
     }
 }
 
+// ─────────────────────────────────────
 /* Linear interpolation of an amplitude envelope; constant extrapolation. */
 static double gizmo_tilde_envelope_value(const double *freq, const double *amp, int count,
                                          double k) {
-    if (count <= 0)
+    if (count <= 0) {
         return 0;
-    if (k <= freq[0])
+    }
+    if (k <= freq[0]) {
         return amp[0];
-    if (k >= freq[count - 1])
+    }
+    if (k >= freq[count - 1]) {
         return amp[count - 1];
+    }
     int lo = 0, hi = count - 1;
     while (hi - lo > 1) {
         int mid = lo + (hi - lo) / 2;
-        if (freq[mid] <= k)
+        if (freq[mid] <= k) {
             lo = mid;
-        else
+        } else {
             hi = mid;
+        }
     }
     double t = (k - freq[lo]) / (freq[hi] - freq[lo]);
     return amp[lo] + t * (amp[hi] - amp[lo]);
@@ -305,13 +337,15 @@ static void gizmo_tilde_envelope(t_gizmo *x, double ratio) {
         x->scratch = tmp;
     }
     double maxmag = 0;
-    for (int k = 0; k < b; ++k)
+    for (int k = 0; k < b; ++k) {
         maxmag = fmax(maxmag, x->smooth[k]);
+    }
     x->env_floor = fmax(1e-20, maxmag * 0.001);
     x->env_count = 0;
     for (int k = 1; k < x->half; ++k) {
-        if (x->smooth[k] < x->env_floor || !gizmo_tilde_is_peak(x->smooth, k, x->half))
+        if (x->smooth[k] < x->env_floor || !gizmo_tilde_is_peak(x->smooth, k, x->half)) {
             continue;
+        }
         int p = x->env_count++;
         x->env_x[p] = gizmo_tilde_peak_frequency(x->smooth, k, x->half);
         x->env_y[p] = x->smooth[k];
@@ -334,9 +368,11 @@ static void gizmo_tilde_envelope(t_gizmo *x, double ratio) {
     }
 }
 
+// ─────────────────────────────────────
 static double gizmo_tilde_formant_gain(t_gizmo *x, double src, double dst, double amount) {
-    if (amount <= 0 || x->env_count < 2)
+    if (amount <= 0 || x->env_count < 2) {
         return 1;
+    }
     double before = gizmo_tilde_envelope_value(x->env_x, x->env_y, x->env_count, src);
     double after = gizmo_tilde_envelope_value(x->env_warp, x->env_y, x->env_count, dst);
     double gain = fmax(after, x->env_floor) / fmax(before, x->env_floor);
@@ -344,10 +380,12 @@ static double gizmo_tilde_formant_gain(t_gizmo *x, double src, double dst, doubl
     return pow(gizmo_tilde_clamp(gain, 0.25, 4.0), amount);
 }
 
+// ─────────────────────────────────────
 /* Add to the positive-frequency spectrum without wrapping past Nyquist. */
 static void gizmo_tilde_add_bin(t_gizmo *x, int k, double re, double im) {
-    if (k < 0 || k > x->half)
+    if (k < 0 || k > x->half) {
         return;
+    }
     if (k == 0 || k == x->half) {
         /* Conjugate contributions meet at DC and Nyquist. */
         x->out_re[k] += 2.0 * re;
@@ -357,6 +395,7 @@ static void gizmo_tilde_add_bin(t_gizmo *x, int k, double re, double im) {
     }
 }
 
+// ─────────────────────────────────────
 /* Translate entire peak regions by a common fractional bin displacement. */
 static void gizmo_tilde_shift(t_gizmo *x, int count, double formant) {
     memset(x->out_re, 0, (size_t)x->n * sizeof(double));
@@ -381,8 +420,9 @@ static void gizmo_tilde_shift(t_gizmo *x, int count, double formant) {
                 }
                 int j = k + delta;
                 gizmo_tilde_add_bin(x, j, re * (1.0 - frac), im * (1.0 - frac));
-                if (frac > 0)
+                if (frac > 0) {
                     gizmo_tilde_add_bin(x, j + 1, re * frac, im * frac);
+                }
             }
         }
         lo = hi + 1;
@@ -394,6 +434,7 @@ static void gizmo_tilde_shift(t_gizmo *x, int count, double formant) {
     }
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_frame(t_gizmo *x) {
     double ratio = x->ratio, formant = x->formant;
     /* Center the FFT at the window midpoint (L&D section 1.1). */
@@ -403,20 +444,23 @@ static void gizmo_tilde_frame(t_gizmo *x) {
         x->im[j] = 0;
     }
     gizmo_tilde_fft(x, x->re, x->im, 0);
-    for (int k = 0; k <= x->half; ++k)
+    for (int k = 0; k <= x->half; ++k) {
         x->mag[k] = hypot(x->re[k], x->im[k]);
+    }
     int count = gizmo_tilde_find_peaks(x);
     if (!count) {
         x->previous_count = 0;
-        for (int k = 0; k <= x->half; ++k)
+        for (int k = 0; k <= x->half; ++k) {
             x->previous_owner[k] = -1;
+        }
         return;
     }
     gizmo_tilde_regions(x, count);
     gizmo_tilde_update_phase(x, count, ratio);
     x->env_count = 0;
-    if (formant > 0 && ratio != 1.0)
+    if (formant > 0 && ratio != 1.0) {
         gizmo_tilde_envelope(x, ratio);
+    }
     gizmo_tilde_shift(x, count, formant);
     gizmo_tilde_fft(x, x->out_re, x->out_im, 1);
     /* Hann analysis + rectangular synthesis: sum of overlapping Hann = O/2. */
@@ -434,6 +478,7 @@ static void gizmo_tilde_frame(t_gizmo *x) {
     x->previous_count = count;
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_process(t_gizmo *x, const t_sample *in, t_sample *out, int n) {
     if (!x->ready) {
         memset(out, 0, (size_t)n * sizeof(*out));
@@ -453,6 +498,7 @@ static void gizmo_tilde_process(t_gizmo *x, const t_sample *in, t_sample *out, i
     }
 }
 
+// ─────────────────────────────────────
 static t_int *gizmo_tilde_perform(t_int *w) {
     t_gizmo *x = (t_gizmo *)w[1];
     const t_sample *in = (const t_sample *)w[2];
@@ -461,21 +507,29 @@ static t_int *gizmo_tilde_perform(t_int *w) {
     return w + 5;
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_dsp(t_gizmo *x, t_signal **sp) {
     gizmo_tilde_reset(x);
     dsp_add(gizmo_tilde_perform, 4, x, sp[0]->s_vec, sp[1]->s_vec, sp[0]->s_n);
 }
 
+// ─────────────────────────────────────
 static void gizmo_tilde_free(t_gizmo *x) {
-    if (x->ratio_inlet)
+    if (x->ratio_inlet) {
         inlet_free(x->ratio_inlet);
-    if (x->outlet)
+    }
+    if (x->outlet) {
         outlet_free(x->outlet);
+    }
     gizmo_tilde_release(x);
 }
 
-static int gizmo_tilde_power_of_two(int n) { return n > 0 && !(n & (n - 1)); }
+// ─────────────────────────────────────
+static int gizmo_tilde_power_of_two(int n) {
+    return n > 0 && !(n & (n - 1));
+}
 
+// ─────────────────────────────────────
 static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     (void)s;
     t_gizmo *x = (t_gizmo *)pd_new(gizmo_tilde_class);
@@ -498,21 +552,24 @@ static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     x->reverse = x->owner = x->previous_owner = NULL;
     x->peaks = x->previous = NULL;
     x->env_x = x->env_y = x->env_warp = NULL;
-    if (argc > 0)
+    if (argc > 0) {
         gizmo_tilde_ratio(x, atom_getfloat(argv));
+    }
     if (argc > 1) {
         double v = atom_getfloat(argv + 1);
-        if (v >= 256 && v <= 32768 && v == floor(v) && gizmo_tilde_power_of_two((int)v))
+        if (v >= 256 && v <= 32768 && v == floor(v) && gizmo_tilde_power_of_two((int)v)) {
             x->n = (int)v;
-        else
+        } else {
             pd_error(x, "gizmo~: FFT size must be a power of two (256..32768); using 2048");
+        }
     }
     if (argc > 2) {
         double v = atom_getfloat(argv + 2);
-        if (v >= 4 && v <= 32 && v == floor(v) && gizmo_tilde_power_of_two((int)v))
+        if (v >= 4 && v <= 32 && v == floor(v) && gizmo_tilde_power_of_two((int)v)) {
             x->overlap = (int)v;
-        else
+        } else {
             pd_error(x, "gizmo~: overlap must be 4, 8, 16 or 32; using 4");
+        }
     }
     x->half = x->n / 2;
     x->mask = x->n - 1;
@@ -527,6 +584,7 @@ static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     return x;
 }
 
+// ─────────────────────────────────────
 void setup_x0x2egizmo_tilde(void) {
     gizmo_tilde_class =
         class_new(gensym("x.gizmo~"), (t_newmethod)gizmo_tilde_new, (t_method)gizmo_tilde_free,

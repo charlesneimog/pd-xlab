@@ -4,12 +4,9 @@
 
 ## Features
 
-- Pure Data external (`x.mar~`)
-- Audio format support:
-  - MP3 (via minimp3)
-  - WAV and AIFF (via AudioFile)
-  - FLAC (TODO)
-- High-quality resampling (via statically linked libsamplerate)
+- WAV, AIFF, FLAC, Ogg Vorbis, and MP3 playback
+- Automatic sample-rate conversion
+- Multichannel playback and a bang when the clip ends
 
 ## Building
 
@@ -17,6 +14,10 @@
 cmake . -B build
 cmake --build build
 ```
+
+Native builds use libsndfile for decoding and SoXR for resampling when CMake
+finds them through pkg-config. Bundled decoders and libsamplerate provide a
+fallback.
 
 ## Dependencies
 
