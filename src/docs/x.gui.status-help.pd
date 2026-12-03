@@ -1,8 +1,0 @@
-#N canvas 0 0 466 568 10;
-#X declare -lib xlab;
-#X obj 4 5 declare -lib xlab;
-#X obj 4 71 x.gui.status;
-#X obj 3 50 x.gui.status prototype;
-#X obj 4 93 x.gui.status stable;
-#X obj 4 108 x.gui.status deprecated;
-#X coords 0 568 1 567 620 220 0;

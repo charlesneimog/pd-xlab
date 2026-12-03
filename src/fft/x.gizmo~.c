@@ -5,13 +5,7 @@
  * fractional spectral translation and common phase rotation (Eq. 5).
  * Laroche & Dolson (1997): identity phase-locking.
  * Dudas (2002): optional, approximate floating-formant correction.
- * Not the proprietary Cycling '74 implementation.
  *
- * [gizmo~ ratio fft_size overlap]
- * defaults: 1, 2048, 4. Right inlet: pitch ratio (float).
- * Messages: ratio <float>, semitones <float>, formant <0..1>,
- *           reset, latency (reports samples via Pd console).
- * No external FFT library. No allocation in the DSP callback.
  */
 #include "m_pd.h"
 #include <math.h>
@@ -514,9 +508,6 @@ static void gizmo_tilde_dsp(t_gizmo *x, t_signal **sp) {
 
 // ─────────────────────────────────────
 static void gizmo_tilde_free(t_gizmo *x) {
-    if (x->ratio_inlet) {
-        inlet_free(x->ratio_inlet);
-    }
     if (x->outlet) {
         outlet_free(x->outlet);
     }
@@ -539,7 +530,6 @@ static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     x->f = 0;
     x->ratio = 1;
     x->formant = 0;
-    x->ratio_inlet = NULL;
     x->outlet = NULL;
     x->n = 2048;
     x->overlap = 4;
@@ -578,7 +568,6 @@ static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
         pd_free((t_pd *)x); /* invokes gizmo_tilde_free */
         return NULL;
     }
-    // x->ratio_inlet = inlet_new(&x->obj, &x->obj.ob_pd, &s_float, gensym("ratio"));
     x->outlet = outlet_new(&x->obj, &s_signal);
     return x;
 }

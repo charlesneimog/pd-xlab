@@ -380,8 +380,23 @@ file(GLOB_RECURSE LUA_DEPENDENCIES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR
 file(GLOB_RECURSE HELP_OBJECTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.pd")
 
 pd_add_datafile(xlab "${LUA_OBJECTS}")
-pd_add_datafile(xlab "${LUA_DEPENDENCIESJk}")
+pd_add_datafile(xlab "${LUA_DEPENDENCIES}")
+pd_add_datafile(xlab "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json")
+pd_add_datafile(xlab "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
 pd_add_datafile(xlab "${HELP_OBJECTS}")
+set(RESOURCE_HELP_PATCHES
+    resources/help/x.onsetsds~-help.pd
+    resources/x.clarinet~-help.pd
+    resources/x.conv~-help.pd
+    resources/x.fdn~-help.pd
+    resources/x.infinite.record~-help.pd
+    resources/x.kalman-help.pd
+    resources/x.lfreeze~-help.pd
+    resources/x.loris.dilate-help.pd
+    resources/x.loris.morph-help.pd
+    resources/x.nw.gverb~-help.pd
+    resources/x.zita.rev~-help.pd)
+pd_add_datafile(xlab "${RESOURCE_HELP_PATCHES}")
 
 # ╭──────────────────────────────────────╮
 # │             xlab library             │

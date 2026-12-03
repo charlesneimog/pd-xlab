@@ -1,0 +1,59 @@
+{
+    "arrays": {
+        "description": "Create and resize Pd arrays, and append, rotate, or sum their values."
+    },
+    "audio-analysis": {
+        "description": "Measure audio level and loudness, and classify signal windows as silent or active."
+    },
+    "documentation": {
+        "description": "Display object descriptions, status, inlets, outlets, arguments, methods, references, and technical notes in Pd help patches."
+    },
+    "granular-synthesis": {
+        "description": "Generate and play windowed grains from Pd arrays, with graphical control and options for spatialized playback."
+    },
+    "gui": {
+        "description": "Interact with Pd patches through graphical range selectors, plots, MIDI keyboards, and audio output controls."
+    },
+    "library": {
+        "description": "Load xlab and its bundled dependencies in Pd."
+    },
+    "loris": {
+        "description": "Analyze and visualize sinusoidal partials with Loris, transform and resynthesize sounds, and save or load partial data."
+    },
+    "microtonality": {
+        "description": "Build and analyze just-intonation tunings, microtonal chords, scales, and temperaments, and convert between pitch representations."
+    },
+    "music-analysis": {
+        "description": "Detect musical onsets, estimate the fundamental frequency of monophonic audio, and quantize onset intervals into rhythmic subdivisions."
+    },
+    "random": {
+        "description": "Generate smoothly varying pseudorandom values using Perlin noise."
+    },
+    "reverb": {
+        "description": "Apply algorithmic reverberation, early reflections, and modulated delay effects to audio."
+    },
+    "sampling": {
+        "description": "Load and play audio files, and record or play samples using Pd arrays."
+    },
+    "score-conversion": {
+        "description": "Convert MusicXML-derived score data into OpenScofo score text."
+    },
+    "sieves": {
+        "description": "Represent integer sets as sieve expressions, expand them into their members, and apply set operations such as union, intersection, and complement."
+    },
+    "spatial-audio": {
+        "description": "Simulate source distance and position audio using Ambisonics for speaker or binaural playback."
+    },
+    "spectral-processing": {
+        "description": "Transform audio through pitch shifting, convolution, spectral freezing, noise reduction, and masking reduction."
+    },
+    "statistics": {
+        "description": "Compute entropy, divergence, and distances from lists, arrays, or audio blocks, and smooth scalar data with a Kalman filter."
+    },
+    "synthesis": {
+        "description": "Generate sound through physical modeling, resonators, sampled instruments, and procedural sound synthesis."
+    },
+    "utilities": {
+        "description": "Support Pd patch workflows with CPU monitoring, file selection, gain control, sample editing, envelope and impulse generation, scheduled messages, and patch sizing."
+    }
+}

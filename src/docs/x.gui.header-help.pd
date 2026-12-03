@@ -1,5 +1,0 @@
-#N canvas 0 0 466 568 10;
-#X declare -lib xlab;
-#X obj 2 71 declare -lib xlab;
-#X obj 2 3 x.gui.header x.gizmo~ Spectral pitch shifting;
-#X coords 0 568 1 567 620 220 0;

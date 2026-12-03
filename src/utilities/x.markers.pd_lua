@@ -24,12 +24,24 @@ end
 -- ─────────────────────────────────────
 function markers:paint(g)
 	local width, height = self:get_size()
-	local length = self.table:length()
-
 	g:set_color(255, 255, 255)
 	g:fill_all()
 
-	if length < 2 then
+	local length = self.table and self.table:length()
+
+	if not length or length < 2 then
+		g:set_color(0, 0, 0)
+		g:draw_line(0, height / 2, width, height / 2, 1)
+
+		g:set_color(225, 0, 0)
+		g:draw_text("No table", 5, 5, width - 10, 10)
+
+		return
+	end
+
+	local length = self.table:length()
+
+	if not length or length < 2 then
 		return
 	end
 
