@@ -39,7 +39,6 @@ typedef struct _gizmo {
     t_float f;
     t_float ratio;
     t_float formant;
-    t_inlet *ratio_inlet;
     t_outlet *outlet;
 
     int n, half, hop, overlap, mask;
@@ -579,7 +578,7 @@ static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
         pd_free((t_pd *)x); /* invokes gizmo_tilde_free */
         return NULL;
     }
-    x->ratio_inlet = inlet_new(&x->obj, &x->obj.ob_pd, &s_float, gensym("ratio"));
+    // x->ratio_inlet = inlet_new(&x->obj, &x->obj.ob_pd, &s_float, gensym("ratio"));
     x->outlet = outlet_new(&x->obj, &s_signal);
     return x;
 }

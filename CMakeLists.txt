@@ -127,6 +127,7 @@ pd_add_external(x.conv~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.conv~.cpp" LINK_L
 # array
 pd_add_external(x.array.rotate "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.rotate.cpp")
 pd_add_external(x.array.sum "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.sum.cpp")
+pd_add_external(x.lufs~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.lufs~.c")
 
 # manipulations
 pd_add_external(x.infinite.record~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.infinite.record~.cpp")
@@ -248,6 +249,7 @@ target_include_directories(loris PRIVATE ${CMAKE_BINARY_DIR}/fftw-3.3.10/api)
 # freeze
 pd_add_external(x.gizmo~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.gizmo~.c")
 pd_add_external(x.lfreeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.lfreeze~.cpp" LINK_LIBRARIES loris)
+pd_add_external(x.depth~ "${CMAKE_CURRENT_SOURCE_DIR}/src/space/x.depth~.c")
 # Loris exposes std::auto_ptr in its Analyzer header (removed in C++17).
 set_target_properties(
     x.lfreeze_tilde

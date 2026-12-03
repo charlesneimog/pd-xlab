@@ -1,0 +1,121 @@
+{
+    "x.gizmo~": {
+        "description": "Real-time spectral pitch shifting with optional formant correction.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "ratio",
+                "type": "float",
+                "default": 1,
+                "min": 0.125,
+                "max": 8,
+                "description": "Initial pitch ratio. A ratio of 1 leaves the pitch unchanged, 2 transposes one octave up, and 0.5 transposes one octave down. Positive values are clamped to the supported range."
+            },
+            {
+                "name": "fft_size",
+                "type": "float",
+                "default": 2048,
+                "values": [256, 512, 1024, 2048, 4096, 8192, 16384, 32768],
+                "description": "FFT size in samples. Must be a power of two between 256 and 32768. Larger FFT sizes increase frequency resolution and processing latency. Invalid values fall back to 2048."
+            },
+            {
+                "name": "overlap",
+                "type": "float",
+                "default": 4,
+                "values": [4, 8, 16, 32],
+                "description": "Number of overlapping analysis frames. The hop size is the FFT size divided by the overlap. Larger values increase the frequency of spectral processing and CPU usage. Invalid values fall back to 4."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "signal",
+                "description": "Mono audio input. Also accepts the documented control messages."
+            },
+            {
+                "type": "float",
+                "description": "Pitch ratio, from 0.125 to 8. Equivalent to sending the ratio message to the left inlet."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "signal",
+                "description": "Mono pitch-shifted audio output."
+            }
+        ],
+        "methods": {
+            "ratio": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "min": 0.125,
+                        "max": 8
+                    }
+                ],
+                "description": "Sets the pitch ratio directly. Positive finite values are clamped to the supported range; zero, negative, and non-finite values are ignored."
+            },
+            "semitones": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "min": -36,
+                        "max": 36
+                    }
+                ],
+                "description": "Sets the pitch transposition in semitones using ratio = 2^(value/12). Positive values transpose upwards and negative values transpose downwards. Fractional semitones are supported. Values are clamped to -36 through +36 semitones."
+            },
+            "formant": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "amount",
+                        "type": "float",
+                        "min": 0,
+                        "max": 1,
+                        "default": 0
+                    }
+                ],
+                "description": "Sets the amount of approximate floating-formant correction. 0 disables correction and 1 applies the maximum amount. Intermediate values interpolate the strength of the correction."
+            },
+            "reset": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Clears the input and output buffers and resets spectral phase tracking. Does not change the pitch ratio, formant correction amount, FFT size, or overlap."
+            },
+            "latency": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Prints the nominal processing latency in samples, along with the FFT size and hop size, to the Pd console. The reported latency equals the FFT size. Does not output a message through the outlet."
+            }
+        },
+        "technical_notes": [
+            "Uses spectral peak detection, fractional spectral-region translation, and phase rotation with identity phase locking.",
+            "Uses an internal radix-2 FFT, Hann analysis window, and normalized overlap-add synthesis.",
+            "The FFT size and overlap can only be configured at creation time.",
+            "Nominal latency in milliseconds is 1000 * fft_size / sample_rate.",
+            "Frequency components shifted beyond Nyquist are discarded.",
+            "Formant correction is approximate and may be skipped when a suitable spectral envelope cannot be estimated.",
+            "No external FFT library is required, and no dynamic memory allocation is performed in the DSP callback."
+        ],
+        "references": [
+            {
+                "authors": "Laroche and Dolson",
+                "year": 1999,
+                "description": "Spectral peak regions, fractional spectral translation, and common phase rotation."
+            },
+            {
+                "authors": "Laroche and Dolson",
+                "year": 1997,
+                "description": "Identity phase locking."
+            },
+            {
+                "authors": "Dudas",
+                "year": 2002,
+                "description": "Floating-formant correction."
+            }
+        ]
+    }
+}
