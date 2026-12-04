@@ -7054,7 +7054,7 @@
         "technical_notes": [],
         "references": []
     },
-    "bhack.xml2scofo2": {
+    "bhack.xml2scofo": {
         "category": "score-conversion",
         "description": "Writes OpenScofo score text from MusicXML-derived dddd data.",
         "status": "experimental",
