@@ -29,7 +29,7 @@
 #X text 20 40 Measure audio level and loudness \, and classify signal windows as silent or active., f 100;
 #X obj 20 76 x.lufs~;
 #X text 220 76 Meters momentary loudness from a multichannel signal., f 68;
-#X obj 20 108 x.meter~;
+#X obj 20 108 x.meter~ -width 8 -height 120 -frames 20 -inchs 1;
 #X text 220 108 Displays an RMS meter for each channel of a multichannel signal., f 68;
 #X text 20 240 x.switch.control~, f 17;
 #X text 220 240 Classifies signal windows as silent or active. [Unavailable in this, f 68;
@@ -251,7 +251,7 @@
 #X text 20 805 Apply algorithmic reverberation \, early, f 49;
 #X text 20 825 reflections \, and modulated delay effects to, f 49;
 #X text 20 845 audio., f 49;
-#N canvas 0 0 268 232 sampling 0;
+#N canvas 0 0 682 240 sampling 1;
 #X text 20 16 Sampling, f 100;
 #X text 20 40 Load and play audio files \, and record or play samples using Pd arrays., f 100;
 #X obj 20 76 x.infinite.record~ \$0-readme-a;
@@ -269,7 +269,7 @@
 #N canvas 0 0 260 116 score-conversion 0;
 #X text 20 16 Score conversion, f 100;
 #X text 20 40 Convert MusicXML-derived score data into OpenScofo score text., f 100;
-#X obj 20 76 bhack.xml2scofo2;
+#X obj 20 76 bhack.xml2scofo;
 #X text 220 76 Writes OpenScofo score text from MusicXML-derived dddd data., f 68;
 #X restore 20 881 pd score-conversion;
 #X text 20 905 Convert MusicXML-derived score data into, f 49;

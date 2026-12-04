@@ -127,7 +127,10 @@ pd_add_external(x.conv~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.conv~.cpp" LINK_L
 # array
 pd_add_external(x.array.rotate "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.rotate.cpp")
 pd_add_external(x.array.sum "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.sum.cpp")
+pd_add_external(x.array.append "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.append.cpp")
 pd_add_external(x.lufs~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.lufs~.c")
+pd_add_external(x.ms2samp "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.ms2samp.c")
+pd_add_external(x.samp2ms "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.samp2ms.c")
 
 # manipulations
 pd_add_external(x.infinite.record~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.infinite.record~.cpp")
@@ -152,6 +155,11 @@ else()
     find_package(Boost CONFIG REQUIRED)
     target_link_libraries(x.besseldrum_tilde PRIVATE Boost::headers)
 endif()
+
+pd_add_external(x.clarinet~ "${CMAKE_CURRENT_SOURCE_DIR}/src/instruments/x.clarinet~.cpp" LINK_LIBRARIES stk)
+target_include_directories(x.clarinet_tilde PRIVATE "${stk_SOURCE_DIR}/include")
+
+pd_add_external(x.glass~ "${CMAKE_CURRENT_SOURCE_DIR}/src/instruments/x.glass~.c")
 
 # Memoria da Chuva
 pd_add_external(x.rain~ "${CMAKE_CURRENT_SOURCE_DIR}/src/others/x.rain~.cpp")
@@ -207,10 +215,6 @@ if(TARGET stk)
     endif()
 endif()
 
-pd_add_external(x.clarinet~ "${CMAKE_CURRENT_SOURCE_DIR}/src/instruments/x.clarinet~.cpp" LINK_LIBRARIES stk)
-
-target_include_directories(x.clarinet_tilde PRIVATE "${stk_SOURCE_DIR}/include")
-
 # ╭──────────────────────────────────────╮
 # │                Utils                 │
 # ╰──────────────────────────────────────╯
@@ -228,7 +232,6 @@ set_target_properties(
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
 pd_add_datafile(x.cloudseed.rev_tilde "${CLOUDSEED_LICENSE_FILE}")
-pd_add_datafile(x.cloudseed.rev_tilde "${CMAKE_CURRENT_SOURCE_DIR}/resources/x.cloudseed.rev~-help.pd")
 
 cpmaddpackage("gh:PelleJuul/zita-rev1#master")
 add_library(zitarev1 STATIC "${zita-rev1_SOURCE_DIR}/source/pareq.cpp;${zita-rev1_SOURCE_DIR}/source/reverb.cpp")
@@ -384,19 +387,6 @@ pd_add_datafile(xlab "${LUA_DEPENDENCIES}")
 pd_add_datafile(xlab "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json")
 pd_add_datafile(xlab "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
 pd_add_datafile(xlab "${HELP_OBJECTS}")
-set(RESOURCE_HELP_PATCHES
-    resources/help/x.onsetsds~-help.pd
-    resources/x.clarinet~-help.pd
-    resources/x.conv~-help.pd
-    resources/x.fdn~-help.pd
-    resources/x.infinite.record~-help.pd
-    resources/x.kalman-help.pd
-    resources/x.lfreeze~-help.pd
-    resources/x.loris.dilate-help.pd
-    resources/x.loris.morph-help.pd
-    resources/x.nw.gverb~-help.pd
-    resources/x.zita.rev~-help.pd)
-pd_add_datafile(xlab "${RESOURCE_HELP_PATCHES}")
 
 # ╭──────────────────────────────────────╮
 # │             xlab library             │
