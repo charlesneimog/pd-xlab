@@ -15,7 +15,7 @@
 
 #include "reverb_bb.h"
 
-#define OBJECT_NAME "x.nw.gverb~"
+#define OBJECT_NAME "x.rev.gverb~"
 
 // constant settings for the reverb algorithm
 #define ALLPASS_SHORT_DELAY_VALUES {142, 107, 379, 277}
@@ -340,7 +340,7 @@ static void gverb_free(t_gverb *x) {
     }
 }
 
-extern "C" void setup_x0x2enw0x2egverb_tilde(void) {
+extern "C" void setup_x0x2erev0x2egverb_tilde(void) {
     gverb_class = class_new(gensym(OBJECT_NAME), (t_newmethod)gverb_new, (t_method)gverb_free,
                             sizeof(t_gverb), CLASS_DEFAULT, A_DEFFLOAT, A_NULL);
 

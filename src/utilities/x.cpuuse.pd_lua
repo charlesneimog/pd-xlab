@@ -1,4 +1,4 @@
-local cputime = pd.Class:new():register("x.cputime")
+local cputime = pd.Class:new():register("x.cpuuse")
 
 -- ─────────────────────────────────────
 function cputime:initialize(_, args)

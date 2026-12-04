@@ -34,8 +34,9 @@ function header:initialize(_, args)
 	local title_width = #self.title * 18 * 0.65 + 80
 	local desc_width = #self.description * 11 * 0.65 + 20
 	local footer_width = #self.notice * 9 * 0.65 + self.author_width + 30
+	pd.post(desc_width)
 
-	local w = math.ceil(math.max(width, title_width, desc_width, footer_width))
+	local w = 500
 	local h = self.description == "" and 45 or 61
 
 	self:set_size(w, h)

@@ -345,7 +345,7 @@ static void supermassive_clear(t_supermassive *x) {
 // ─────────────────────────────────────
 static void supermassive_mode(t_supermassive *x, t_floatarg f) {
     if (!isfinite(f) || f < 0 || f > 19 || (float)(int)f != f || !sm_valid_mode((int)f)) {
-        pd_error(x, "[supermassive~] valid modes: 0, 2, 3, 4, 6, 19");
+        pd_error(x, "[x.rev.supermassive~] valid modes: 0, 2, 3, 4, 6, 19");
         return;
     }
 
@@ -422,7 +422,7 @@ static void supermassive_dsp(t_supermassive *x, t_signal **sp) {
 
         supermassive_clear(x);
         if (!memory)
-            pd_error(x, "[supermassive~] could not allocate delay lines");
+            pd_error(x, "[x.rev.supermassive~] could not allocate delay lines");
     }
 
     dsp_add(supermassive_perform, 6, x, sp[0]->s_vec, sp[1]->s_vec, sp[2]->s_vec, sp[3]->s_vec,
@@ -463,9 +463,9 @@ static void *supermassive_new(t_symbol *s, int argc, t_atom *argv) {
 static void supermassive_free(t_supermassive *x) { free(x->memory); }
 
 // ─────────────────────────────────────
-void setup_x0x2esupermassive_tilde(void) {
+void setup_x0x2erev0x2esupermassive_tilde(void) {
     supermassive_class =
-        class_new(gensym("x.supermassive~"), (t_newmethod)supermassive_new,
+        class_new(gensym("x.rev.supermassive~"), (t_newmethod)supermassive_new,
                   (t_method)supermassive_free, sizeof(t_supermassive), CLASS_DEFAULT, A_GIMME, 0);
 
     CLASS_MAINSIGNALIN(supermassive_class, t_supermassive, s);

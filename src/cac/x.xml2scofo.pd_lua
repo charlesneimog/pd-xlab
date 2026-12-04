@@ -1,4 +1,4 @@
-local xml2scofo = pd.Class:new():register("bhack.xml2scofo2")
+local xml2scofo = pd.Class:new():register("x.xml2scofo")
 local bhack = require("bhack")
 
 -- ─────────────────────────────────────

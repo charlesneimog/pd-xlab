@@ -2196,7 +2196,7 @@
     "x.array.rotate": {
         "category": "arrays",
         "description": "Shifts array values left and writes a list into the freed positions at the end.",
-        "status": "experimental",
+        "status": "stable",
         "arguments": [
             {
                 "name": "array",
@@ -3057,10 +3057,10 @@
         ],
         "references": []
     },
-    "x.cputime": {
+    "x.cpuuse": {
         "category": "utilities",
         "description": "Displays recent Pd process CPU time as a percentage.",
-        "status": "experimental",
+        "status": "stable",
         "arguments": [
             {
                 "name": "interval",
@@ -3245,7 +3245,7 @@
     "x.markers": {
         "category": "utilities",
         "description": "Displays an array and lets the user place visual markers over it.",
-        "status": "incomplet",
+        "status": "incomplete",
         "arguments": [],
         "inlets": [
             {
@@ -5707,7 +5707,7 @@
         "technical_notes": [],
         "references": []
     },
-    "x.fdn~": {
+    "x.rev.fdn~": {
         "category": "reverb",
         "description": "Reverberates a mono signal with an eight-delay feedback network.",
         "status": "experimental",
@@ -5869,10 +5869,10 @@
         ],
         "references": []
     },
-    "x.cloudseed.rev~": {
+    "x.rev.cloudseed~": {
         "category": "reverb",
         "description": "Runs the CloudSeed algorithmic reverb on stereo audio.",
-        "status": "experimental",
+        "status": "ai_generated",
         "arguments": [
             {
                 "name": "mix",
@@ -6003,7 +6003,7 @@
         ],
         "references": ["CloudSeedCore."]
     },
-    "x.nw.gverb~": {
+    "x.rev.gverb~": {
         "category": "reverb",
         "description": "Produces stereo reverberation from a mono input with a signal-rate decay control.",
         "status": "experimental",
@@ -6057,7 +6057,7 @@
         "technical_notes": [],
         "references": ["Nathan Wolek, nw.gverb~."]
     },
-    "x.supermassive~": {
+    "x.rev.supermassive~": {
         "category": "reverb",
         "description": "Applies a stereo modulated delay network for echoes and reverberation.",
         "status": "experimental",
@@ -6246,7 +6246,7 @@
         "technical_notes": [],
         "references": []
     },
-    "x.zita.rev~": {
+    "x.rev.zita~": {
         "category": "reverb",
         "description": "Produces stereo reverb from a mono input using zita-rev1.",
         "status": "experimental",
@@ -7054,7 +7054,7 @@
         "technical_notes": [],
         "references": []
     },
-    "bhack.xml2scofo": {
+    "x.xml2scofo": {
         "category": "score-conversion",
         "description": "Writes OpenScofo score text from MusicXML-derived dddd data.",
         "status": "experimental",

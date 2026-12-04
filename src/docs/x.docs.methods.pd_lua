@@ -9,15 +9,22 @@ end
 
 -- ─────────────────────────────────────
 local function rows(data)
-	local items = {}
-	for _, arg in ipairs(data.arguments or {}) do
-		local title = argument_signature(arg)
+	local items = {
+		{ title = "Creation arguments", section = true },
+	}
+	for index, arg in ipairs(data.arguments or {}) do
+		local title = index .. ". " .. argument_signature(arg)
 		if arg.default ~= nil then
 			local default = type(arg.default) == "table" and json.encode(arg.default) or tostring(arg.default)
 			title = title .. " = " .. default
 		end
 		items[#items + 1] = { title = title, description = arg.description }
 	end
+	if #items == 1 then
+		items[#items + 1] = { description = "None documented." }
+	end
+
+	items[#items + 1] = { title = "Methods (messages)", section = true }
 
 	local documented = data.methods or {}
 	local names = {}
@@ -26,22 +33,36 @@ local function rows(data)
 	end
 	table.sort(names)
 
+	if #names == 0 then
+		items[#items + 1] = { description = "None documented." }
+	end
+
 	for _, name in ipairs(names) do
 		local method = documented[name]
 		if type(method) == "string" then
 			method = { description = method }
 		end
 
-		local signature = name
+		local arguments = {}
 		for _, arg in ipairs(method.arguments or {}) do
-			signature = signature .. " <" .. argument_signature(arg) .. ">"
+			arguments[#arguments + 1] = "<" .. argument_signature(arg) .. ">"
+		end
+
+		local detail
+		if #arguments > 0 then
+			detail = "Arguments: " .. table.concat(arguments, " ")
 		end
 
 		local description = method.description or ""
 		if method.inlet then
 			description = "Inlet " .. method.inlet .. "\n" .. description
 		end
-		items[#items + 1] = { title = signature, description = description }
+		items[#items + 1] = {
+			title = name,
+			detail = detail,
+			description = description,
+			indent = 10,
+		}
 	end
 	return items
 end
@@ -49,7 +70,11 @@ end
 -- ─────────────────────────────────────
 function methods:initialize(_, args)
 	return doc.initialize(self, args, "Arguments and methods", rows, function(value)
-		return value.title, value.description
+		return value.title, value.description, false, {
+			section = value.section,
+			detail = value.detail,
+			indent = value.indent,
+		}
 	end)
 end
 

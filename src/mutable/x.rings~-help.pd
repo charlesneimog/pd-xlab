@@ -1,6 +1,6 @@
 #N canvas 0 0 466 568 10;
 #X declare -lib xlab;
-#X obj 316 215 declare -lib xlab;
+#X obj 394 243 declare -lib xlab;
 #N canvas 0 0 452 100 technical 0;
 #X obj 2 3 x.docs.technical x.rings~;
 #X restore 2 104 pd technical;
@@ -8,7 +8,7 @@
 #N canvas 0 0 462 100 references 0;
 #X obj 12 13 x.docs.references x.rings~;
 #X restore 2 122 pd references;
-#X obj 5 234 x.docs.methods x.rings~;
+#X obj 0 263 x.docs.methods x.rings~;
 #N canvas 0 0 458 101 inlets 0;
 #X obj 8 4 x.docs.inlets x.rings~;
 #X restore 2 68 pd inlets;
@@ -17,11 +17,11 @@
 #X obj 4 8 x.docs.outlets x.rings~;
 #X restore 2 86 pd outlets;
 #X f 13;
-#X obj 2 3 x.docs.header x.rings~;
-#X obj 352 66 x.docs.status x.rings~;
+#X obj 0 0 x.docs.header x.rings~;
+#X obj 430 63 x.docs.status x.rings~;
 #X obj 145 162 x.rings~;
 #X obj 145 185 dac~, f 8;
-#X obj 287 208 x.gui.dac;
+#X obj 366 236 x.gui.dac;
 #X obj 145 77 x.keyboard -lowc 4 -oct 1;
 #X connect 8 0 9 0;
 #X connect 8 1 9 1;

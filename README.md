@@ -25,7 +25,7 @@ Lua/Python objects, abstractions, and help patches:
 | --- | --- |
 | Utilities | `x.click`, `x.cputime`, `x.curve~`, `x.darray~` |
 | Statistics | `x.entropy`, `x.euclidean`, `x.kalman`, `x.kl` |
-| Audio | `x.tsf~`, `x.fdn~`, `x.freeze~`, `x.gain~` |
+| Audio | `x.tsf~`, `x.rev.fdn~`, `x.freeze~`, `x.gain~` |
 | Arrays | `x.array.rotate`, `x.array.invert`, `x.array.sum` |
 | Sets | `x.set.union`, `x.set.intersection` |
 | Just intonation | `x.ji.hexany`, `x.ji.mos` |
@@ -76,13 +76,13 @@ Compiled Pd objects and binaries will be available in the output directory (`bui
 
 ### CloudSeed reverb
 
-`[x.cloudseed.rev~]` uses the MIT-licensed DSP from
+`[x.rev.cloudseed~]` uses the MIT-licensed DSP from
 [Ghost Note Audio's CloudSeedCore](https://github.com/GhostNoteAudio/CloudSeedCore).
 CMake fetches a pinned source revision and builds it with `pd_add_external`:
 
 ```bash
 cmake -S . -B build
-cmake --build build --target x.cloudseed.rev_tilde
+cmake --build build --target x.rev.cloudseed_tilde
 ```
 
 Connect stereo audio to its two signal inputs; the two outputs are left/right.
@@ -92,7 +92,7 @@ It starts with Dark Plate and `DryOut` muted. Send `LateLineDecay 0.63` or
 0–1 scale. `param 28 0.63` uses the matching upstream index. `parameters` prints
 all 45 names, indices, current values, and scaled values in the Pd console.
 `clear` erases the tail; `reset` restores the starting preset and `mix 1`.
-See `x.cloudseed.rev~-help.pd` for a playable example. Supported sample rates
+See `x.rev.cloudseed~-help.pd` for a playable example. Supported sample rates
 are 8–192 kHz; core processing uses 32-bit floats in either Pd sample precision.
 This independent Pd integration is not a Ghost Note Audio product. Its MIT
 notice is included as `CloudSeedCore-LICENSE.txt` in the built package.

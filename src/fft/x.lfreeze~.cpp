@@ -18,7 +18,7 @@
 #include <Analyzer.h>
 #include <PartialList.h>
 
-#include "../shared/getargs.h"
+#include "../xlab.h"
 
 static t_class *lfreeze_tilde_class;
 
@@ -40,7 +40,9 @@ struct InterpValue {
     double step;
     bool geometric;
 
-    void advance() { value = geometric ? value * step : value + step; }
+    void advance() {
+        value = geometric ? value * step : value + step;
+    }
 };
 
 struct InterpNode {
@@ -111,10 +113,12 @@ class lfreeze_tilde {
     bool fadingOut{false};
 
     ~lfreeze_tilde() {
-        if (job)
+        if (job) {
             job->cancelled.store(true, std::memory_order_relaxed);
-        if (worker.joinable())
+        }
+        if (worker.joinable()) {
             worker.join();
+        }
     }
 };
 
@@ -320,8 +324,9 @@ static double lfreeze_tilde_synthesize_sample(lfreeze_tilde *x, double twopi_ove
         node.amp.advance();
         node.bw.advance();
     }
-    if (++x->samplesIntoFrame >= x->frameSize)
+    if (++x->samplesIntoFrame >= x->frameSize) {
         lfreeze_tilde_finalize_transition(x);
+    }
     return sample;
 }
 
@@ -331,21 +336,24 @@ static double lfreeze_tilde_synthesize_sample(lfreeze_tilde *x, double twopi_ove
 static bool lfreeze_tilde_render_loop(lfreeze_tilde *x, double sr,
                                       const std::atomic<bool> *cancelled = nullptr,
                                       size_t minimumSamples = 0) {
-    if (cancelled && cancelled->load(std::memory_order_relaxed))
+    if (cancelled && cancelled->load(std::memory_order_relaxed)) {
         return false;
+    }
     if (x->breakpoints.empty()) {
         x->loopBuffer.clear();
         return false;
     }
-    if (x->frameSize < 1 || !std::isfinite(sr) || sr <= 0)
+    if (x->frameSize < 1 || !std::isfinite(sr) || sr <= 0) {
         throw std::invalid_argument("invalid loop size or sample rate");
+    }
 
     const size_t baseFrames = x->breakpoints.size();
     const size_t baseSamples = size_t(x->frameSize) * baseFrames;
     const size_t repeats =
         minimumSamples > baseSamples ? 1 + (minimumSamples - 1) / baseSamples : 1;
-    if (repeats > std::numeric_limits<size_t>::max() / baseSamples)
+    if (repeats > std::numeric_limits<size_t>::max() / baseSamples) {
         throw std::length_error("rendered loop is too large");
+    }
     const size_t size = baseSamples * repeats;
     lfreeze_tilde_build_transitions(x);
 
@@ -355,26 +363,31 @@ static bool lfreeze_tilde_render_loop(lfreeze_tilde *x, double sr,
     x->breakpoints.reserve(renderedFrames);
     x->transitions.reserve(renderedFrames);
     for (size_t frame = baseFrames; frame < renderedFrames; ++frame) {
-        if (cancelled && cancelled->load(std::memory_order_relaxed))
+        if (cancelled && cancelled->load(std::memory_order_relaxed)) {
             return false;
+        }
         x->breakpoints.push_back(x->breakpoints[frame % baseFrames]);
         x->transitions.push_back(x->transitions[frame % baseFrames]);
     }
-    if (!lfreeze_tilde_close_phases(x, sr, cancelled))
+    if (!lfreeze_tilde_close_phases(x, sr, cancelled)) {
         return false;
+    }
 
     x->currentFrame = x->samplesIntoFrame = 0;
     x->currentPhases.clear();
-    for (const auto &node : x->breakpoints[0])
+    for (const auto &node : x->breakpoints[0]) {
         x->currentPhases.push_back(node.phase);
-    if (!x->randomState)
+    }
+    if (!x->randomState) {
         x->randomState = 1;
+    }
     lfreeze_tilde_prepare_transition(x);
     x->loopBuffer.resize(size);
     const double twopi_over_sr = (2.0 * M_PI) / sr;
     for (size_t i = 0; i < size; ++i) {
-        if ((i & 255) == 0 && cancelled && cancelled->load(std::memory_order_relaxed))
+        if ((i & 255) == 0 && cancelled && cancelled->load(std::memory_order_relaxed)) {
             return false;
+        }
         x->loopBuffer[i] = static_cast<t_sample>(lfreeze_tilde_synthesize_sample(x, twopi_over_sr));
     }
     x->loopPosition = 0;
@@ -432,8 +445,9 @@ static void lfreeze_tilde_render_job(RenderJob *job) {
         // At least four seconds keeps each persistent partial's phase-closing
         // correction within 0.125 Hz, including short single-frame freezes.
         if (lfreeze_tilde_render_loop(&renderer, job->sampleRate, &job->cancelled,
-                                      static_cast<size_t>(std::ceil(4 * job->sampleRate))))
+                                      static_cast<size_t>(std::ceil(4 * job->sampleRate)))) {
             job->loop.swap(renderer.loopBuffer);
+        }
     } catch (const std::exception &error) {
         std::snprintf(job->error, sizeof(job->error), "%s", error.what());
     } catch (...) {
@@ -448,8 +462,9 @@ static void lfreeze_tilde_tick(lfreeze_tilde *x) {
             clock_delay(x->clock, 5);
             return;
         }
-        if (x->worker.joinable())
+        if (x->worker.joinable()) {
             x->worker.join();
+        }
         if (x->job->generation == x->generation && !x->job->cancelled.load()) {
             if (x->job->error[0]) {
                 pd_error(x, "[x.lfreeze~] %s", x->job->error);
@@ -465,8 +480,9 @@ static void lfreeze_tilde_tick(lfreeze_tilde *x) {
         }
         x->job.reset();
     }
-    if (!x->renderPending)
+    if (!x->renderPending) {
         return;
+    }
     x->renderPending = false;
     try {
         lfreeze_tilde_analyze(x, x->sampleRate);
@@ -492,8 +508,9 @@ static void lfreeze_tilde_tick(lfreeze_tilde *x) {
 static void lfreeze_tilde_cancel_render(lfreeze_tilde *x) {
     ++x->generation;
     x->renderPending = false;
-    if (x->job)
+    if (x->job) {
         x->job->cancelled.store(true, std::memory_order_relaxed);
+    }
 }
 
 // ─────────────────────────────────────
@@ -582,8 +599,9 @@ static t_int *lfreeze_tilde_perform(t_int *w) {
             std::copy_n(x->loopBuffer.data() + x->loopPosition, count, out + offset);
             offset += static_cast<int>(count);
             x->loopPosition += count;
-            if (x->loopPosition == x->loopBuffer.size())
+            if (x->loopPosition == x->loopBuffer.size()) {
                 x->loopPosition = 0;
+            }
         }
         return w + 5;
     }
@@ -605,8 +623,9 @@ static t_int *lfreeze_tilde_perform(t_int *w) {
         }
 
         double sample = x->loopBuffer[x->loopPosition++];
-        if (x->loopPosition == x->loopBuffer.size())
+        if (x->loopPosition == x->loopBuffer.size()) {
             x->loopPosition = 0;
+        }
         if (x->fadingIn) {
             x->fadeGain = double(x->fadeCounter) / x->fadeSamples;
             if (++x->fadeCounter >= x->fadeSamples) {
@@ -682,8 +701,9 @@ static void *lfreeze_tilde_new(t_symbol *s, int argc, t_atom *argv) {
 
 // ─────────────────────────────────────
 static void lfreeze_tilde_free(lfreeze_tilde *x) {
-    if (x->clock)
+    if (x->clock) {
         clock_free(x->clock);
+    }
     x->~lfreeze_tilde();
 }
 

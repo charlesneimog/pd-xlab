@@ -441,8 +441,8 @@ static void *fdn_tilde_new(t_symbol *s, int argc, t_atom *argv) {
 static void fdn_tilde_free(t_fdn_tilde *x) { outlet_free(x->x_out); }
 
 // ─────────────────────────────────────
-extern "C" void setup_x0x2efdn_tilde(void) {
-    fdn_class = class_new(gensym("x.fdn~"), (t_newmethod)fdn_tilde_new, (t_method)fdn_tilde_free,
+extern "C" void setup_x0x2erev0x2efdn_tilde(void) {
+    fdn_class = class_new(gensym("x.rev.fdn~"), (t_newmethod)fdn_tilde_new, (t_method)fdn_tilde_free,
                           sizeof(t_fdn_tilde), CLASS_DEFAULT, A_GIMME, 0);
 
     CLASS_MAINSIGNALIN(fdn_class, t_fdn_tilde, f);

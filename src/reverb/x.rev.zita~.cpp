@@ -118,9 +118,9 @@ static void zita_tilde_free(t_zita_tilde *x) {
 }
 
 // ─────────────────────────────────────
-extern "C" void setup_x0x2ezita0x2erev_tilde(void) {
+extern "C" void setup_x0x2erev0x2ezita_tilde(void) {
     zita_class =
-        class_new(gensym("x.zita.rev~"), (t_newmethod)zita_tilde_new, (t_method)zita_tilde_free,
+        class_new(gensym("x.rev.zita~"), (t_newmethod)zita_tilde_new, (t_method)zita_tilde_free,
                   sizeof(t_zita_tilde), CLASS_DEFAULT, A_GIMME, 0);
 
     CLASS_MAINSIGNALIN(zita_class, t_zita_tilde, f);

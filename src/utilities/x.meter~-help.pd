@@ -1,6 +1,6 @@
 #N canvas 0 0 466 568 10;
 #X declare -lib xlab;
-#X obj 316 215 declare -lib xlab;
+#X obj 394 243 declare -lib xlab;
 #N canvas 0 0 452 100 technical 0;
 #X obj 2 3 x.docs.technical x.meter~;
 #X restore 2 104 pd technical;
@@ -8,7 +8,7 @@
 #N canvas 0 0 462 100 references 0;
 #X obj 12 13 x.docs.references x.meter~;
 #X restore 2 122 pd references;
-#X obj 5 234 x.docs.methods x.meter~;
+#X obj 0 263 x.docs.methods x.meter~;
 #N canvas 0 0 458 101 inlets 0;
 #X obj 8 4 x.docs.inlets x.meter~;
 #X restore 2 68 pd inlets;
@@ -17,8 +17,8 @@
 #X obj 4 8 x.docs.outlets x.meter~;
 #X restore 2 86 pd outlets;
 #X f 13;
-#X obj 2 3 x.docs.header x.meter~;
-#X obj 352 66 x.docs.status x.meter~;
+#X obj 0 0 x.docs.header x.meter~;
+#X obj 430 63 x.docs.status x.meter~;
 #X obj 113 98 x.meter~ -width 8 -height 120 -frames 20 -inchs 1;
 #X obj 113 72 adc~ 1;
 #X obj 172 86 osc~ 440;
@@ -28,9 +28,9 @@
 #X obj 291 117 *~;
 #X obj 347 86 osc~ 0.7;
 #X obj 172 149 snake~ in 2;
-#X obj 288 208 x.gui.dac;
+#X obj 366 236 x.gui.dac;
 #X obj 172 171 x.meter~ -width 8 -height 50 -frames 20 -inchs 2;
-#X obj 267 211 x.gui.step 1;
+#X obj 345 238 x.docs.step 1;
 #X connect 9 0 8 0;
 #X connect 10 0 11 0;
 #X connect 11 0 16 0;

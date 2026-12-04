@@ -7,6 +7,7 @@ local states = {
 	stable = { "Stable", 21, 128, 61 },
 	deprecated = { "Deprecated", 185, 28, 28 },
 	incomplete = { "Incomplete", 180, 83, 9 },
+	ai_generated = { "Vibe Coded", 8, 145, 178 },
 }
 
 -- ─────────────────────────────────────

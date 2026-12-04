@@ -7,7 +7,7 @@
 #N canvas 0 0 462 100 references 0;
 #X obj 12 13 x.docs.references x.grainer~;
 #X restore 2 122 pd references;
-#X obj 5 236 x.docs.methods x.grainer~;
+#X obj 0 263 x.docs.methods x.grainer~;
 #N canvas 0 0 458 101 inlets 0;
 #X obj 8 4 x.docs.inlets x.grainer~;
 #X restore 2 68 pd inlets;
@@ -16,9 +16,9 @@
 #X obj 4 8 x.docs.outlets x.grainer~;
 #X restore 2 86 pd outlets;
 #X f 13;
-#X obj 2 3 x.docs.header x.grainer~;
-#X obj 352 66 x.docs.status x.grainer~;
-#X obj 326 215 declare -lib xlab;
+#X obj 0 0 x.docs.header x.grainer~;
+#X obj 430 63 x.docs.status x.grainer~;
+#X obj 394 243 declare -lib xlab;
 #N canvas 0 50 450 250 (subpatch) 0;
 #X array in 391011 float 4;
 #A color 0;
@@ -48,7 +48,7 @@
 #X connect 5 0 2 0;
 #X coords 0 -1 1 1 96 68 2 100 100;
 #X restore 6 157 pd config;
-#X obj 297 208 x.gui.dac;
+#X obj 366 236 x.gui.dac;
 #X msg 324 101 read -resize piano.wav in;
 #X obj 110 172 x.grainer~ 2, f 18;
 #X msg 110 72 audio_table in \, envelope_table hann \, gap_random_deviation 0.05 \, start_position_random_deviation 8, f 32;

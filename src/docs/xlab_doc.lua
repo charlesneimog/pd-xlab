@@ -1,4 +1,9 @@
 local doc = {}
+local width = 500
+local fontsize = 10
+local line_height = 13
+local row_gap = 9
+local section_gap = 14
 local json_ok, json = pcall(require, "dkjson")
 
 local directory = debug.getinfo(1, "S").source:match("^@(.+[/\\])") or "./"
@@ -157,7 +162,7 @@ function doc.initialize(self, args, title, field, formatter)
 	end
 
 	self.title = title
-	self.width = math.max(120, math.floor(tonumber(args[2]) or 420))
+	self.width = width
 	self.rows = {}
 
 	local items = (type(field) == "function" and field(data) or data[field]) or {}
@@ -166,7 +171,7 @@ function doc.initialize(self, args, title, field, formatter)
 		return false
 	end
 
-	local h = 29
+	local h = 25
 
 	for index, value in ipairs(items) do
 		if type(value) ~= "string" and type(value) ~= "table" then
@@ -174,17 +179,31 @@ function doc.initialize(self, args, title, field, formatter)
 			return false
 		end
 
-		local heading, description, bullet = formatter(value, index)
+		local heading, description, bullet, options = formatter(value, index)
+		options = type(options) == "table" and options or {}
 		local x = bullet and 21 or 10
+		local section = options.section == true
+		local body_x = x + (options.indent or 0)
+		if section then
+			x = 10
+			body_x = x
+		end
+
 		local row = {
-			heading = wrap(heading, self.width - x - 10, 12),
-			description = wrap(description, self.width - x - 10, 11),
+			heading = wrap(heading, self.width - x - 10, fontsize),
+			detail = wrap(options.detail, self.width - body_x - 10, fontsize),
+			description = wrap(description, self.width - body_x - 10, fontsize),
 			bullet = bullet,
+			section = section,
 			x = x,
+			body_x = body_x,
 		}
 
-		if #row.heading + #row.description > 0 then
-			h = h + #row.heading * 15 + #row.description * 14 + 9
+		local lines = #row.heading + #row.detail + #row.description
+		if lines > 0 then
+			row.top_gap = section and #self.rows > 0 and section_gap or 0
+			row.height = lines * line_height + row_gap
+			h = h + row.height + row.top_gap
 			self.rows[#self.rows + 1] = row
 		end
 	end
@@ -200,7 +219,6 @@ end
 -- ─────────────────────────────────────
 function doc.paint(self, g)
 	local w, h = self:get_size()
-	local fontsize = 10
 
 	g:set_color(255, 255, 255)
 	g:fill_rect(0, 0, w, h)
@@ -218,30 +236,54 @@ function doc.paint(self, g)
 	end
 
 	for i, row in ipairs(self.rows) do
-		g:set_color(101, 79, 240)
+		if row.section then
+			y = y + row.top_gap
 
-		if row.bullet then
-			g:fill_rect(10, y + 4, 4, 4)
+			-- The main title already separates the first section.
+			if i > 1 then
+				g:set_color(181, 168, 245)
+				g:fill_rect(10, y, w - 20, 1)
+			end
+
+			g:set_color(101, 79, 240)
+			local text_y = y + 5
+			for _, line in ipairs(row.heading) do
+				g:draw_text(line, row.x, text_y, w - row.x - 10, fontsize)
+				text_y = text_y + line_height
+			end
+			y = y + row.height
+		else
+			g:set_color(101, 79, 240)
+
+			if row.bullet then
+				g:fill_rect(10, y + 4, 4, 4)
+			end
+
+			for _, line in ipairs(row.heading) do
+				g:draw_text(line, row.x, y, w - row.x - 10, fontsize)
+				y = y + line_height
+			end
+
+			g:set_color(85, 85, 85)
+			for _, line in ipairs(row.detail) do
+				g:draw_text(line, row.body_x, y, w - row.body_x - 10, fontsize)
+				y = y + line_height
+			end
+
+			g:set_color(0, 0, 0)
+			for _, line in ipairs(row.description) do
+				g:draw_text(line, row.body_x, y, w - row.body_x - 10, fontsize)
+				y = y + line_height
+			end
+
+			local next_row = self.rows[i + 1]
+			if next_row and not next_row.section then
+				g:set_color(220, 220, 220)
+				g:fill_rect(10, y + 3, w - 20, 1)
+			end
+
+			y = y + row_gap
 		end
-
-		for _, line in ipairs(row.heading) do
-			g:draw_text(line, row.x, y, w - row.x - 10, fontsize)
-			y = y + 13
-		end
-
-		g:set_color(0, 0, 0)
-
-		for _, line in ipairs(row.description) do
-			g:draw_text(line, row.x, y, w - row.x - 10, fontsize)
-			y = y + 13
-		end
-
-		if i < #self.rows then
-			g:set_color(220, 220, 220)
-			g:fill_rect(10, y + 3, w - 20, 1)
-		end
-
-		y = y + 9
 	end
 end
 

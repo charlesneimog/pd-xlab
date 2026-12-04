@@ -9,6 +9,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(IAMCHARLES "Use local checkouts for packages that are not stored in pd-xlab" OFF)
 
+if(PD_OUTPUT_PATH)
+    get_filename_component(PD_OUTPUT_PATH "${PD_OUTPUT_PATH}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
+else()
+    set(PD_OUTPUT_PATH "${CMAKE_BINARY_DIR}/xlab")
+endif()
+
 # ╭──────────────────────────────────────╮
 # │                FLAGS                 │
 # ╰──────────────────────────────────────╯
@@ -127,16 +133,15 @@ pd_add_external(x.conv~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.conv~.cpp" LINK_L
 # array
 pd_add_external(x.array.rotate "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.rotate.cpp")
 pd_add_external(x.array.sum "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.sum.cpp")
-pd_add_external(x.array.append "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.append.cpp")
 pd_add_external(x.lufs~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.lufs~.c")
 pd_add_external(x.ms2samp "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.ms2samp.c")
 pd_add_external(x.samp2ms "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.samp2ms.c")
 
 # manipulations
 pd_add_external(x.infinite.record~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.infinite.record~.cpp")
-pd_add_external(x.fdn~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.fdn~.cpp")
+pd_add_external(x.rev.fdn~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.rev.fdn~.cpp")
 set_target_properties(
-    x.fdn_tilde
+    x.rev.fdn_tilde
     PROPERTIES CXX_STANDARD 17
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
@@ -224,21 +229,21 @@ pd_add_external(x.darray "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.darray.cpp
 # │                Reverb                │
 # ╰──────────────────────────────────────╯
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/CloudSeedCore.cmake")
-pd_add_external(x.cloudseed.rev~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.cloudseed.rev~.cpp" TARGET
-                x.cloudseed.rev_tilde LINK_LIBRARIES cloudseedcore)
+pd_add_external(x.rev.cloudseed~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.rev.cloudseed~.cpp" TARGET
+                x.rev.cloudseed_tilde LINK_LIBRARIES cloudseedcore)
 set_target_properties(
-    x.cloudseed.rev_tilde
+    x.rev.cloudseed_tilde
     PROPERTIES CXX_STANDARD 14
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
-pd_add_datafile(x.cloudseed.rev_tilde "${CLOUDSEED_LICENSE_FILE}")
+pd_add_datafile(x.rev.cloudseed_tilde "${CLOUDSEED_LICENSE_FILE}")
 
 cpmaddpackage("gh:PelleJuul/zita-rev1#master")
 add_library(zitarev1 STATIC "${zita-rev1_SOURCE_DIR}/source/pareq.cpp;${zita-rev1_SOURCE_DIR}/source/reverb.cpp")
 set_target_properties(zitarev1 PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(zitarev1 PUBLIC "${zita-rev1_SOURCE_DIR}/source")
-pd_add_external(x.zita.rev~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.zita.rev~.cpp" LINK_LIBRARIES zitarev1)
-pd_add_external(x.supermassive~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.supermassive~.c")
+pd_add_external(x.rev.zita~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.rev.zita~.cpp" LINK_LIBRARIES zitarev1)
+pd_add_external(x.rev.supermassive~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.rev.supermassive~.c")
 
 set(PYTHON OFF)
 cpmaddpackage("gh:charlesneimog/loris#master")
@@ -276,9 +281,9 @@ set_target_properties(
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
 
-set(NW_GVERB_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.nw.gverb~.cpp"
+set(NW_GVERB_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.rev.gverb~.cpp"
                      "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/reverb_bb.cpp")
-pd_add_external(x.nw.gverb~ "${NW_GVERB_SOURCES}" TARGET x.nw.gverb_tilde)
+pd_add_external(x.rev.gverb~ "${NW_GVERB_SOURCES}" TARGET x.rev.gverb_tilde)
 
 # Synth
 cpmaddpackage("gh:schellingb/TinySoundFont#main")
@@ -345,14 +350,15 @@ if(IAMCHARLES)
     endif()
 
 else()
-    # Temporary package fallbacks until these sources are moved into pd-xlab.
-    cpmaddpackage("gh:charlesneimog/pd-orchidea#main")
-    cpmaddpackage("gh:charlesneimog/pd-upic#main")
-    cpmaddpackage("gh:EL-LOCUS-SOLUS/pd-bhack#main")
+    # Temporary package fallbacks until these sources are moved into pd-xlab. The shorthand excludes subproject install
+    # rules from cmake --install.
+    cpmaddpackage(NAME pd-orchidea GITHUB_REPOSITORY charlesneimog/pd-orchidea GIT_TAG main)
+    cpmaddpackage(NAME pd-upic GITHUB_REPOSITORY charlesneimog/pd-upic GIT_TAG main)
+    cpmaddpackage(NAME pd-bhack GITHUB_REPOSITORY EL-LOCUS-SOLUS/pd-bhack GIT_TAG main)
 
     # Packages intentionally kept outside pd-xlab.
     if(NOT EMSCRIPTEN)
-        cpmaddpackage("gh:charlesneimog/py4pd#master")
+        cpmaddpackage(NAME py4pd GITHUB_REPOSITORY charlesneimog/py4pd GIT_TAG master)
         cpmaddpackage(
             NAME
             pdlua
@@ -373,20 +379,22 @@ endif()
 
 if(NOT EMSCRIPTEN)
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/BuildPdLua.cmake")
+
+    # Make Pd's startup libraries build outputs so a missing package copy triggers a rebuild, even when an older binary
+    # exists elsewhere in build/.
+    set_target_properties(xlab x.autofit lua py4pd PROPERTIES LIBRARY_OUTPUT_DIRECTORY "$<1:${PD_OUTPUT_PATH}>"
+                                                              RUNTIME_OUTPUT_DIRECTORY "$<1:${PD_OUTPUT_PATH}>")
 endif()
 
 # ╭──────────────────────────────────────╮
 # │ Lua, Python Objects + Audio and Data │
 # ╰──────────────────────────────────────╯
-file(GLOB_RECURSE LUA_OBJECTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.pd_lua")
-file(GLOB_RECURSE LUA_DEPENDENCIES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.lua")
-file(GLOB_RECURSE HELP_OBJECTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.pd")
-
-pd_add_datafile(xlab "${LUA_OBJECTS}")
-pd_add_datafile(xlab "${LUA_DEPENDENCIES}")
-pd_add_datafile(xlab "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json")
-pd_add_datafile(xlab "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
-pd_add_datafile(xlab "${HELP_OBJECTS}")
+file(GLOB_RECURSE PATCH_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.pd_lua"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.lua" "${CMAKE_CURRENT_SOURCE_DIR}/src/*.pd")
+set(AUDIO_FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/bird.wav"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/piano-phrase.wav"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/piano.wav" "${CMAKE_CURRENT_SOURCE_DIR}/resources/score.musicxml")
 
 # ╭──────────────────────────────────────╮
 # │             xlab library             │
@@ -395,9 +403,18 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 add_custom_target(
     edit_files
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/xlab"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/resources/edit_patches.py" "${CMAKE_BINARY_DIR}/xlab"
-    COMMENT "Editing generated files with Python")
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${PD_OUTPUT_PATH}"
+    COMMENT "Preparing xlab package files")
+
+pd_add_datafile(edit_files "${PATCH_FILES};${AUDIO_FILES}")
+pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json")
+pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
+
+add_custom_command(
+    TARGET edit_files
+    POST_BUILD
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/resources/edit_patches.py" "${PD_OUTPUT_PATH}"
+    VERBATIM)
 
 add_dependencies(
     edit_files # target
@@ -416,4 +433,4 @@ if(NOT EMSCRIPTEN)
     add_dependencies(edit_files x.ambi_tilde py4pd lua)
 endif()
 
-add_dependencies(xlab edit_files)
+add_dependencies(xlab edit_files x.autofit)

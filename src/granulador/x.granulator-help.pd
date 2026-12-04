@@ -7,7 +7,7 @@
 #N canvas 0 0 462 100 references 0;
 #X obj 12 13 x.docs.references x.granulator;
 #X restore 2 122 pd references;
-#X obj 8 260 x.docs.methods x.granulator;
+#X obj 0 263 x.docs.methods x.granulator;
 #N canvas 0 0 458 101 inlets 0;
 #X obj 8 4 x.docs.inlets x.granulator;
 #X restore 2 68 pd inlets;
@@ -16,9 +16,9 @@
 #X obj 4 8 x.docs.outlets x.granulator;
 #X restore 2 86 pd outlets;
 #X f 13;
-#X obj 2 3 x.docs.header x.granulator;
-#X obj 352 66 x.docs.status x.granulator;
-#X obj 326 225 declare -lib xlab;
+#X obj 0 0 x.docs.header x.granulator;
+#X obj 430 63 x.docs.status x.granulator;
+#X obj 394 243 declare -lib xlab;
 #N canvas 0 50 450 250 (subpatch) 0;
 #X array in 391011 float 4;
 #A color 0;
@@ -28,8 +28,8 @@
 #X obj 324 136 soundfiler;
 #X obj 324 89 loadbang;
 #X obj 106 223 dac~, f 21;
-#X obj 298 218 x.gui.dac;
-#X obj 276 220 x.docs.step;
+#X obj 366 236 x.gui.dac;
+#X obj 345 238 x.docs.step;
 #X obj 106 76 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #X msg 324 111 read -resize piano.wav in;
 #N canvas 0 0 362 490 random-grains 0;
