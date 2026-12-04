@@ -6835,7 +6835,7 @@
     "x.mar~": {
         "category": "sampling",
         "description": "Loads and plays multichannel audio files, with an option to copy the decoded samples to a Pd array.",
-        "status": "experimental",
+        "status": "stable",
         "arguments": [
             {
                 "name": "filename",
@@ -8549,6 +8549,182 @@
             }
         },
         "technical_notes": [],
+        "references": []
+    },
+    "x.glass~": {
+        "category": "synthesis",
+        "description": "Synthesizes the ringing sound of a glass bowl using damped resonators excited by mallet strikes or an audio signal.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "frequency",
+                "type": "float",
+                "default": 220,
+                "min": 20,
+                "max": 12000,
+                "unit": "Hz",
+                "optional": true,
+                "description": "Sets the base frequency for the resonant modes."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "signal",
+                "description": "Excitation signal. Also accepts strike and parameter messages."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "signal",
+                "description": "Mono glass bowl sound."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Strikes the bowl at full velocity."
+            },
+            "strike": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "velocity",
+                        "type": "float",
+                        "min": 0,
+                        "max": 1
+                    }
+                ],
+                "description": "Strikes the bowl with the given velocity. Zero produces no strike."
+            },
+            "frequency": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "hertz",
+                        "type": "float",
+                        "default": 220,
+                        "min": 20,
+                        "max": 12000,
+                        "unit": "Hz"
+                    }
+                ],
+                "description": "Sets the base frequency for the resonant modes."
+            },
+            "hardness": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 0.8,
+                        "min": 0,
+                        "max": 1
+                    }
+                ],
+                "description": "Sets mallet hardness. Higher values shorten the contact time of the next strike."
+            },
+            "position": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "height",
+                        "type": "float",
+                        "default": 0,
+                        "min": 0,
+                        "max": 1
+                    }
+                ],
+                "description": "Sets the excitation height. Values toward 1 favor higher modes."
+            },
+            "angle": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "degrees",
+                        "type": "float",
+                        "default": 30
+                    }
+                ],
+                "description": "Sets the excitation angle around the bowl in degrees."
+            },
+            "damping": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 0,
+                        "min": 0,
+                        "max": 1
+                    }
+                ],
+                "description": "Sets damping. Higher values shorten the decay."
+            },
+            "gain": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 0.5,
+                        "min": 0,
+                        "max": 10
+                    }
+                ],
+                "description": "Sets the output gain."
+            },
+            "input_gain": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 1,
+                        "min": 0,
+                        "max": 100
+                    }
+                ],
+                "description": "Sets the gain of the incoming excitation signal."
+            },
+            "modes": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "ratio",
+                        "type": "float"
+                    },
+                    {
+                        "name": "gain",
+                        "type": "float"
+                    },
+                    {
+                        "name": "t60",
+                        "type": "float",
+                        "unit": "s"
+                    },
+                    {
+                        "name": "split",
+                        "type": "float",
+                        "unit": "Hz"
+                    }
+                ],
+                "description": "Replaces the mode bank and clears its ringing. Supply 1 to 32 groups of frequency ratio, relative gain, 60 dB decay time, and frequency separation at a base frequency of 220 Hz. A split of zero uses a single resonator for that mode."
+            },
+            "clear": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Stops the current strike and silences the resonators."
+            },
+            "reset": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Restores the five built-in modes and silences the resonators."
+            }
+        },
+        "technical_notes": [
+            "The built-in mode bank uses illustrative glass resonances. Split modes use a pair of resonators to produce beating."
+        ],
         "references": []
     },
     "x.rain~": {

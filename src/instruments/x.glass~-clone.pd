@@ -1,0 +1,7 @@
+#N canvas 0 0 466 568 10;
+#X obj 7 27 inlet;
+#X obj 7 58 x.glass~;
+#X obj 7 81 outlet~;
+#X connect 0 0 1 0;
+#X connect 1 0 2 0;
+#X coords 0 568 1 567 620 220 0;
