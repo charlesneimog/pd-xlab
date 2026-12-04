@@ -28,11 +28,7 @@
 #A width 2;
 #X coords 0 1 100 -1 173 69 1;
 #X restore 249 135 graph;
-#X obj 145 129 nbx 5 18 -1e999 1e999 0 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000 0 256;
-#X obj 145 97 loadbang;
 #X obj 105 170 x.array.sum sum 40;
-#X connect 9 0 13 0;
-#X connect 11 0 13 0;
-#X connect 12 0 11 0;
-#X connect 13 0 8 0;
+#X connect 9 0 11 0;
+#X connect 11 0 8 0;
 #X coords 0 568 1 567 620 220 0;
