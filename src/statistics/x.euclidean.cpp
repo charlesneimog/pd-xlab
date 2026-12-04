@@ -1,187 +1,221 @@
 #include <m_pd.h>
-
 #include <math.h>
-#include <string>
-#include <vector>
+#include <stddef.h>
 
-static t_class *Euclidean;
+static t_class *euclidean_class;
+static t_class *euclidean_tilde_class;
 
-// ─────────────────────────────────────
-class EntropyObj {
-  public:
-    EntropyObj() {};
-
+typedef struct _euclidean {
     t_object obj;
-    t_sample Sample;
+    t_float f;
 
-    float Alpha;
-
-    bool RealTime;
-    bool Normalize;
-    bool Exp;
-
-    std::vector<float> array1;
-
-    t_clock *Clock;
-
-    t_inlet *In2;
-    t_outlet *out;
-
-    t_symbol *Q;
-    t_symbol *P;
+    t_float *reference;
+    int reference_size;
+    int normalize;
 
     t_float distance;
-};
+    t_clock *clock;
+    t_outlet *out;
+} t_euclidean;
 
 // ─────────────────────────────────────
-static void euclidean_bang(EntropyObj *x) {
-    t_float RenyiDiv = 0.0;
-    t_garray *Arr1 = (t_garray *)pd_findbyclass(x->P, garray_class);
-    t_garray *Arr2 = (t_garray *)pd_findbyclass(x->Q, garray_class);
-    if (!Arr1 || !Arr2) {
-        pd_error(x, "[x.renyi] couldn't find some table");
-        return;
-    }
-    t_word *Arr1Vec;
-    int Arr1Size;
-    garray_getfloatwords(Arr1, &Arr1Size, &Arr1Vec);
+static void euclidean_norm(t_euclidean *x, t_floatarg f) {
+    x->normalize = (f != 0);
+}
 
-    t_word *Arr2Vec;
-    int Arr2Size;
-    garray_getfloatwords(Arr2, &Arr2Size, &Arr2Vec);
-    if (Arr1Size != Arr2Size) {
-        pd_error(x, "[x.renyi] tables must have the same size");
-        return;
-    }
-    if (x->Normalize) {
-        float Sum1 = 0.0;
-        float Sum2 = 0.0;
-        for (int i = 0; i < Arr1Size; i++) {
-            Sum1 += Arr1Vec[i].w_float;
-            Sum2 += Arr2Vec[i].w_float;
-        }
-        for (int i = 0; i < Arr1Size; i++) {
-            Arr1Vec[i].w_float /= Sum1;
-            Arr2Vec[i].w_float /= Sum2;
-        }
-    }
-
-    for (int i = 0; i < Arr1Size; i++) {
-        float IVec1 = Arr1Vec[i].w_float;
-        float IVec2 = Arr2Vec[i].w_float;
-        if (IVec1 > 0 && IVec2 > 0) {
-            RenyiDiv += pow(IVec1, x->Alpha) * pow(IVec2, 1 - x->Alpha);
-        }
-    }
-
-    RenyiDiv = log(RenyiDiv) / (x->Alpha - 1.0);
-
-    // Set the diversity value and output it
-    x->distance = RenyiDiv;
-
+// ─────────────────────────────────────
+static void euclidean_bang(t_euclidean *x) {
     outlet_float(x->out, x->distance);
 }
 
 // ─────────────────────────────────────
-static void euclidean_list(EntropyObj *x, t_symbol *s, int argc, t_atom *argv) {
-    t_float distance = 0.0;
-    int size = x->array1.size();
-    if (size != argc) {
-        pd_error(x, "[x.euclidean] list must have the same size");
+static void euclidean_storelist(t_euclidean *x, t_symbol *s, int argc, t_atom *argv) {
+    (void)s;
+
+    if (argc <= 0) {
+        pd_error(x, "[x.euclidean] reference list must not be empty");
         return;
     }
 
-    // Calcula a soma dos quadrados das diferenças
     for (int i = 0; i < argc; i++) {
-        float number = atom_getfloat(argv + i);
-        distance += pow(number - x->array1[i], 2);
+        if (argv[i].a_type != A_FLOAT) {
+            pd_error(x, "[x.euclidean] reference list must contain only numbers");
+            return;
+        }
     }
 
-    // Distância euclidiana
-    t_float euclidean_distance = sqrt(distance);
-    // Normaliza dividindo pela distância máxima possível sqrt(n)
-    t_float normalized_distance = euclidean_distance / sqrt(argc);
+    if (argc != x->reference_size) {
+        t_float *reference = (t_float *)getbytes((size_t)argc * sizeof(t_float));
 
-    x->distance = normalized_distance;
-    outlet_float(x->out, normalized_distance);
+        if (!reference) {
+            pd_error(x, "[x.euclidean] could not allocate reference list");
+            return;
+        }
+
+        if (x->reference)
+            freebytes(x->reference, (size_t)x->reference_size * sizeof(t_float));
+
+        x->reference = reference;
+        x->reference_size = argc;
+    }
+
+    for (int i = 0; i < argc; i++)
+        x->reference[i] = atom_getfloat(argv + i);
 }
 
 // ─────────────────────────────────────
-static void euclidean_storelist(EntropyObj *x, t_symbol *s, int argc, t_atom *argv) {
-    x->array1.clear();
+static void euclidean_list(t_euclidean *x, t_symbol *s, int argc, t_atom *argv) {
+    (void)s;
+
+    if (!x->reference || argc <= 0 || argc != x->reference_size) {
+        pd_error(x, "[x.euclidean] lists must have the same nonzero size");
+        return;
+    }
+
+    double sum = 0.0;
+
     for (int i = 0; i < argc; i++) {
-        x->array1.push_back(atom_getfloat(argv + i));
+        if (argv[i].a_type != A_FLOAT) {
+            pd_error(x, "[x.euclidean] list must contain only numbers");
+            return;
+        }
+
+        double diff = (double)atom_getfloat(argv + i) - x->reference[i];
+        sum += diff * diff;
     }
-    return;
+
+    if (x->normalize)
+        sum /= argc;
+
+    x->distance = (t_float)sqrt(sum);
+    outlet_float(x->out, x->distance);
 }
 
 // ─────────────────────────────────────
-static void euclidean_tick(EntropyObj *x) {
-    //
-    // outlet_float(x->Out, x->distance);
-}
-// ─────────────────────────────────────
-static void euclidean_norm(EntropyObj *x, t_floatarg f) {
-    if (f == 1) {
-        x->Normalize = true;
-    } else {
-        x->Normalize = false;
-    }
-    return;
+static void euclidean_tick(t_euclidean *x) {
+    outlet_float(x->out, x->distance);
 }
 
 // ─────────────────────────────────────
 static t_int *euclidean_perform(t_int *w) {
-    EntropyObj *x = (EntropyObj *)(w[1]);
-    t_float *Arr1Vec = (t_float *)(w[2]);
-    t_float *Arr2Vec = (t_float *)(w[3]);
-    int n = (int)(w[4]);
+    t_euclidean *x = (t_euclidean *)w[1];
+    const t_sample *in1 = (const t_sample *)w[2];
+    const t_sample *in2 = (const t_sample *)w[3];
+    int n = (int)w[4];
 
-    // Initialize the Euclidean distance variable
-    t_float distance = 0.0;
+    double sum = 0.0;
 
-    // Calculate the sum of squared differences
     for (int i = 0; i < n; i++) {
-        distance += pow(Arr1Vec[i] - Arr2Vec[i], 2);
+        double diff = (double)in1[i] - in2[i];
+        sum += diff * diff;
     }
 
-    x->distance = sqrt(distance);
-    clock_delay(x->Clock, 0);
-    return (w + 5);
+    if (x->normalize && n > 0)
+        sum /= n;
+
+    x->distance = (t_float)sqrt(sum);
+    clock_delay(x->clock, 0);
+
+    return w + 5;
 }
 
 // ─────────────────────────────────────
-static void euclidean_dsp(EntropyObj *x, t_signal **sp) {
-    if (x->RealTime) {
-        dsp_add(euclidean_perform, 4, x, sp[0]->s_vec, sp[1]->s_vec, sp[0]->s_n);
-    }
+static void euclidean_dsp(t_euclidean *x, t_signal **sp) {
+    dsp_add(euclidean_perform, 4, x,
+            sp[0]->s_vec, sp[1]->s_vec, sp[0]->s_n);
 }
 
 // ─────────────────────────────────────
-static void *euclidean_new(t_symbol *s, int argc, t_atom *argv) {
-    EntropyObj *x = (EntropyObj *)pd_new(Euclidean);
-    bool isSinal = false;
-    std::string method = "x.euclidean~";
-    if (s->s_name == method) {
-        x->RealTime = true;
+static void *euclidean_create(t_class *cls, int signal_mode) {
+    t_euclidean *x = (t_euclidean *)pd_new(cls);
+
+    x->f = 0;
+    x->reference = NULL;
+    x->reference_size = 0;
+    x->normalize = !signal_mode;
+    x->distance = 0;
+    x->clock = NULL;
+
+    if (signal_mode) {
+        signalinlet_new(&x->obj, 0);
+        x->clock = clock_new(x, (t_method)euclidean_tick);
     } else {
-        x->RealTime = false;
-        x->In2 = inlet_new(&x->obj, &x->obj.ob_pd, &s_list, gensym("_storelist"));
+        inlet_new(&x->obj, &x->obj.ob_pd, &s_list, gensym("_storelist"));
     }
-    x->out = outlet_new(&x->obj, &s_anything);
-    return (x);
+
+    x->out = outlet_new(&x->obj, &s_float);
+    return x;
 }
 
 // ─────────────────────────────────────
-extern "C" void setup_x0x2eeuclidean(void) {
-    Euclidean = class_new(gensym("x.euclidean"), (t_newmethod)euclidean_new, 0, sizeof(EntropyObj),
-                          0, A_GIMME, 0);
-    class_addcreator((t_newmethod)euclidean_new, gensym("x.euclidean~"), A_GIMME, 0);
-    CLASS_MAINSIGNALIN(Euclidean, EntropyObj, Sample);
-
-    class_addmethod(Euclidean, (t_method)euclidean_dsp, gensym("dsp"), A_CANT, 0);
-    class_addmethod(Euclidean, (t_method)euclidean_norm, gensym("norm"), A_FLOAT, 0);
-    class_addmethod(Euclidean, (t_method)euclidean_storelist, gensym("_storelist"), A_GIMME, 0);
-    class_addlist(Euclidean, euclidean_list);
-    class_addbang(Euclidean, euclidean_bang);
+static void *euclidean_new(void) {
+    return euclidean_create(euclidean_class, 0);
 }
+
+// ─────────────────────────────────────
+static void *euclidean_tilde_new(void) {
+    return euclidean_create(euclidean_tilde_class, 1);
+}
+
+// ─────────────────────────────────────
+static void euclidean_free(t_euclidean *x) {
+    if (x->clock) {
+        clock_unset(x->clock);
+        clock_free(x->clock);
+    }
+
+    if (x->reference)
+        freebytes(x->reference, (size_t)x->reference_size * sizeof(t_float));
+}
+
+// ─────────────────────────────────────
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void setup_x0x2eeuclidean(void) {
+    if (euclidean_class)
+        return;
+
+    euclidean_class = class_new(
+        gensym("x.euclidean"),
+        (t_newmethod)euclidean_new,
+        (t_method)euclidean_free,
+        sizeof(t_euclidean),
+        CLASS_DEFAULT,
+        A_NULL
+    );
+
+    class_addlist(euclidean_class, (t_method)euclidean_list);
+    class_addbang(euclidean_class, (t_method)euclidean_bang);
+    class_addmethod(euclidean_class, (t_method)euclidean_storelist,
+                    gensym("_storelist"), A_GIMME, 0);
+    class_addmethod(euclidean_class, (t_method)euclidean_norm,
+                    gensym("norm"), A_FLOAT, 0);
+
+    euclidean_tilde_class = class_new(
+        gensym("x.euclidean~"),
+        (t_newmethod)euclidean_tilde_new,
+        (t_method)euclidean_free,
+        sizeof(t_euclidean),
+        CLASS_DEFAULT,
+        A_NULL
+    );
+
+    CLASS_MAINSIGNALIN(euclidean_tilde_class, t_euclidean, f);
+
+    class_addbang(euclidean_tilde_class, (t_method)euclidean_bang);
+    class_addmethod(euclidean_tilde_class, (t_method)euclidean_norm,
+                    gensym("norm"), A_FLOAT, 0);
+    class_addmethod(euclidean_tilde_class, (t_method)euclidean_dsp,
+                    gensym("dsp"), A_CANT, 0);
+}
+
+// Also supports a separately built x.euclidean~ binary.
+void setup_x0x2eeuclidean_tilde(void) {
+    setup_x0x2eeuclidean();
+}
+
+#ifdef __cplusplus
+}
+#endif
