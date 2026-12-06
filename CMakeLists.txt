@@ -331,6 +331,7 @@ FetchContent_Declare(
     GIT_TAG main)
 FetchContent_MakeAvailable(dddd)
 FetchContent_GetProperties(dddd)
+
 set(DDDD_PATH ${dddd_SOURCE_DIR})
 set(DDDD_LUA ${DDDD_PATH}/dddd.lua)
 message(STATUS "dddd file: ${DDDD_LUA}")
@@ -374,6 +375,7 @@ else()
                         loris)
         pd_add_external(x.loris.dilate "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.dilate.cpp" LINK_LIBRARIES loris)
         pd_add_external(x.loris.morph "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.morph.cpp" LINK_LIBRARIES loris)
+        pd_add_external(x.loris.synth~ "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.synth~.cpp" LINK_LIBRARIES loris)
     endif()
 endif()
 
@@ -409,6 +411,14 @@ add_custom_target(
 pd_add_datafile(edit_files "${PATCH_FILES};${AUDIO_FILES}")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
+pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/experiments")
+set(DDDD_LUA ${DDDD_PATH}/dddd.lua)
+
+foreach(OBJ dddd.new dddd.save)
+    set(FILE "${CMAKE_CURRENT_BINARY_DIR}/${OBJ}.pd_lua")
+    file(WRITE "${FILE}" "require(\"dddd\")\n")
+    pd_add_datafile(xlab "${FILE}")
+endforeach()
 
 add_custom_command(
     TARGET edit_files

@@ -1,5 +1,4 @@
 #include <string>
-
 #include <m_pd.h>
 
 extern "C" {
@@ -16,8 +15,9 @@ static std::string xlab_lib_path;
 
 // ─────────────────────────────────────
 static void xlab_add_path(t_canvas *canvas, const std::string &path) {
-    if (!canvas || path.empty())
+    if (!canvas || path.empty()) {
         return;
+    }
 
     t_atom args[2];
     SETSYMBOL(&args[0], gensym("-path"));
@@ -25,6 +25,10 @@ static void xlab_add_path(t_canvas *canvas, const std::string &path) {
 
     // Equivalent to sending: declare -path <path>
     pd_typedmess(reinterpret_cast<t_pd *>(canvas), gensym("declare"), 2, args);
+}
+
+// ─────────────────────────────────────
+static void xlab_load_dddd(t_canvas *canvas) {
 }
 
 // ─────────────────────────────────────

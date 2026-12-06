@@ -365,7 +365,9 @@
 #N canvas 0 0 120 143 /*patcherized*/ 0;
 #X obj 32 103 l.orchidea;
 #X msg 30 60 setpath /home/neimog/Nextcloud/Music-Resources/Samples/Orchidea;
+#X obj 19 23 loadbang;
 #X connect 1 0 0 0;
+#X connect 2 0 1 0;
 #X restore 281 82 pd /*patcherized*/;
 #X obj 258 249 x.cpuuse;
 #X obj 148 459 x.resonance~;
@@ -376,8 +378,8 @@
 #X obj 217 488 /~ 4;
 #X obj 148 488 /~ 4;
 #X obj 224 211 bhack.xml2scofo score.scofo;
-#X obj 390 340 openscofo~;
-#X msg 388 279 score score.scofo;
+#X obj 63 365 openscofo~;
+#X msg 114 333 score score.scofo;
 #X connect 1 0 9 0;
 #X connect 2 0 1 0;
 #X connect 3 0 2 0;

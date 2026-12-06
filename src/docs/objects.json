@@ -3497,7 +3497,7 @@
     },
     "x.loris.partials": {
         "category": "loris",
-        "description": "Plots partial tracks from Loris analysis.",
+        "description": "Visualizes and edits Loris partial trajectories.",
         "status": "experimental",
         "arguments": [
             {
@@ -3516,30 +3516,30 @@
         "inlets": [
             {
                 "type": "dddd/message",
-                "description": "Saved analysis, live partial messages, and view controls."
+                "description": "PartialList analysis data, streamed breakpoints, selection, editing, display, and transport commands."
             }
         ],
         "outlets": [
             {
-                "type": "bang",
-                "description": "Signals that an analysis has been loaded."
+                "type": "bang/dddd/message",
+                "description": "Bangs when an analysis loads. Outputs selected or edited partials as dddd and cursor, seek, play, and stop messages."
             }
         ],
         "methods": {
             "begin": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Starts a new analysis."
+                "description": "Starts a new analysis and resets the current document, selection, view, and edit history."
             },
             "partial": {
                 "inlet": 1,
                 "arguments": [
                     {
                         "name": "label",
-                        "type": "float"
+                        "type": "float/symbol"
                     }
                 ],
-                "description": "Begins a partial with the given label."
+                "description": "Begins a new partial with the given label."
             },
             "points": {
                 "inlet": 1,
@@ -3549,62 +3549,12 @@
                         "type": "list"
                     }
                 ],
-                "description": "Appends one or more breakpoints as groups of time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth."
+                "description": "Appends breakpoints to the active partial in groups of five values: time in seconds, frequency in Hz, linear amplitude, phase in radians, and bandwidth from 0 to 1."
             },
             "finish": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Completes the plot."
-            },
-            "bang": {
-                "inlet": 1,
-                "arguments": [],
-                "description": "Refreshes the plot."
-            },
-            "zoom": {
-                "inlet": 1,
-                "arguments": [],
-                "description": "Zooms to the selected region."
-            },
-            "zoomout": {
-                "inlet": 1,
-                "arguments": [],
-                "description": "Steps out of the current zoom."
-            },
-            "resetzoom": {
-                "inlet": 1,
-                "arguments": [],
-                "description": "Restores the full view."
-            },
-            "zoommode": {
-                "inlet": 1,
-                "arguments": [
-                    {
-                        "name": "enabled",
-                        "type": "float"
-                    }
-                ],
-                "description": "Toggles zoom selection."
-            },
-            "clear": {
-                "inlet": 1,
-                "arguments": [],
-                "description": "Removes the current analysis."
-            },
-            "delete": {
-                "inlet": 1,
-                "arguments": [],
-                "description": "Removes selected partials."
-            },
-            "dots": {
-                "inlet": 1,
-                "arguments": [
-                    {
-                        "name": "enabled",
-                        "type": "float"
-                    }
-                ],
-                "description": "Toggles visible breakpoint markers."
+                "description": "Completes the analysis, updates its bounds and display, and outputs a bang."
             },
             "dddd": {
                 "inlet": 1,
@@ -3614,15 +3564,758 @@
                         "type": "dddd"
                     }
                 ],
-                "description": "Loads a dddd partial list or a table whose partials field contains the list."
+                "description": "Loads a dddd PartialList or a table whose partials field contains the PartialList. Copies the input data."
+            },
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the complete current PartialList as dddd."
+            },
+            "output": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the complete current PartialList as dddd. Also accepts bang."
+            },
+            "output_selected": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs only the selected breakpoint runs as a dddd PartialList. Each contiguous run becomes a separate partial."
+            },
+            "edit_output": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "mode",
+                        "type": "symbol",
+                        "default": "all"
+                    }
+                ],
+                "description": "Controls automatic dddd output after edits: all, selection, or none."
+            },
+            "clear": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Clears the current analysis. Can be undone."
             },
             "reload": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Reloads the object script during patch development."
+                "description": "Reloads the object script and reinitializes its state during patch development."
+            },
+            "zoom_freq": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "low_hz",
+                        "type": "float",
+                        "description": "Lower bound in Hz."
+                    },
+                    {
+                        "name": "high_hz",
+                        "type": "float",
+                        "description": "Upper bound in Hz."
+                    }
+                ],
+                "description": "Sets the visible frequency interval. The lower bound must be positive in logarithmic mode. Also accepts zoomfreq."
+            },
+            "zoom_time": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "start_seconds",
+                        "type": "float",
+                        "description": "Lower bound in seconds."
+                    },
+                    {
+                        "name": "end_seconds",
+                        "type": "float",
+                        "description": "Upper bound in seconds."
+                    }
+                ],
+                "description": "Sets the visible time interval. Also accepts zoomtime."
+            },
+            "zoom_selection": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Fits the time and frequency axes to the selected breakpoints without hiding other partials. Also accepts zoom."
+            },
+            "resetzoom": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Restores the default time and frequency ranges without clearing display isolation."
+            },
+            "isolate_selection": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Displays only partials containing selected breakpoints without changing the analysis."
+            },
+            "show_all": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Clears display isolation and restores visibility of all partials."
+            },
+            "pan": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float"
+                    },
+                    {
+                        "name": "hz",
+                        "type": "float"
+                    }
+                ],
+                "description": "Shifts the visible time and frequency ranges."
+            },
+            "frequency_scale": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "scale",
+                        "type": "symbol",
+                        "default": "linear",
+                        "description": "linear or log."
+                    }
+                ],
+                "description": "Switches between linear and logarithmic frequency axes. Also accepts axis."
+            },
+            "dots": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "mode",
+                        "type": "float/symbol",
+                        "default": "auto"
+                    }
+                ],
+                "description": "Controls breakpoint markers: 0 hides them, 1 shows them, and auto displays them when sufficiently separated on screen. Isolated selected points remain visible."
+            },
+            "range_db": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "db",
+                        "type": "float",
+                        "default": 70,
+                        "description": "Greater than 0 and at most 300."
+                    }
+                ],
+                "description": "Sets the dynamic range used for visual amplitude mapping, in dB. Does not modify the analysis."
+            },
+            "contrast": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "exponent",
+                        "type": "float",
+                        "default": 1.3,
+                        "description": "Greater than 0 and at most 10."
+                    }
+                ],
+                "description": "Sets the exponent of the amplitude-to-intensity mapping. Larger values make quiet segments lighter."
+            },
+            "amp_reference": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "reference",
+                        "type": "float/symbol",
+                        "default": "source"
+                    }
+                ],
+                "description": "Sets the reference for visual amplitude mapping: source uses the imported peak, auto uses the current peak, or a number sets a reference in dB relative to amplitude 1."
+            },
+            "status": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "float",
+                        "default": 1,
+                        "description": "0 or 1."
+                    }
+                ],
+                "description": "Shows or hides the status strip."
+            },
+            "size": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "width",
+                        "type": "float"
+                    },
+                    {
+                        "name": "height",
+                        "type": "float"
+                    }
+                ],
+                "description": "Resizes the plot. The minimum size is 150 by 100 pixels."
+            },
+            "mode": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "mode",
+                        "type": "symbol",
+                        "default": "rect"
+                    }
+                ],
+                "description": "Sets the mouse interaction mode: rect, partial, point, lasso, time, frequency, move, frequency_shift, time_shift, transpose, stretch, amplitude, pan, draw, or scrub."
+            },
+            "selection_mode": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "mode",
+                        "type": "symbol",
+                        "default": "replace"
+                    }
+                ],
+                "description": "Sets how new selections combine with the existing one: replace, add, subtract, or toggle."
+            },
+            "rect_scope": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "scope",
+                        "type": "symbol",
+                        "default": "points"
+                    }
+                ],
+                "description": "Sets rectangular and axis-region selection to individual breakpoints (points) or entire intersecting partials (partials)."
+            },
+            "select_all": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Selects all breakpoints in the analysis."
+            },
+            "deselect": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Clears the selection. Also accepts select_none."
+            },
+            "select_invert": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Inverts the selection at breakpoint level."
+            },
+            "select_label": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "label",
+                        "type": "float/symbol"
+                    }
+                ],
+                "description": "Selects all complete partials with the specified label."
+            },
+            "select_smaller_then": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float"
+                    }
+                ],
+                "description": "Selects complete partials shorter than the given duration. Also accepts select_smaller_than and select_duration_below."
+            },
+            "select_greater_then": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float"
+                    }
+                ],
+                "description": "Selects complete partials longer than the given duration. Also accepts select_greater_than and select_duration_above."
+            },
+            "select_above": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "hz",
+                        "type": "float"
+                    }
+                ],
+                "description": "Selects complete partials whose minimum frequency is strictly above the threshold."
+            },
+            "select_below": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "hz",
+                        "type": "float"
+                    }
+                ],
+                "description": "Selects complete partials whose maximum frequency is strictly below the threshold."
+            },
+            "select_time": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "start_seconds",
+                        "type": "float",
+                        "description": "Lower bound in seconds."
+                    },
+                    {
+                        "name": "end_seconds",
+                        "type": "float",
+                        "description": "Upper bound in seconds."
+                    }
+                ],
+                "description": "Selects individual breakpoints inside an inclusive time interval."
+            },
+            "select_frequency": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "low_hz",
+                        "type": "float",
+                        "description": "Lower bound in Hz."
+                    },
+                    {
+                        "name": "high_hz",
+                        "type": "float",
+                        "description": "Upper bound in Hz."
+                    }
+                ],
+                "description": "Selects individual breakpoints inside an inclusive frequency interval."
+            },
+            "select_duration": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "min_seconds",
+                        "type": "float",
+                        "description": "Lower bound in seconds."
+                    },
+                    {
+                        "name": "max_seconds",
+                        "type": "float",
+                        "description": "Upper bound in seconds."
+                    }
+                ],
+                "description": "Selects complete partials with a duration inside the inclusive interval."
+            },
+            "select_formant": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "low_hz",
+                        "type": "float",
+                        "description": "Lower bound in Hz."
+                    },
+                    {
+                        "name": "high_hz",
+                        "type": "float",
+                        "description": "Upper bound in Hz."
+                    }
+                ],
+                "description": "Selects complete partials whose frequency range intersects the specified band."
+            },
+            "select_amplitude_below": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "db",
+                        "type": "float"
+                    }
+                ],
+                "description": "Selects complete partials whose time-weighted RMS amplitude is strictly below the dB threshold, relative to linear amplitude 1."
+            },
+            "select_amplitude_above": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "db",
+                        "type": "float"
+                    }
+                ],
+                "description": "Selects complete partials whose time-weighted RMS amplitude is strictly above the dB threshold, relative to linear amplitude 1."
+            },
+            "select_bandwidth_above": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "bandwidth",
+                        "type": "float",
+                        "description": "Between 0 and 1."
+                    }
+                ],
+                "description": "Selects complete partials whose time-weighted mean bandwidth exceeds the threshold."
+            },
+            "select_energy_top": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "count",
+                        "type": "float",
+                        "description": "Nonnegative integer."
+                    }
+                ],
+                "description": "Selects the N partials with the greatest integrated squared amplitude."
+            },
+            "select_stable": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "cents",
+                        "type": "float"
+                    }
+                ],
+                "description": "Selects complete partials whose peak-to-peak frequency span does not exceed the specified number of cents."
+            },
+            "select_harmonic": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "fundamental_hz",
+                        "type": "float"
+                    },
+                    {
+                        "name": "tolerance_cents",
+                        "type": "float",
+                        "default": 20,
+                        "description": "Optional tolerance."
+                    }
+                ],
+                "description": "Selects complete partials whose mean frequency matches an integer harmonic of the given fundamental within the tolerance."
+            },
+            "select_inharmonic": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "fundamental_hz",
+                        "type": "float"
+                    },
+                    {
+                        "name": "tolerance_cents",
+                        "type": "float",
+                        "default": 20,
+                        "description": "Optional tolerance."
+                    }
+                ],
+                "description": "Selects complete partials whose mean frequency does not match an integer harmonic of the fundamental within the tolerance."
+            },
+            "select_vibrato": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "min_rate_hz",
+                        "type": "float"
+                    },
+                    {
+                        "name": "max_rate_hz",
+                        "type": "float"
+                    },
+                    {
+                        "name": "min_depth_cents",
+                        "type": "float",
+                        "default": 15,
+                        "description": "Optional minimum peak-to-peak pitch variation."
+                    }
+                ],
+                "description": "Selects complete partials whose estimated vibrato rate falls in the specified range and whose pitch variation reaches the minimum depth."
+            },
+            "amplitude": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "db",
+                        "type": "float"
+                    }
+                ],
+                "description": "Changes the amplitude of selected breakpoints by the specified gain in dB. Also accepts gain."
+            },
+            "transpose": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "semitones",
+                        "type": "float"
+                    }
+                ],
+                "description": "Transposes selected breakpoints by the specified number of semitones."
+            },
+            "frequency_shift": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "hz",
+                        "type": "float"
+                    }
+                ],
+                "description": "Adds the specified frequency offset to selected breakpoints."
+            },
+            "time_shift": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float"
+                    }
+                ],
+                "description": "Adds the specified time offset to selected breakpoints."
+            },
+            "stretch": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "factor",
+                        "type": "float",
+                        "description": "Positive time-scaling factor."
+                    },
+                    {
+                        "name": "mode",
+                        "type": "symbol",
+                        "default": "independent",
+                        "description": "Optional: independent or proportional."
+                    }
+                ],
+                "description": "Scales time by a positive factor. Independent mode stretches each selected run around its first point; proportional mode warps the entire document within the selected time interval and shifts later points."
+            },
+            "reverse": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Reverses each selected contiguous run within its own time span."
+            },
+            "frequency_flip": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "center_hz",
+                        "type": "float",
+                        "description": "Optional reflection center in Hz."
+                    }
+                ],
+                "description": "Reflects the frequencies of selected breakpoints around an optional center frequency. If omitted, uses the midpoint of the selection's frequency range."
+            },
+            "fade_in": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Applies a linear amplitude fade-in over each selected contiguous run."
+            },
+            "fade_out": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Applies a linear amplitude fade-out over each selected contiguous run."
+            },
+            "bandwidth": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "bandwidth",
+                        "type": "float",
+                        "description": "Between 0 and 1."
+                    }
+                ],
+                "description": "Sets the bandwidth of selected breakpoints."
+            },
+            "split": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float"
+                    }
+                ],
+                "description": "Splits each selected partial crossing the specified time, interpolating a breakpoint at the split location if necessary."
+            },
+            "join": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Joins two or more completely selected, non-overlapping partials in time order, interpolating across gaps."
+            },
+            "remove": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Deletes the selected breakpoints, retaining unselected contiguous runs as separate partials. Also accepts delete."
+            },
+            "remove_partials": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Removes every partial containing at least one selected breakpoint."
+            },
+            "copy": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Copies the selected contiguous breakpoint runs to the object's internal clipboard."
+            },
+            "cut": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Copies the selected breakpoint runs and removes them from the analysis."
+            },
+            "paste": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "offset_seconds",
+                        "type": "float",
+                        "default": 0,
+                        "description": "Optional time offset."
+                    }
+                ],
+                "description": "Pastes the copied breakpoint runs at their original times plus an optional time offset."
+            },
+            "duplicate": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "offset_seconds",
+                        "type": "float",
+                        "default": 0,
+                        "description": "Optional time offset."
+                    }
+                ],
+                "description": "Copies and pastes the selected breakpoint runs with an optional time offset."
+            },
+            "undo": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Restores the previous edit state."
+            },
+            "redo": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Reapplies an undone edit."
+            },
+            "history_limit": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "count",
+                        "type": "float",
+                        "default": 32,
+                        "description": "Integer from 0 to 200."
+                    }
+                ],
+                "description": "Sets the maximum number of undo and redo states."
+            },
+            "phase_mode": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "mode",
+                        "type": "symbol",
+                        "default": "recompute"
+                    }
+                ],
+                "description": "Controls phase handling after time and frequency transformations: recompute integrates frequency to reconstruct phase, while keep preserves stored phase values."
+            },
+            "cancel": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Cancels the current mouse operation and restores the prior state."
+            },
+            "draw_amplitude": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "db",
+                        "type": "float",
+                        "default": -20
+                    }
+                ],
+                "description": "Sets the amplitude of newly drawn partials in dB relative to linear amplitude 1."
+            },
+            "draw_bandwidth": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "bandwidth",
+                        "type": "float",
+                        "default": 0,
+                        "description": "Between 0 and 1."
+                    }
+                ],
+                "description": "Sets the bandwidth of newly drawn partials."
+            },
+            "draw_velocity": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "float",
+                        "default": 0,
+                        "description": "0 or 1."
+                    }
+                ],
+                "description": "Enables or disables drawing amplitude modulation based on per-event mouse displacement."
+            },
+            "playhead": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "time",
+                        "type": "float/symbol"
+                    }
+                ],
+                "description": "Displays a playback cursor at the specified time in seconds, or hides it with off."
+            },
+            "inspect": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float",
+                        "description": "Optional time in seconds; supply both coordinates or neither."
+                    },
+                    {
+                        "name": "hz",
+                        "type": "float",
+                        "description": "Optional frequency in Hz."
+                    }
+                ],
+                "description": "Inspects the nearest breakpoint or segment at the optional time and frequency coordinates. Without arguments, outputs the current cursor information."
+            },
+            "cursor_output": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "float",
+                        "default": 0,
+                        "description": "0 or 1."
+                    }
+                ],
+                "description": "Enables or disables automatic cursor messages on mouse movement."
+            },
+            "play": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the complete analysis, then emits a play message containing the playback start time."
+            },
+            "play_selection": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs selected breakpoint runs, then emits a play message containing the playback start time."
+            },
+            "stop": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Emits a stop message for an external synthesizer."
             }
         },
-        "technical_notes": [],
+        "technical_notes": [
+            "Each breakpoint contains time in seconds, frequency in Hz, linear amplitude, phase in radians, and normalized bandwidth in the range 0 to 1.",
+            "Breakpoint times must be nonnegative and strictly increasing within each partial. Imported data is copied before editing.",
+            "The duration of a partial is the difference between its last and first breakpoint times.",
+            "Line intensity and thickness represent segment amplitude; selected portions are displayed in red. The visual amplitude reference is independent of amplitude selection thresholds.",
+            "The default rectangular mouse mode selects individual breakpoints when dragging and complete partials when clicking. Use mode partial or rect_scope partials for complete-track region selection.",
+            "Rule-based selectors search the entire analysis. New selections replace the previous selection by default, or combine with it according to selection_mode. select_all, deselect, and select_invert directly replace the selection.",
+            "Selection output represents each contiguous selected breakpoint run as a separate partial, retaining its original label and absolute times.",
+            "The default automatic edit output is the complete modified PartialList. Set edit_output to selection or none to change this behavior.",
+            "Zoom and isolation are independent, nondestructive display operations. Structural edits clear isolation.",
+            "Selected runs are edited atomically. Operations that produce invalid values or violate breakpoint time ordering are rejected.",
+            "The amplitude selectors use time-weighted RMS amplitude in dB relative to linear amplitude 1. Energy ranking integrates squared amplitude.",
+            "Harmonicity uses mean frequency and a tolerance in cents. Vibrato detection is a heuristic based on upward crossings of mean pitch.",
+            "By default, pitch and time transformations recompute phase by integrating frequency. This is an approximation and does not guarantee phase-perfect resynthesis.",
+            "Undo and redo use bounded copy-on-write edit history. The default limit is 32 states; begin, dddd, and reload reset the history.",
+            "The object is a graphical editor, not a DSP synthesizer. Route dddd data and play, stop, and seek messages to an external Loris synthesis/playback object, and send playback time back through playhead.",
+            "The cursor message contains time and frequency; when a trajectory is hit, it also includes amplitude in dB, phase, bandwidth, partial label, and breakpoint index."
+        ],
         "references": []
     },
     "x.rhythm": {
@@ -5159,6 +5852,93 @@
         },
         "technical_notes": ["Processing runs asynchronously and writes the result into the destination array."],
         "references": []
+    },
+    "x.loris.synth~": {
+        "category": "loris",
+        "description": "Resynthesizes a stream of Loris partials as mono audio.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "message",
+                "description": "Loris partial data, playback controls, and fade time."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "signal",
+                "description": "Mono resynthesized audio."
+            }
+        ],
+        "methods": {
+            "begin": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Clears the collected partials and starts a new stream."
+            },
+            "partial": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "label",
+                        "type": "float"
+                    }
+                ],
+                "description": "Starts a new partial with the given integer label."
+            },
+            "points": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "breakpoints",
+                        "type": "list"
+                    }
+                ],
+                "description": "Appends breakpoints to the current partial. Each group of five floats gives time in seconds, frequency in Hz, linear amplitude, phase in radians, and bandwidth from 0 to 1. Time, frequency, and amplitude must be nonnegative."
+            },
+            "finish": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Ends the stream and renders the collected partials in the background. Playback starts automatically when the render is ready."
+            },
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Same as play."
+            },
+            "play": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Plays the rendered audio from the beginning. During rendering, enables automatic playback when the render is ready."
+            },
+            "stop": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Stops playback and disables automatic playback of the current render."
+            },
+            "clear": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Stops playback and discards collected partials, rendered audio, and any pending render result."
+            },
+            "fadetime": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float",
+                        "unit": "s",
+                        "default": 0.001
+                    }
+                ],
+                "description": "Sets a positive fade time for subsequent renders. Defaults to 0.001 seconds."
+            }
+        },
+        "technical_notes": [
+            "Connect x.loris.analyzer or x.dddd2loris to the message inlet. To send partials manually, send begin, then partial followed by its points messages for each partial, and finally finish.",
+            "Rendering uses the current Pd sample rate. Only one render can run at a time."
+        ],
+        "references": ["Loris sound modeling library."]
     },
     "x.transposer~": {
         "category": "spectral-processing",
@@ -8553,7 +9333,7 @@
     },
     "x.glass~": {
         "category": "synthesis",
-        "description": "Synthesizes the ringing sound of a glass bowl using damped resonators excited by mallet strikes or an audio signal.",
+        "description": "Glass bowl synthesis using damped resonators.",
         "status": "experimental",
         "arguments": [
             {
@@ -10012,6 +10792,52 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
+        "references": []
+    },
+    "x.musicxml": {
+        "category": "cac",
+        "description": "Read musicxml and use it with bhack library.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [],
+        "outlets": [],
+        "methods": {
+            "read": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "path",
+                        "type": "symbol",
+                        "description": "Path for the .musicxml file."
+                    }
+                ],
+                "description": "Read the musicxml file and output a dddd"
+            },
+            "getdata": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Output tree and chords"
+            }
+        },
+        "references": []
+    },
+    "x.dddd.editor": {
+        "category": "dddd",
+        "description": "Visual editor for dddd.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [],
+        "outlets": [],
+        "methods": {
+            "format": {
+                "inlet": 1,
+                "description": "Format the dddd"
+            },
+            "reset": {
+                "inlet": 1,
+                "description": "Reset the editor data"
+            }
+        },
         "references": []
     }
 }
