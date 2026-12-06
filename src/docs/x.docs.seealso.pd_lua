@@ -61,7 +61,7 @@ function seealso:paint(g)
 		local x = button.x
 		local bw = button.w - 4
 
-		g:stroke_rect(x, 1, bw, 12, 1)
+		g:stroke_rect(x, 1, bw, 12, 0.1)
 		g:fill_rect(x, 1, 5, 2)
 		g:draw_text(button.name, x + 3, 2, bw - 6, 8)
 	end
