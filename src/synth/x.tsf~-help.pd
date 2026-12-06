@@ -38,6 +38,7 @@
 #X connect 6 0 4 0;
 #X restore 146 130 pd random-midi;
 #X msg 287 131 piano.sf2;
+#X obj 0 245 x.docs.seealso x.tsf~;
 #X connect 8 0 9 0;
 #X connect 8 0 9 1;
 #X connect 10 0 8 0;

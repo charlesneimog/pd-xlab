@@ -25,6 +25,7 @@
 #X obj 146 97 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #X obj 165 97 x.docs.step 2;
 #X obj 146 130 x.click~ -rect;
+#X obj 0 245 x.docs.seealso x.click~;
 #X connect 11 0 13 0;
 #X connect 13 0 8 0;
 #X connect 13 0 8 1;

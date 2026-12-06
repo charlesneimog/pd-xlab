@@ -25,6 +25,7 @@
 #X obj 103 77 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #X obj 103 237 print;
 #X msg 299 101 clear;
+#X obj 0 245 x.docs.seealso x.dddd.editor;
 #X connect 8 0 12 0;
 #X connect 9 0 8 0;
 #X connect 10 0 8 0;

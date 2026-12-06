@@ -24,6 +24,7 @@
 #X obj 104 128 bhack.topd;
 #X listbox 104 154 20 0 0 0 - - - 0;
 #X obj 123 71 x.docs.step;
+#X obj 0 245 x.docs.seealso x.ji.arith-mean-sob;
 #X connect 8 0 10 0;
 #X connect 9 0 8 0;
 #X connect 10 0 11 0;

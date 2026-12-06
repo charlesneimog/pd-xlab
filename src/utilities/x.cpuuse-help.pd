@@ -21,4 +21,5 @@
 #X text 159 128 <= Get the cpu use of the current patch;
 #X obj 0 263 x.docs.methods x.cpuuse;
 #X obj 463 63 x.docs.status x.cpuuse;
+#X obj 0 245 x.docs.seealso x.cpuuse;
 #X coords 0 568 1 567 620 220 0;

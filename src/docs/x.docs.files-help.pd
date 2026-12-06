@@ -22,6 +22,7 @@
 #X obj 124 109 x.docs.files;
 #X msg 124 82 symbol score.musicxml;
 #X obj 124 145 print;
+#X obj 0 245 x.docs.seealso x.docs.files;
 #X connect 8 0 10 0;
 #X connect 9 0 8 0;
 #X coords 0 568 1 567 620 220 0;

@@ -24,6 +24,7 @@
 #X obj 366 236 x.gui.dac;
 #X obj 345 238 x.docs.step;
 #X obj 122 75 x.keyboard -lowc 4 -oct 1;
+#X obj 0 245 x.docs.seealso x.clarinet~;
 #X connect 8 0 9 0;
 #X connect 8 0 9 1;
 #X connect 12 0 8 0;

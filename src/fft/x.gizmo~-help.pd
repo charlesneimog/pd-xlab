@@ -28,6 +28,7 @@
 #X obj 366 236 x.gui.dac;
 #X obj 345 238 x.docs.step;
 #X obj 243 98 x.docs.step 2;
+#X obj 0 245 x.docs.seealso x.gizmo~;
 #X connect 8 0 10 0;
 #X connect 8 0 10 1;
 #X connect 9 0 8 0;

@@ -22,5 +22,6 @@
 #X obj 134 161 x.xml2scofo;
 #X obj 134 125 bhack.musicxml;
 #X msg 137 85 import;
+#X obj 0 245 x.docs.seealso x.xml2scofo;
 #X connect 9 0 8 0;
 #X coords 0 568 1 567 620 220 0;

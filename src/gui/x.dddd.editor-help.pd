@@ -25,6 +25,7 @@
 #X msg 197 100 format;
 #X msg 243 100 reset;
 #X obj 292 100 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
+#X obj 0 245 x.docs.seealso x.dddd.editor;
 #X connect 8 0 9 0;
 #X connect 9 0 10 0;
 #X connect 11 0 10 0;

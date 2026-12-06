@@ -47,6 +47,7 @@
 #X obj 152 153 x.docs.step 4;
 #X obj 133 177 tabplay~ in;
 #X msg 102 90 dilate 10;
+#X obj 0 245 x.docs.seealso x.loris.dilate;
 #X connect 10 0 9 0;
 #X connect 11 0 10 0;
 #X connect 14 0 15 0;

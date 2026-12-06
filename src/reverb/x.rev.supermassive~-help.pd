@@ -26,6 +26,7 @@
 #X obj 345 238 x.docs.step;
 #X obj 281 82 x.docs.step 2;
 #X msg 130 82 open piano-phrase.wav \, 1;
+#X obj 0 245 x.docs.seealso x.rev.supermassive~;
 #X connect 8 0 9 0;
 #X connect 8 1 9 1;
 #X connect 10 0 8 0;

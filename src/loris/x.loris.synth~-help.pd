@@ -65,6 +65,7 @@
 #X restore 2 170 pd example1;
 #X msg 314 101 read -resize piano.wav in;
 #X obj 98 130 x.loris2dddd;
+#X obj 0 245 x.docs.seealso x.loris.synth~;
 #X connect 8 0 20 0;
 #X connect 11 0 19 0;
 #X connect 12 0 8 0;

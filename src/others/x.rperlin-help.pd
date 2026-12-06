@@ -23,6 +23,7 @@
 #X obj 135 117 x.rperlin 0 1;
 #X obj 135 74 loadbang;
 #X obj 135 96 metro 60;
+#X obj 0 245 x.docs.seealso x.rperlin;
 #X connect 9 0 8 0;
 #X connect 10 0 11 0;
 #X connect 11 0 9 0;

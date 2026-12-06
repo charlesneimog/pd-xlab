@@ -65,6 +65,7 @@
 #X obj 13 190 x.cputime;
 #X obj 106 162 clone 40 x.granulator;
 #X obj 106 187 x.zita.rev~;
+#X obj 0 245 x.docs.seealso x.granulator;
 #X connect 10 0 15 0;
 #X connect 14 0 16 0;
 #X connect 15 0 9 0;

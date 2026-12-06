@@ -37,6 +37,7 @@
 #X connect 4 0 3 0;
 #X connect 5 0 2 0;
 #X restore 103 135 pd random;
+#X obj 0 245 x.docs.seealso x.gui.onnxplot;
 #X connect 8 0 12 0;
 #X connect 10 0 8 0;
 #X connect 11 0 8 0;

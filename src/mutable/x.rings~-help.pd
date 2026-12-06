@@ -23,6 +23,7 @@
 #X obj 145 185 dac~, f 8;
 #X obj 366 236 x.gui.dac;
 #X obj 145 77 x.keyboard -lowc 4 -oct 1;
+#X obj 0 245 x.docs.seealso x.rings~;
 #X connect 8 0 9 0;
 #X connect 8 1 9 1;
 #X connect 11 0 8 0;

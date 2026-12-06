@@ -46,6 +46,30 @@ function doc.load(self, object, allow_unknown)
 end
 
 -- ─────────────────────────────────────
+function doc.load_all(self)
+	if not json_ok then
+		self:error("[xlab docs] dkjson.lua is required")
+		return nil
+	end
+
+	local file = io.open(directory .. "objects.json", "r")
+	if not file then
+		self:error("[xlab docs] Could not open objects.json")
+		return nil
+	end
+
+	local content = file:read("*a")
+	file:close()
+
+	local objects, _, err = json.decode(content)
+	if err or type(objects) ~= "table" then
+		self:error("[xlab docs] Invalid JSON: " .. tostring(err))
+		return nil
+	end
+	return objects
+end
+
+-- ─────────────────────────────────────
 local function length(text)
 	return utf8.len(text) or #text
 end

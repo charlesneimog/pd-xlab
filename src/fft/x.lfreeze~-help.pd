@@ -20,4 +20,5 @@
 #X obj 0 0 x.docs.header x.lfreeze~ Real-time spectral pitch shifting with optional formant correction.;
 #X obj 430 63 x.docs.status x.lfreeze~;
 #X obj 117 135 x.lfreeze~;
+#X obj 0 245 x.docs.seealso x.lfreeze~;
 #X coords 0 568 1 567 620 220 0;

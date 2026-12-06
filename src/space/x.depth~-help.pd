@@ -27,6 +27,7 @@
 #X obj 112 91 metro 400;
 #X obj 112 71 loadbang;
 #X obj 157 171 x.rev.zita~;
+#X obj 0 245 x.docs.seealso x.depth~;
 #X connect 8 0 12 0;
 #X connect 8 0 12 1;
 #X connect 8 1 15 0;

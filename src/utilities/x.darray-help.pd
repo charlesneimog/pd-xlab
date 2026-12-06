@@ -35,6 +35,7 @@
 #X obj 260 116 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #X obj 278 116 x.docs.step 6;
 #X obj 294 170 tabwrite~ array3;
+#X obj 0 245 x.docs.seealso x.darray;
 #X connect 9 0 8 0;
 #X connect 14 0 13 0;
 #X connect 14 0 23 0;

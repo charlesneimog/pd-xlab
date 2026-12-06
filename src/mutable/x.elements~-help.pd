@@ -24,6 +24,7 @@
 #X obj 118 191 dac~, f 11;
 #X obj 366 236 x.gui.dac;
 #X obj 345 238 x.docs.step;
+#X obj 0 245 x.docs.seealso x.elements~;
 #X connect 8 0 10 0;
 #X connect 8 1 10 1;
 #X connect 9 0 8 0;

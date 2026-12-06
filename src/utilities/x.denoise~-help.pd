@@ -28,6 +28,7 @@
 #X obj 216 75 x.docs.step 2;
 #X obj 345 238 x.docs.step;
 #X text 234 75 Turn on for few seconds \, them turn off.;
+#X obj 0 245 x.docs.seealso x.denoise~;
 #X connect 8 0 9 1;
 #X connect 10 0 8 0;
 #X connect 10 0 9 0;

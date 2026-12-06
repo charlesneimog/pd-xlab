@@ -22,6 +22,7 @@
 #X obj 105 117 x.gui.keyboard;
 #X obj 105 192 x.tsf~;
 #X obj 105 215 dac~;
+#X obj 0 245 x.docs.seealso x.gui.keyboard;
 #X connect 8 0 9 0;
 #X connect 9 0 10 0;
 #X connect 9 0 10 1;

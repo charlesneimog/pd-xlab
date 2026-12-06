@@ -55,5 +55,8 @@
     },
     "utilities": {
         "description": "Support Pd patch workflows with CPU monitoring, file selection, gain control, sample editing, envelope and impulse generation, scheduled messages, and patch sizing."
+    },
+    "cac": {
+        "description": "Support computer-assisted composition through algorithmic generation, musical transformations, and the organization of musical structures."
     }
 }

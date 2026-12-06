@@ -28,6 +28,7 @@
 #X obj 277 71 x.docs.step 2;
 #X obj 366 236 x.gui.dac;
 #X msg 126 71 open piano-phrase.wav \, 1;
+#X obj 0 245 x.docs.seealso x.rev.zita~;
 #X connect 8 0 12 0;
 #X connect 8 1 12 1;
 #X connect 10 0 11 0;

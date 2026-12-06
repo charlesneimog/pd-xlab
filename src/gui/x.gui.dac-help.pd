@@ -21,4 +21,5 @@
 #X obj 430 63 x.docs.status x.gui.dac;
 #X obj 366 236 x.gui.dac;
 #X text 227 137 Clickable object;
+#X obj 0 245 x.docs.seealso x.gui.dac;
 #X coords 0 568 1 567 620 220 0;

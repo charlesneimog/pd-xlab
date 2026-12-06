@@ -52,6 +52,7 @@
 #X msg 324 101 read -resize piano.wav in;
 #X obj 110 172 x.grainer~ 2, f 18;
 #X msg 110 72 audio_table in \, envelope_table hann \, gap_random_deviation 0.05 \, start_position_random_deviation 8, f 32;
+#X obj 0 245 x.docs.seealso x.grainer~;
 #X connect 10 0 14 0;
 #X connect 14 0 9 0;
 #X connect 15 0 11 0;

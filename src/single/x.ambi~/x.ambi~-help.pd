@@ -27,6 +27,7 @@
 #X msg 255 137 azi \$1;
 #X obj 270 104 hsl 153 18 0 127 0 0 empty empty empty -2 -9 0 10 #fcfcfc #000000 #000000 0 1;
 #X obj 149 164 x.ambi~ 2 -m -b;
+#X obj 0 245 x.docs.seealso x.ambi~;
 #X connect 8 0 11 0;
 #X connect 8 1 9 0;
 #X connect 9 0 8 0;

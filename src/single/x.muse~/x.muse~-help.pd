@@ -25,6 +25,7 @@
 #X obj 121 74 x.keyboard -lowc 4 -oct 1;
 #X obj 121 166 x.muse~ -inst 118;
 #X obj 242 109 x.docs.step 2;
+#X obj 0 245 x.docs.seealso x.muse~;
 #X connect 11 0 12 0;
 #X connect 12 0 8 0;
 #X connect 12 1 8 1;

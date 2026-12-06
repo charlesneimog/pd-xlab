@@ -24,6 +24,7 @@
 #X obj 132 154 bhack.topd;
 #X listbox 132 177 20 0 0 0 - - - 0;
 #X msg 231 85 60 61.2 61.1 62.15;
+#X obj 0 245 x.docs.seealso x.ji.change-notes;
 #X connect 8 0 10 0;
 #X connect 9 0 8 0;
 #X connect 10 0 11 0;

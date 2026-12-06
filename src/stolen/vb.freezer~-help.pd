@@ -20,4 +20,5 @@
 #X obj 0 0 x.docs.header vb.freezer~;
 #X obj 430 63 x.docs.status vb.freezer~;
 #X obj 147 117 vb.freezer~;
+#X obj 0 245 x.docs.seealso vb.freezer~;
 #X coords 0 568 1 567 620 220 0;

@@ -85,6 +85,7 @@
 #X msg 96 68 symbol score.musicxml;
 #X msg 96 112 read \$1;
 #X text 422 78 Examples;
+#X obj 0 245 x.docs.seealso x.musicxml;
 #X connect 8 0 9 0;
 #X connect 13 0 15 0;
 #X connect 14 0 13 0;

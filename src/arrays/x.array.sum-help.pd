@@ -30,6 +30,7 @@
 #X restore 249 135 graph;
 #X obj 105 170 x.array.sum sum 40;
 #X obj 125 104 x.docs.step;
+#X obj 0 245 x.docs.seealso x.array.sum;
 #X connect 9 0 11 0;
 #X connect 11 0 8 0;
 #X coords 0 568 1 567 620 220 0;

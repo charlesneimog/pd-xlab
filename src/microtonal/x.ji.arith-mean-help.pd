@@ -24,6 +24,7 @@
 #X obj 107 137 bhack.topd;
 #X obj 107 160 print;
 #X text 105 183 Used by the composer Ben Johnston (1926) for the String Quartet no. 3;
+#X obj 0 245 x.docs.seealso x.ji.arith-mean;
 #X connect 8 0 9 0;
 #X connect 9 0 10 0;
 #X connect 10 0 11 0;

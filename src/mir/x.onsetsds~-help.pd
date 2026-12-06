@@ -26,6 +26,7 @@
 #X obj 179 70 x.docs.step 2;
 #X text 197 70 Make some noise!;
 #X obj 138 143 x.onsetsds~ 1024 10;
+#X obj 0 245 x.docs.seealso x.onsetsds~;
 #X connect 9 0 14 0;
 #X connect 14 0 8 0;
 #X coords 0 142 1 141 620 220 0;

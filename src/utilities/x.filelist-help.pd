@@ -33,6 +33,7 @@
 #X connect 4 0 3 0;
 #X restore 94 92 pd get-files;
 #X listbox 94 218 20 0 0 0 - - - 0;
+#X obj 0 245 x.docs.seealso x.filelist;
 #X connect 8 0 11 0;
 #X connect 9 0 10 0;
 #X connect 10 0 8 0;

@@ -35,6 +35,7 @@
 #X obj 122 106 x.docs.step;
 #X obj 88 105 t b b;
 #X obj 88 84 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
+#X obj 0 245 x.docs.seealso x.curve~;
 #X connect 8 0 10 0;
 #X connect 12 0 10 0;
 #X connect 12 1 8 0;

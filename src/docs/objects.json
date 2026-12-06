@@ -9333,7 +9333,7 @@
     },
     "x.glass~": {
         "category": "synthesis",
-        "description": "Glass bowl synthesis using damped resonators.",
+        "description": "Glass bowl synthesis. Based on Harry Partch’s Cloud-Chamber Bowls",
         "status": "experimental",
         "arguments": [
             {
@@ -10822,7 +10822,7 @@
         "references": []
     },
     "x.dddd.editor": {
-        "category": "dddd",
+        "category": "utilities",
         "description": "Visual editor for dddd.",
         "status": "experimental",
         "arguments": [],

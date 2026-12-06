@@ -97,6 +97,7 @@
 #X connect 28 0 1 0;
 #X connect 29 0 1 0;
 #X restore 2 169 pd ex1-partials2score;
+#X obj 0 246 x.docs.seealso x.loris.partials;
 #X connect 9 0 8 0;
 #X connect 11 0 9 0;
 #X connect 14 0 16 0;

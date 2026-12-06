@@ -39,6 +39,7 @@
 #X obj 177 118 x.docs.step 2;
 #X obj 12 203 x.docs.step 3;
 #X text 30 203 Make some noise!;
+#X obj 0 245 x.docs.seealso x.conv~;
 #X connect 7 0 17 0;
 #X connect 7 0 17 1;
 #X connect 11 0 10 0;

@@ -32,6 +32,7 @@
 #X obj 94 95 x.gui.granulator in;
 #X obj 118 68 tgl 18 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000 0 1;
 #X obj 94 200 print;
+#X obj 0 245 x.docs.seealso x.gui.granulator;
 #X connect 10 0 12 0;
 #X connect 12 0 9 0;
 #X connect 13 0 15 0;

@@ -19,4 +19,5 @@
 #X f 13;
 #X obj 0 0 x.docs.header x.autofit Fits top-level patch bounds to their contents when saving in Pd.;
 #X obj 430 63 x.docs.status x.autofit;
+#X obj 0 245 x.docs.seealso x.autofit;
 #X coords 0 568 1 567 620 220 0;

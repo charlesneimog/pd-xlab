@@ -23,6 +23,7 @@
 #X obj 99 141 unpack f f;
 #X obj 99 164 nbx 5 18 -1e999 1e999 0 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000 0 256;
 #X obj 156 164 nbx 5 18 -1e999 1e999 0 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000 0 256;
+#X obj 0 245 x.docs.seealso x.gui.dslider;
 #X connect 8 0 9 0;
 #X connect 9 0 10 0;
 #X connect 9 1 11 0;
