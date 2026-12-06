@@ -5,14 +5,15 @@ local line_height = 13
 local row_gap = 9
 local section_gap = 14
 local json_ok, json = pcall(require, "dkjson")
+local objects_cache = nil
 
 local directory = debug.getinfo(1, "S").source:match("^@(.+[/\\])") or "./"
 
 -- ─────────────────────────────────────
-function doc.load(self, object, allow_unknown)
-	if type(object) ~= "string" then
-		self:error("[xlab docs] Object name required")
-		return nil
+-- ─────────────────────────────────────
+function doc.load_all(self)
+	if objects_cache then
+		return objects_cache
 	end
 
 	if not json_ok then
@@ -30,8 +31,27 @@ function doc.load(self, object, allow_unknown)
 	file:close()
 
 	local objects, _, err = json.decode(content)
+
 	if err or type(objects) ~= "table" then
 		self:error("[xlab docs] Invalid JSON: " .. tostring(err))
+		return nil
+	end
+
+	objects_cache = objects
+
+	return objects_cache
+end
+
+-- ─────────────────────────────────────
+function doc.load(self, object, allow_unknown)
+	if type(object) ~= "string" then
+		self:error("[xlab docs] Object name required")
+		return nil
+	end
+
+	local objects = doc.load_all(self)
+
+	if not objects then
 		return nil
 	end
 
@@ -46,27 +66,9 @@ function doc.load(self, object, allow_unknown)
 end
 
 -- ─────────────────────────────────────
-function doc.load_all(self)
-	if not json_ok then
-		self:error("[xlab docs] dkjson.lua is required")
-		return nil
-	end
-
-	local file = io.open(directory .. "objects.json", "r")
-	if not file then
-		self:error("[xlab docs] Could not open objects.json")
-		return nil
-	end
-
-	local content = file:read("*a")
-	file:close()
-
-	local objects, _, err = json.decode(content)
-	if err or type(objects) ~= "table" then
-		self:error("[xlab docs] Invalid JSON: " .. tostring(err))
-		return nil
-	end
-	return objects
+function doc.reload(self)
+	objects_cache = nil
+	return doc.load_all(self)
 end
 
 -- ─────────────────────────────────────

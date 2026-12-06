@@ -16,14 +16,28 @@
                 "name": "fft_size",
                 "type": "float",
                 "default": 2048,
-                "values": [256, 512, 1024, 2048, 4096, 8192, 16384, 32768],
+                "values": [
+                    256,
+                    512,
+                    1024,
+                    2048,
+                    4096,
+                    8192,
+                    16384,
+                    32768
+                ],
                 "description": "FFT size in samples. Must be a power of two between 256 and 32768. Larger FFT sizes increase frequency resolution and processing latency. Invalid values fall back to 2048."
             },
             {
                 "name": "overlap",
                 "type": "float",
                 "default": 4,
-                "values": [4, 8, 16, 32],
+                "values": [
+                    4,
+                    8,
+                    16,
+                    32
+                ],
                 "description": "Number of overlapping analysis frames. The hop size is the FFT size divided by the overlap. Larger values increase the frequency of spectral processing and CPU usage. Invalid values fall back to 4."
             }
         ],
@@ -113,6 +127,20 @@
                 "year": 2002,
                 "description": "Floating-formant correction."
             }
+        ],
+        "seealso": [
+            "x.lfreeze~",
+            "x.mask~",
+            "x.transposer~",
+            "x.pv~",
+            "x.denoise~",
+            "x.conv~",
+            "x.rev.gverb~",
+            "x.tsf~",
+            "x.onsetsds~",
+            "x.loris.partials",
+            "x.clarinet~",
+            "x.glass~"
         ]
     },
     "x.ji.arith-mean": {
@@ -164,7 +192,21 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.arith-mean-sob",
+            "x.ji.rt-octave",
+            "x.ji.range-reduce",
+            "x.ji.mos",
+            "x.ji.mos-complementary",
+            "x.ji.chord-inverse",
+            "x.ji.interval-sob",
+            "x.ji.mos-check",
+            "x.ji.mk-temperament",
+            "x.ji.diamond-identity",
+            "x.ji.rtom",
+            "x.ji.johnston-sob"
+        ]
     },
     "x.ji.arith-mean-sob": {
         "category": "microtonality",
@@ -215,7 +257,21 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.arith-mean",
+            "x.ji.mos",
+            "x.ji.chord-inverse",
+            "x.ji.rt-octave",
+            "x.ji.range-reduce",
+            "x.ji.diamond-identity",
+            "x.ji.interval-sob",
+            "x.ji.hexany",
+            "x.ji.hexany-triads",
+            "x.ji.mos-verify",
+            "x.ji.johnston-sob",
+            "x.ji.mos-complementary"
+        ]
     },
     "x.ji.change-notes": {
         "category": "microtonality",
@@ -225,13 +281,23 @@
             {
                 "name": "notes",
                 "type": "list",
-                "default": [60, 61, 62],
+                "default": [
+                    60,
+                    61,
+                    62
+                ],
                 "description": "One MIDI pitch or a list of pitches."
             },
             {
                 "name": "tuning",
                 "type": "list",
-                "default": [60, 64.98, 69.96, 62.94, 67.92],
+                "default": [
+                    60,
+                    64.98,
+                    69.96,
+                    62.94,
+                    67.92
+                ],
                 "description": "Tuning pitches in MIDI units."
             }
         ],
@@ -267,7 +333,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.range-change-notes",
+            "x.ji.modulation-notes",
+            "x.ji.rtom",
+            "x.ji.johnston-sob",
+            "x.ji.range-reduce",
+            "x.ji.modulation-notes-fund",
+            "x.ji.filter-ac-inst",
+            "x.ji.mk-temperament",
+            "x.ji.cpstoidentity",
+            "x.ji.diamond-identity",
+            "x.ji.prime-decomposition",
+            "x.ji.mos-verify"
+        ]
     },
     "x.ji.chord-inverse": {
         "category": "microtonality",
@@ -277,7 +357,11 @@
             {
                 "name": "chord",
                 "type": "list",
-                "default": ["1/1", "3/2", "5/4"],
+                "default": [
+                    "1/1",
+                    "3/2",
+                    "5/4"
+                ],
                 "description": "Chord ratios, which may be nested."
             }
         ],
@@ -309,7 +393,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.rt-octave",
+            "x.ji.rtom",
+            "x.ji.interval-sob",
+            "x.ji.hexany-triads",
+            "x.ji.arith-mean-sob",
+            "x.ji.cpstoratio",
+            "x.ji.arith-mean",
+            "x.ji.mos-verify",
+            "x.ji.diamond-identity",
+            "x.ji.cpstoidentity",
+            "x.ji.prime-decomposition",
+            "x.ji.hexany"
+        ]
     },
     "x.ji.cpstoidentity": {
         "category": "microtonality",
@@ -320,9 +418,18 @@
                 "name": "sets",
                 "type": "list",
                 "default": [
-                    [1, 3],
-                    [1, 5],
-                    [3, 5]
+                    [
+                        1,
+                        3
+                    ],
+                    [
+                        1,
+                        5
+                    ],
+                    [
+                        3,
+                        5
+                    ]
                 ],
                 "description": "One factor list or a list of factor lists."
             }
@@ -355,7 +462,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.cpstoratio",
+            "x.ji.hexany",
+            "x.ji.eikosany",
+            "x.ji.prime-decomposition",
+            "x.ji.hexany-connections",
+            "x.ji.change-notes",
+            "x.ji.eikosany-connections",
+            "x.ji.diamond-identity",
+            "x.ji.eikosany-triads",
+            "x.ji.chord-inverse",
+            "x.ji.eikosany-tetrads",
+            "x.ji.hexany-triads"
+        ]
     },
     "x.ji.cpstoratio": {
         "category": "microtonality",
@@ -365,7 +486,12 @@
             {
                 "name": "sets",
                 "type": "list",
-                "default": [1, 3, 5, 7],
+                "default": [
+                    1,
+                    3,
+                    5,
+                    7
+                ],
                 "description": "A factor list or a list of factor lists."
             }
         ],
@@ -397,7 +523,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.cpstoidentity",
+            "x.ji.rtom",
+            "x.ji.rt-octave",
+            "x.ji.hexany",
+            "x.ji.eikosany",
+            "x.ji.chord-inverse",
+            "x.ji.mos-verify",
+            "x.ji.hexany-triads",
+            "x.ji.modulation-notes",
+            "x.ji.change-notes",
+            "x.ji.hexany-connections",
+            "x.ji.diamond-identity"
+        ]
     },
     "x.ji.diamond": {
         "category": "microtonality",
@@ -442,7 +582,21 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.diamond-identity",
+            "x.ji.mos",
+            "x.ji.arith-mean",
+            "x.ji.prime-decomposition",
+            "x.ji.arith-mean-sob",
+            "x.ji.eikosany-triads",
+            "x.ji.hexany",
+            "x.ji.eikosany",
+            "x.ji.eikosany-tetrads",
+            "x.ji.mk-temperament",
+            "x.ji.hexany-triads",
+            "x.ji.mos-complementary"
+        ]
     },
     "x.ji.diamond-identity": {
         "category": "microtonality",
@@ -452,7 +606,11 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [11, 19, 97],
+                "default": [
+                    11,
+                    19,
+                    97
+                ],
                 "description": "Identities in matrix order."
             }
         ],
@@ -488,7 +646,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.diamond",
+            "x.ji.eikosany-triads",
+            "x.ji.hexany",
+            "x.ji.eikosany",
+            "x.ji.eikosany-tetrads",
+            "x.ji.hexany-triads",
+            "x.ji.arith-mean-sob",
+            "x.ji.mos",
+            "x.ji.chord-inverse",
+            "x.ji.change-notes",
+            "x.ji.interval-sob",
+            "x.ji.mos-verify"
+        ]
     },
     "x.ji.eikosany": {
         "category": "microtonality",
@@ -498,7 +670,14 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [1, 3, 5, 7, 9, 11],
+                "default": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    9,
+                    11
+                ],
                 "description": "Exactly six identities."
             }
         ],
@@ -530,7 +709,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.hexany",
+            "x.ji.eikosany-triads",
+            "x.ji.eikosany-tetrads",
+            "x.ji.eikosany-connections",
+            "x.ji.cpstoidentity",
+            "x.ji.hexany-triads",
+            "x.ji.cpstoratio",
+            "x.ji.diamond-identity",
+            "x.ji.hexany-connections",
+            "x.ji.prime-decomposition",
+            "x.ji.eikosany-draw",
+            "x.ji.chord-inverse"
+        ]
     },
     "x.ji.eikosany-connections": {
         "category": "microtonality",
@@ -540,7 +733,11 @@
             {
                 "name": "vertex",
                 "type": "list",
-                "default": [1, 3, 9],
+                "default": [
+                    1,
+                    3,
+                    9
+                ],
                 "description": "Three factors of the reference vertex."
             },
             {
@@ -581,7 +778,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.hexany-connections",
+            "x.ji.eikosany",
+            "x.ji.eikosany-triads",
+            "x.ji.eikosany-tetrads",
+            "x.ji.hexany",
+            "x.ji.prime-decomposition",
+            "x.ji.cpstoidentity",
+            "x.ji.modulation-notes",
+            "x.ji.cpstoratio",
+            "x.ji.arith-mean",
+            "x.ji.change-notes",
+            "x.ji.diamond-identity"
+        ]
     },
     "x.ji.eikosany-triads": {
         "category": "microtonality",
@@ -591,7 +802,14 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [1, 3, 5, 7, 9, 11],
+                "default": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    9,
+                    11
+                ],
                 "description": "Exactly six identities."
             }
         ],
@@ -627,7 +845,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.eikosany-tetrads",
+            "x.ji.hexany-triads",
+            "x.ji.eikosany",
+            "x.ji.hexany",
+            "x.ji.diamond-identity",
+            "x.ji.eikosany-connections",
+            "x.ji.eikosany-draw",
+            "x.ji.cpstoidentity",
+            "x.ji.cpstoratio",
+            "x.ji.chord-inverse",
+            "x.ji.prime-decomposition",
+            "x.ji.change-notes"
+        ]
     },
     "x.ji.eikosany-tetrads": {
         "category": "microtonality",
@@ -637,7 +869,14 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [1, 3, 5, 7, 9, 11],
+                "default": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    9,
+                    11
+                ],
                 "description": "Exactly six identities."
             }
         ],
@@ -673,7 +912,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.eikosany-triads",
+            "x.ji.hexany-triads",
+            "x.ji.eikosany",
+            "x.ji.hexany",
+            "x.ji.diamond-identity",
+            "x.ji.eikosany-draw",
+            "x.ji.eikosany-connections",
+            "x.ji.cpstoidentity",
+            "x.ji.cpstoratio",
+            "x.ji.chord-inverse",
+            "x.ji.arith-mean-sob",
+            "x.ji.prime-decomposition"
+        ]
     },
     "x.ji.filter-ac-inst": {
         "category": "microtonality",
@@ -683,7 +936,12 @@
             {
                 "name": "notes",
                 "type": "list",
-                "default": [60, 65.3, 72.03, 50.49],
+                "default": [
+                    60,
+                    65.3,
+                    72.03,
+                    50.49
+                ],
                 "description": "Candidate MIDI pitches."
             },
             {
@@ -735,7 +993,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.modulation-notes-fund",
+            "x.ji.modulation-notes",
+            "x.ji.range-change-notes",
+            "x.ji.mk-temperament",
+            "x.ji.change-notes",
+            "x.ji.range-reduce",
+            "x.ji.rtom",
+            "x.ji.johnston-sob",
+            "x.ji.hexany-connections",
+            "x.ji.mos-check",
+            "x.ji.mos",
+            "x.ji.mos-verify"
+        ]
     },
     "x.ji.hexany": {
         "category": "microtonality",
@@ -745,7 +1017,12 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [5, 7, 13, 17],
+                "default": [
+                    5,
+                    7,
+                    13,
+                    17
+                ],
                 "description": "Exactly four identities."
             }
         ],
@@ -777,7 +1054,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.eikosany",
+            "x.ji.hexany-triads",
+            "x.ji.eikosany-tetrads",
+            "x.ji.eikosany-triads",
+            "x.ji.hexany-connections",
+            "x.ji.cpstoidentity",
+            "x.ji.cpstoratio",
+            "x.ji.diamond-identity",
+            "x.ji.prime-decomposition",
+            "x.ji.eikosany-connections",
+            "x.ji.arith-mean-sob",
+            "x.ji.chord-inverse"
+        ]
     },
     "x.ji.hexany-connections": {
         "category": "microtonality",
@@ -787,19 +1078,40 @@
             {
                 "name": "vertex",
                 "type": "list",
-                "default": [3, 13],
+                "default": [
+                    3,
+                    13
+                ],
                 "description": "Two factors of the reference vertex."
             },
             {
                 "name": "hexany",
                 "type": "list",
                 "default": [
-                    [3, 5],
-                    [3, 13],
-                    [5, 13],
-                    [3, 21],
-                    [5, 21],
-                    [13, 21]
+                    [
+                        3,
+                        5
+                    ],
+                    [
+                        3,
+                        13
+                    ],
+                    [
+                        5,
+                        13
+                    ],
+                    [
+                        3,
+                        21
+                    ],
+                    [
+                        5,
+                        21
+                    ],
+                    [
+                        13,
+                        21
+                    ]
                 ],
                 "description": "Candidate hexany vertices."
             }
@@ -836,7 +1148,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.eikosany-connections",
+            "x.ji.hexany",
+            "x.ji.cpstoidentity",
+            "x.ji.hexany-triads",
+            "x.ji.eikosany",
+            "x.ji.cpstoratio",
+            "x.ji.prime-decomposition",
+            "x.ji.filter-ac-inst",
+            "x.ji.modulation-notes",
+            "x.ji.arith-mean",
+            "x.ji.change-notes",
+            "x.ji.eikosany-triads"
+        ]
     },
     "x.ji.hexany-triads": {
         "category": "microtonality",
@@ -846,7 +1172,12 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [1, 3, 5, 7],
+                "default": [
+                    1,
+                    3,
+                    5,
+                    7
+                ],
                 "description": "Exactly four identities."
             }
         ],
@@ -882,7 +1213,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.eikosany-triads",
+            "x.ji.eikosany-tetrads",
+            "x.ji.hexany",
+            "x.ji.eikosany",
+            "x.ji.chord-inverse",
+            "x.ji.diamond-identity",
+            "x.ji.hexany-connections",
+            "x.ji.rt-octave",
+            "x.ji.cpstoratio",
+            "x.ji.arith-mean-sob",
+            "x.ji.rtom",
+            "x.ji.mos-verify"
+        ]
     },
     "x.ji.interval-sob": {
         "category": "microtonality",
@@ -898,7 +1243,13 @@
             {
                 "name": "exponents",
                 "type": "list",
-                "default": [2, 3, 7, 11, 12],
+                "default": [
+                    2,
+                    3,
+                    7,
+                    11,
+                    12
+                ],
                 "description": "Integer powers."
             }
         ],
@@ -938,7 +1289,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.chord-inverse",
+            "x.ji.johnston-sob",
+            "x.ji.mos",
+            "x.ji.rt-octave",
+            "x.ji.arith-mean-sob",
+            "x.ji.arith-mean",
+            "x.ji.mos-complementary",
+            "x.ji.prime-decomposition",
+            "x.ji.mos-check",
+            "x.ji.mk-temperament",
+            "x.ji.diamond-identity",
+            "x.ji.cpstoidentity"
+        ]
     },
     "x.ji.johnston-sob": {
         "category": "microtonality",
@@ -999,7 +1364,21 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.mk-temperament",
+            "x.ji.mos",
+            "x.ji.rtom",
+            "x.ji.change-notes",
+            "x.ji.interval-sob",
+            "x.ji.modulation-notes",
+            "x.ji.range-change-notes",
+            "x.ji.mos-check",
+            "x.ji.modulation-notes-fund",
+            "x.ji.filter-ac-inst",
+            "x.ji.mos-complementary",
+            "x.ji.range-reduce"
+        ]
     },
     "x.ji.mk-temperament": {
         "category": "microtonality",
@@ -1060,7 +1439,21 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.johnston-sob",
+            "x.ji.mos",
+            "x.ji.filter-ac-inst",
+            "x.ji.modulation-notes-fund",
+            "x.ji.rtom",
+            "x.ji.rt-octave",
+            "x.ji.change-notes",
+            "x.ji.mos-check",
+            "x.ji.mos-complementary",
+            "x.ji.modulation-notes",
+            "x.ji.range-change-notes",
+            "x.ji.interval-sob"
+        ]
     },
     "x.ji.modulation-notes": {
         "category": "microtonality",
@@ -1070,13 +1463,19 @@
             {
                 "name": "left",
                 "type": "list",
-                "default": [60, 65.3],
+                "default": [
+                    60,
+                    65.3
+                ],
                 "description": "First list of MIDI pitches."
             },
             {
                 "name": "right",
                 "type": "list",
-                "default": [72.03, 50.49],
+                "default": [
+                    72.03,
+                    50.49
+                ],
                 "description": "Second list of MIDI pitches."
             },
             {
@@ -1122,7 +1521,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.modulation-notes-fund",
+            "x.ji.filter-ac-inst",
+            "x.ji.range-change-notes",
+            "x.ji.change-notes",
+            "x.ji.rtom",
+            "x.ji.range-reduce",
+            "x.ji.johnston-sob",
+            "x.ji.mk-temperament",
+            "x.ji.cpstoratio",
+            "x.ji.hexany-connections",
+            "x.ji.eikosany-connections",
+            "x.ji.mos"
+        ]
     },
     "x.ji.modulation-notes-fund": {
         "category": "microtonality",
@@ -1132,13 +1545,19 @@
             {
                 "name": "left",
                 "type": "list",
-                "default": [60, 65.3],
+                "default": [
+                    60,
+                    65.3
+                ],
                 "description": "First list of MIDI pitches."
             },
             {
                 "name": "right",
                 "type": "list",
-                "default": [72.03, 50.49],
+                "default": [
+                    72.03,
+                    50.49
+                ],
                 "description": "Second list of MIDI pitches."
             },
             {
@@ -1198,7 +1617,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.filter-ac-inst",
+            "x.ji.modulation-notes",
+            "x.ji.mk-temperament",
+            "x.ji.range-change-notes",
+            "x.ji.change-notes",
+            "x.ji.rtom",
+            "x.ji.range-reduce",
+            "x.ji.johnston-sob",
+            "x.ji.mos-check",
+            "x.ji.prime-decomposition",
+            "x.ji.mos-verify",
+            "x.ji.mos-complementary"
+        ]
     },
     "x.ji.mos": {
         "category": "microtonality",
@@ -1259,7 +1692,21 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.mos-check",
+            "x.ji.mos-complementary",
+            "x.ji.mk-temperament",
+            "x.ji.rt-octave",
+            "x.ji.johnston-sob",
+            "x.ji.arith-mean-sob",
+            "x.ji.arith-mean",
+            "x.ji.mos-verify",
+            "x.ji.interval-sob",
+            "x.ji.diamond-identity",
+            "x.ji.cpstoratio",
+            "x.ji.diamond"
+        ]
     },
     "x.ji.mos-check": {
         "category": "microtonality",
@@ -1330,7 +1777,21 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.mos-complementary",
+            "x.ji.mos",
+            "x.ji.mos-verify",
+            "x.ji.mk-temperament",
+            "x.ji.johnston-sob",
+            "x.ji.rt-octave",
+            "x.ji.arith-mean",
+            "x.ji.interval-sob",
+            "x.ji.modulation-notes-fund",
+            "x.ji.filter-ac-inst",
+            "x.ji.arith-mean-sob",
+            "x.ji.diamond-identity"
+        ]
     },
     "x.ji.mos-complementary": {
         "category": "microtonality",
@@ -1392,7 +1853,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "The complementary generator is the period divided by the generator."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.mos-check",
+            "x.ji.mos",
+            "x.ji.arith-mean",
+            "x.ji.mk-temperament",
+            "x.ji.rt-octave",
+            "x.ji.mos-verify",
+            "x.ji.interval-sob",
+            "x.ji.johnston-sob",
+            "x.ji.arith-mean-sob",
+            "x.ji.filter-ac-inst",
+            "x.ji.diamond",
+            "x.ji.modulation-notes"
+        ]
     },
     "x.ji.mos-verify": {
         "category": "microtonality",
@@ -1402,7 +1877,12 @@
             {
                 "name": "ratios",
                 "type": "list",
-                "default": [1, "4/3", "16/9", 2],
+                "default": [
+                    1,
+                    "4/3",
+                    "16/9",
+                    2
+                ],
                 "description": "Scale ratios in order."
             }
         ],
@@ -1438,7 +1918,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.mos-check",
+            "x.ji.mos-complementary",
+            "x.ji.chord-inverse",
+            "x.ji.mos",
+            "x.ji.cpstoratio",
+            "x.ji.change-notes",
+            "x.ji.diamond-identity",
+            "x.ji.rtom",
+            "x.ji.rt-octave",
+            "x.ji.hexany-triads",
+            "x.ji.arith-mean-sob",
+            "x.ji.hexany"
+        ]
     },
     "x.ji.prime-decomposition": {
         "category": "microtonality",
@@ -1448,7 +1942,11 @@
             {
                 "name": "values",
                 "type": "list",
-                "default": [9, 18, 172],
+                "default": [
+                    9,
+                    18,
+                    172
+                ],
                 "description": "One integer or a list of integers."
             }
         ],
@@ -1484,7 +1982,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.cpstoidentity",
+            "x.ji.hexany",
+            "x.ji.eikosany",
+            "x.ji.interval-sob",
+            "x.ji.eikosany-connections",
+            "x.ji.change-notes",
+            "x.ji.hexany-connections",
+            "x.ji.diamond",
+            "x.ji.modulation-notes-fund",
+            "x.ji.chord-inverse",
+            "x.ji.cpstoratio",
+            "x.ji.diamond-identity"
+        ]
     },
     "x.ji.range-change-notes": {
         "category": "microtonality",
@@ -1494,19 +2006,32 @@
             {
                 "name": "notes",
                 "type": "list",
-                "default": [60, 61, 62],
+                "default": [
+                    60,
+                    61,
+                    62
+                ],
                 "description": "Input MIDI pitches."
             },
             {
                 "name": "tuning",
                 "type": "list",
-                "default": [60, 64.98, 69.96, 62.94, 67.92],
+                "default": [
+                    60,
+                    64.98,
+                    69.96,
+                    62.94,
+                    67.92
+                ],
                 "description": "Tuning candidates in MIDI units."
             },
             {
                 "name": "range",
                 "type": "list",
-                "default": [0.3, 5],
+                "default": [
+                    0.3,
+                    5
+                ],
                 "description": "Minimum and maximum absolute distance in semitones."
             }
         ],
@@ -1546,7 +2071,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.change-notes",
+            "x.ji.modulation-notes",
+            "x.ji.filter-ac-inst",
+            "x.ji.modulation-notes-fund",
+            "x.ji.rtom",
+            "x.ji.range-reduce",
+            "x.ji.johnston-sob",
+            "x.ji.mk-temperament",
+            "x.ji.cpstoratio",
+            "x.ji.hexany-connections",
+            "x.ji.chord-inverse",
+            "x.ji.eikosany-connections"
+        ]
     },
     "x.ji.range-reduce": {
         "category": "microtonality",
@@ -1556,7 +2095,11 @@
             {
                 "name": "notes",
                 "type": "list",
-                "default": [48, 72, 60],
+                "default": [
+                    48,
+                    72,
+                    60
+                ],
                 "description": "MIDI pitches to fold."
             },
             {
@@ -1609,7 +2152,21 @@
             "The range must span at least 12 semitones.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.modulation-notes",
+            "x.ji.arith-mean",
+            "x.ji.change-notes",
+            "x.ji.arith-mean-sob",
+            "x.ji.range-change-notes",
+            "x.ji.rt-octave",
+            "x.ji.rtom",
+            "x.ji.filter-ac-inst",
+            "x.ji.modulation-notes-fund",
+            "x.ji.johnston-sob",
+            "x.ji.mk-temperament",
+            "x.ji.cpstoratio"
+        ]
     },
     "x.ji.rt-octave": {
         "category": "microtonality",
@@ -1619,7 +2176,11 @@
             {
                 "name": "ratios",
                 "type": "list",
-                "default": ["1/3", 1, "5/3"],
+                "default": [
+                    "1/3",
+                    1,
+                    "5/3"
+                ],
                 "description": "Ratios to fold, which may be nested."
             },
             {
@@ -1661,7 +2222,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.chord-inverse",
+            "x.ji.mos",
+            "x.ji.mk-temperament",
+            "x.ji.cpstoratio",
+            "x.ji.arith-mean",
+            "x.ji.rtom",
+            "x.ji.range-reduce",
+            "x.ji.arith-mean-sob",
+            "x.ji.mos-complementary",
+            "x.ji.interval-sob",
+            "x.ji.mos-check",
+            "x.ji.hexany-triads"
+        ]
     },
     "x.ji.rtom": {
         "category": "microtonality",
@@ -1671,7 +2246,11 @@
             {
                 "name": "ratios",
                 "type": "list",
-                "default": ["1/1", "11/8", "7/4"],
+                "default": [
+                    "1/1",
+                    "11/8",
+                    "7/4"
+                ],
                 "description": "Ratios relative to the fundamental."
             },
             {
@@ -1713,7 +2292,21 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.change-notes",
+            "x.ji.johnston-sob",
+            "x.ji.mk-temperament",
+            "x.ji.modulation-notes",
+            "x.ji.cpstoratio",
+            "x.ji.rt-octave",
+            "x.ji.chord-inverse",
+            "x.ji.range-change-notes",
+            "x.ji.range-reduce",
+            "x.ji.modulation-notes-fund",
+            "x.ji.filter-ac-inst",
+            "x.ji.mos-verify"
+        ]
     },
     "x.sieve": {
         "category": "sieves",
@@ -1747,7 +2340,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.complement",
+            "x.set.intersection-l",
+            "x.set.union-l",
+            "x.set.list",
+            "x.set.decompose",
+            "x.set.intersection",
+            "x.set.union",
+            "x.set.symmetry-perfil",
+            "x.set.ariza",
+            "x.set.limite",
+            "x.ji.prime-decomposition",
+            "x.ji.interval-sob"
+        ]
     },
     "x.set.ariza": {
         "category": "sieves",
@@ -1793,7 +2400,21 @@
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd.",
             "Operators u and i denote union and intersection and are evaluated left to right within a group."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.limite",
+            "x.set.symmetry-perfil",
+            "x.set.complement",
+            "x.set.intersection-l",
+            "x.set.union-l",
+            "x.set.list",
+            "x.set.intersection",
+            "x.set.union",
+            "x.set.decompose",
+            "x.sieve",
+            "x.ji.chord-inverse",
+            "x.ji.range-reduce"
+        ]
     },
     "x.set.complement": {
         "category": "sieves",
@@ -1828,7 +2449,21 @@
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd.",
             "Evaluation checks integers from the source's first member to its limit. An empty source produces an empty result."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.intersection",
+            "x.set.union",
+            "x.set.intersection-l",
+            "x.set.union-l",
+            "x.set.list",
+            "x.set.decompose",
+            "x.set.ariza",
+            "x.sieve",
+            "x.set.limite",
+            "x.set.symmetry-perfil",
+            "x.ji.cpstoidentity",
+            "x.ji.chord-inverse"
+        ]
     },
     "x.set.decompose": {
         "category": "sieves",
@@ -1862,7 +2497,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.list",
+            "x.set.intersection-l",
+            "x.set.union-l",
+            "x.set.limite",
+            "x.set.complement",
+            "x.set.intersection",
+            "x.set.union",
+            "x.set.ariza",
+            "x.sieve",
+            "x.set.symmetry-perfil",
+            "x.ji.prime-decomposition",
+            "x.ji.interval-sob"
+        ]
     },
     "x.set.intersection": {
         "category": "sieves",
@@ -1900,7 +2549,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.union",
+            "x.set.intersection-l",
+            "x.set.union-l",
+            "x.set.complement",
+            "x.set.list",
+            "x.set.limite",
+            "x.set.decompose",
+            "x.set.ariza",
+            "x.set.symmetry-perfil",
+            "x.sieve",
+            "x.ji.modulation-notes-fund",
+            "x.ji.modulation-notes"
+        ]
     },
     "x.set.intersection-l": {
         "category": "sieves",
@@ -1934,7 +2597,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.union-l",
+            "x.set.intersection",
+            "x.set.list",
+            "x.set.union",
+            "x.set.complement",
+            "x.set.decompose",
+            "x.set.limite",
+            "x.set.ariza",
+            "x.sieve",
+            "x.set.symmetry-perfil",
+            "x.ji.cpstoidentity",
+            "x.ji.chord-inverse"
+        ]
     },
     "x.set.union": {
         "category": "sieves",
@@ -1972,7 +2649,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.intersection",
+            "x.set.union-l",
+            "x.set.intersection-l",
+            "x.set.complement",
+            "x.set.list",
+            "x.set.limite",
+            "x.set.decompose",
+            "x.set.ariza",
+            "x.set.symmetry-perfil",
+            "x.sieve",
+            "x.ji.modulation-notes-fund",
+            "x.ji.modulation-notes"
+        ]
     },
     "x.set.union-l": {
         "category": "sieves",
@@ -2006,7 +2697,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.intersection-l",
+            "x.set.union",
+            "x.set.list",
+            "x.set.intersection",
+            "x.set.complement",
+            "x.set.decompose",
+            "x.set.limite",
+            "x.set.ariza",
+            "x.sieve",
+            "x.set.symmetry-perfil",
+            "x.ji.cpstoidentity",
+            "x.ji.chord-inverse"
+        ]
     },
     "x.set.list": {
         "category": "sieves",
@@ -2040,7 +2745,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.intersection-l",
+            "x.set.union-l",
+            "x.set.intersection",
+            "x.set.union",
+            "x.set.decompose",
+            "x.set.complement",
+            "x.set.limite",
+            "x.set.ariza",
+            "x.sieve",
+            "x.set.symmetry-perfil",
+            "x.ji.cpstoidentity",
+            "x.ji.prime-decomposition"
+        ]
     },
     "x.set.limite": {
         "category": "sieves",
@@ -2095,7 +2814,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.symmetry-perfil",
+            "x.set.ariza",
+            "x.set.intersection",
+            "x.set.union",
+            "x.set.intersection-l",
+            "x.set.union-l",
+            "x.set.decompose",
+            "x.set.list",
+            "x.set.complement",
+            "x.sieve",
+            "x.ji.range-reduce",
+            "x.ji.diamond"
+        ]
     },
     "x.set.symmetry-perfil": {
         "category": "sieves",
@@ -2156,7 +2889,21 @@
         "technical_notes": [
             "A basic sieve is a modulus, offset, and inclusive limit. Nested input and output use dddd."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.set.limite",
+            "x.set.ariza",
+            "x.set.intersection-l",
+            "x.set.union-l",
+            "x.set.intersection",
+            "x.set.union",
+            "x.set.list",
+            "x.set.decompose",
+            "x.set.complement",
+            "x.sieve",
+            "x.ji.modulation-notes",
+            "x.ji.modulation-notes-fund"
+        ]
     },
     "x.array.append": {
         "category": "arrays",
@@ -2191,7 +2938,21 @@
         "technical_notes": [
             "The current implementation does not store the incoming float in the array. It disables saving the array contents in the patch."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.array.rotate",
+            "x.array.sum",
+            "x.darray",
+            "x.infinite.record~",
+            "x.mar~",
+            "x.gui.granulator",
+            "x.play~",
+            "x.loris.morph",
+            "x.record~",
+            "x.grainer~",
+            "x.gui.dslider",
+            "x.renyi"
+        ]
     },
     "x.array.rotate": {
         "category": "arrays",
@@ -2237,7 +2998,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.array.sum",
+            "x.array.append",
+            "x.darray",
+            "x.gui.dslider",
+            "x.euclidean",
+            "x.infinite.record~",
+            "x.clarinet~",
+            "x.euclidean~",
+            "x.play~",
+            "x.record~",
+            "x.gui.granulator",
+            "x.onsetsds~"
+        ]
     },
     "x.array.sum": {
         "category": "arrays",
@@ -2275,7 +3050,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.array.rotate",
+            "x.array.append",
+            "x.darray",
+            "x.renyi",
+            "x.kl",
+            "x.infinite.record~",
+            "x.ji.mos-check",
+            "x.euclidean~",
+            "x.ji.mos",
+            "x.renyi~",
+            "x.kl~",
+            "x.euclidean"
+        ]
     },
     "x.play~": {
         "category": "sampling",
@@ -2317,7 +3106,21 @@
         "technical_notes": [
             "The duration multiplier scales the normal playback time. The voice switches DSP off shortly after the playback ramp ends."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.record~",
+            "x.mar~",
+            "x.infinite.record~",
+            "x.granulator",
+            "x.grainer~",
+            "x.click~",
+            "x.muse~",
+            "x.loris.synth~",
+            "x.array.rotate",
+            "x.tsf~",
+            "x.darray",
+            "x.renyi"
+        ]
     },
     "x.record~": {
         "category": "sampling",
@@ -2347,8 +3150,24 @@
                 "description": "Creates or selects the named array and starts recording with 1 or stops with 0."
             }
         },
-        "technical_notes": ["The abstraction uses x.darray and x.infinite.record~."],
-        "references": []
+        "technical_notes": [
+            "The abstraction uses x.darray and x.infinite.record~."
+        ],
+        "references": [],
+        "seealso": [
+            "x.infinite.record~",
+            "x.play~",
+            "x.mar~",
+            "x.darray",
+            "x.array.rotate",
+            "x.granulator",
+            "x.euclidean~",
+            "x.renyi",
+            "x.renyi~",
+            "x.onsetsds~",
+            "x.pv~",
+            "x.dragonfly~"
+        ]
     },
     "x.granulator": {
         "category": "granular-synthesis",
@@ -2368,8 +3187,24 @@
             }
         ],
         "methods": {},
-        "technical_notes": ["Chooses a Tukey, Hann, or rectangular envelope for each grain."],
-        "references": []
+        "technical_notes": [
+            "Chooses a Tukey, Hann, or rectangular envelope for each grain."
+        ],
+        "references": [],
+        "seealso": [
+            "x.gui.granulator",
+            "x.grainer~",
+            "x.play~",
+            "x.gui.dslider",
+            "x.infinite.record~",
+            "x.record~",
+            "x.array.rotate",
+            "x.mar~",
+            "x.euclidean",
+            "x.euclidean~",
+            "x.curve~",
+            "x.muse~"
+        ]
     },
     "x.gui.granulator": {
         "category": "granular-synthesis",
@@ -2470,7 +3305,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.granulator",
+            "x.gui.dslider",
+            "x.grainer~",
+            "x.gui.keyboard",
+            "x.mar~",
+            "x.gui.plot",
+            "x.infinite.record~",
+            "x.ji.mos-check",
+            "x.rperlin",
+            "x.loris.morph",
+            "x.keyboard",
+            "x.ji.mos-complementary"
+        ]
     },
     "x.ji.eikosany-draw": {
         "category": "microtonality",
@@ -2576,7 +3425,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.ji.eikosany-tetrads",
+            "x.ji.eikosany",
+            "x.ji.eikosany-triads",
+            "x.ji.eikosany-connections",
+            "x.ji.hexany-triads",
+            "x.ji.hexany",
+            "x.ji.hexany-connections",
+            "x.ji.mos-verify",
+            "x.ji.diamond-identity",
+            "x.ji.diamond",
+            "x.ji.cpstoidentity",
+            "x.ji.cpstoratio"
+        ]
     },
     "x.scala": {
         "category": "microtonality",
@@ -2612,8 +3475,24 @@
                 "description": "Reloads the object script during patch development."
             }
         },
-        "technical_notes": ["Ratio strings are converted to cents. Numeric entries are treated as cents."],
-        "references": []
+        "technical_notes": [
+            "Ratio strings are converted to cents. Numeric entries are treated as cents."
+        ],
+        "references": [],
+        "seealso": [
+            "x.ji.rtom",
+            "x.xml2scofo",
+            "x.ji.mk-temperament",
+            "x.ji.johnston-sob",
+            "x.ji.rt-octave",
+            "x.ji.cpstoratio",
+            "x.ji.mos-verify",
+            "x.ji.mos",
+            "x.cut",
+            "x.ji.cpstoidentity",
+            "x.ji.hexany",
+            "x.ji.eikosany"
+        ]
     },
     "x.gui.dslider": {
         "category": "gui",
@@ -2649,8 +3528,24 @@
                 "description": "Reloads the object script during patch development."
             }
         },
-        "technical_notes": ["The initial array size is 100."],
-        "references": []
+        "technical_notes": [
+            "The initial array size is 100."
+        ],
+        "references": [],
+        "seealso": [
+            "x.gui.plot",
+            "x.gui.granulator",
+            "x.gui.keyboard",
+            "x.gui.onnxplot",
+            "x.gui.dac",
+            "x.keyboard",
+            "x.markers",
+            "x.granulator",
+            "x.array.rotate",
+            "x.infinite.record~",
+            "x.grainer~",
+            "x.cut"
+        ]
     },
     "x.gui.plot": {
         "category": "gui",
@@ -2684,8 +3579,24 @@
                 "description": "Reloads the object script during patch development."
             }
         },
-        "technical_notes": ["Supply both dimensions to override the default size."],
-        "references": []
+        "technical_notes": [
+            "Supply both dimensions to override the default size."
+        ],
+        "references": [],
+        "seealso": [
+            "x.gui.onnxplot",
+            "x.gui.dslider",
+            "x.gui.keyboard",
+            "x.keyboard",
+            "x.gui.dac",
+            "x.meter~",
+            "x.gui.granulator",
+            "x.ji.eikosany-draw",
+            "x.markers",
+            "x.cut",
+            "x.filelist",
+            "x.docs.technical"
+        ]
     },
     "x.gui.onnxplot": {
         "category": "gui",
@@ -2731,7 +3642,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.gui.plot",
+            "x.gui.dslider",
+            "x.gui.dac",
+            "x.gui.keyboard",
+            "x.keyboard",
+            "x.ji.eikosany-draw",
+            "x.gui.granulator",
+            "x.meter~",
+            "x.docs.outlets",
+            "x.docs.inlets",
+            "x.docs.technical",
+            "x.docs.references"
+        ]
     },
     "x.gui.keyboard": {
         "category": "gui",
@@ -2775,8 +3700,24 @@
                 "description": "Reloads the object script during patch development."
             }
         },
-        "technical_notes": ["The keyboard starts at MIDI note 48."],
-        "references": []
+        "technical_notes": [
+            "The keyboard starts at MIDI note 48."
+        ],
+        "references": [],
+        "seealso": [
+            "x.keyboard",
+            "x.gui.dslider",
+            "x.gui.plot",
+            "x.gui.dac",
+            "x.gui.onnxplot",
+            "x.gui.granulator",
+            "x.filelist",
+            "x.ji.modulation-notes",
+            "x.ji.range-reduce",
+            "x.ji.cpstoratio",
+            "x.ji.rtom",
+            "x.ji.change-notes"
+        ]
     },
     "x.keyboard": {
         "category": "gui",
@@ -3055,7 +3996,21 @@
         "technical_notes": [
             "Also accepts the creation flags -width, -height, -oct, -lowc, -norm, -send, and -receive followed by a value. Use -tgl to enable toggle mode."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.gui.keyboard",
+            "x.gui.plot",
+            "x.gui.dslider",
+            "x.gui.onnxplot",
+            "x.tsf~",
+            "x.muse~",
+            "x.gui.dac",
+            "x.ji.range-reduce",
+            "x.ji.modulation-notes",
+            "x.ji.change-notes",
+            "x.meter~",
+            "x.gui.granulator"
+        ]
     },
     "x.cpuuse": {
         "category": "utilities",
@@ -3072,8 +4027,24 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": ["The display measures elapsed os.clock CPU time and keeps 25 readings."],
-        "references": []
+        "technical_notes": [
+            "The display measures elapsed os.clock CPU time and keeps 25 readings."
+        ],
+        "references": [],
+        "seealso": [
+            "x.msgafter",
+            "x.lufs~",
+            "x.markers",
+            "x.filelist",
+            "x.gui.granulator",
+            "x.rhythm",
+            "x.rev.gverb~",
+            "x.depth~",
+            "x.gain~",
+            "x.curve~",
+            "x.ji.interval-sob",
+            "x.loris.partials"
+        ]
     },
     "x.filelist": {
         "category": "utilities",
@@ -3115,7 +4086,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.markers",
+            "x.cut",
+            "x.gui.keyboard",
+            "x.msgafter",
+            "x.ji.eikosany-draw",
+            "x.scala",
+            "x.xml2scofo",
+            "x.loris2dddd",
+            "x.click~",
+            "x.cpuuse",
+            "x.gui.plot",
+            "x.curve~"
+        ]
     },
     "x.gain~": {
         "category": "utilities",
@@ -3162,8 +4147,24 @@
                 "description": "Restores unity gain for all channels."
             }
         },
-        "technical_notes": ["The input channel count determines the number of channels during DSP."],
-        "references": []
+        "technical_notes": [
+            "The input channel count determines the number of channels during DSP."
+        ],
+        "references": [],
+        "seealso": [
+            "x.lufs~",
+            "x.mask~",
+            "x.meter~",
+            "x.denoise~",
+            "x.click~",
+            "x.ambi~",
+            "x.dddd.editor",
+            "x.curve~",
+            "x.resonance~",
+            "x.tsf~",
+            "x.glass~",
+            "x.rev.zita~"
+        ]
     },
     "x.meter~": {
         "category": "audio-analysis",
@@ -3240,7 +4241,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.lufs~",
+            "x.gain~",
+            "x.gui.plot",
+            "x.lfreeze~",
+            "x.ji.eikosany-draw",
+            "x.switch.control~",
+            "x.mask~",
+            "x.docs.technical",
+            "x.docs.references",
+            "x.keyboard",
+            "x.markers",
+            "x.gui.onnxplot"
+        ]
     },
     "x.markers": {
         "category": "utilities",
@@ -3272,7 +4287,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.cut",
+            "x.filelist",
+            "x.gui.dslider",
+            "x.gui.plot",
+            "x.dddd.editor",
+            "x.click~",
+            "x.meter~",
+            "x.gui.granulator",
+            "x.darray",
+            "x.scala",
+            "x.curve~",
+            "x.msgafter"
+        ]
     },
     "x.cut": {
         "category": "utilities",
@@ -3310,7 +4339,21 @@
         "technical_notes": [
             "Uses a -60 dB threshold, adds up to 250 ms after each segment, and fades segment edges. Requires py4pd, OpenScofo, NumPy, and SoundFile."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.markers",
+            "x.scala",
+            "x.filelist",
+            "x.click~",
+            "x.msgafter",
+            "x.gui.dslider",
+            "x.xml2scofo",
+            "x.curve~",
+            "x.gui.plot",
+            "x.autofit",
+            "x.cpuuse",
+            "x.dddd.editor"
+        ]
     },
     "dddd.load": {
         "category": "loris",
@@ -3493,7 +4536,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.loris.synth~",
+            "x.loris.analyzer",
+            "x.loris.partials",
+            "x.loris.dilate",
+            "x.loris.morph",
+            "x.filelist",
+            "x.set.list",
+            "x.lfreeze~",
+            "x.ji.cpstoidentity",
+            "x.set.ariza",
+            "x.ji.prime-decomposition",
+            "x.ji.change-notes"
+        ]
     },
     "x.loris.partials": {
         "category": "loris",
@@ -4316,7 +5373,21 @@
             "The object is a graphical editor, not a DSP synthesizer. Route dddd data and play, stop, and seek messages to an external Loris synthesis/playback object, and send playback time back through playhead.",
             "The cursor message contains time and frequency; when a trajectory is hit, it also includes amplitude in dB, phase, bandwidth, partial label, and breakpoint index."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.loris.synth~",
+            "x.loris.analyzer",
+            "x.loris2dddd",
+            "x.loris.dilate",
+            "x.loris.morph",
+            "x.ji.eikosany-draw",
+            "x.keyboard",
+            "x.gizmo~",
+            "x.grainer~",
+            "x.clarinet~",
+            "x.glass~",
+            "x.mar~"
+        ]
     },
     "x.rhythm": {
         "category": "music-analysis",
@@ -4460,7 +5531,21 @@
         "technical_notes": [
             "BPM counts quarter notes. The time-signature denominator controls beat length. The measured or fixed BPM leaves the right outlet before the rhythm tree leaves the left outlet."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.onsetsds~",
+            "x.clarinet~",
+            "x.rev.gverb~",
+            "x.ji.filter-ac-inst",
+            "x.lufs~",
+            "x.ji.modulation-notes-fund",
+            "x.gui.granulator",
+            "x.loris.partials",
+            "x.meter~",
+            "x.depth~",
+            "x.yin~",
+            "x.ji.modulation-notes"
+        ]
     },
     "x.docs.inlets": {
         "category": "documentation",
@@ -4483,7 +5568,21 @@
         "outlets": [],
         "methods": {},
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.docs.outlets",
+            "x.docs.methods",
+            "x.docs.references",
+            "x.docs.technical",
+            "x.docs.header",
+            "x.docs.status",
+            "x.docs.step",
+            "x.meter~",
+            "x.keyboard",
+            "x.gui.plot",
+            "x.ji.eikosany-draw",
+            "x.gui.onnxplot"
+        ]
     },
     "x.docs.outlets": {
         "category": "documentation",
@@ -4506,7 +5605,21 @@
         "outlets": [],
         "methods": {},
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.docs.inlets",
+            "x.docs.methods",
+            "x.docs.references",
+            "x.docs.technical",
+            "x.docs.header",
+            "x.docs.status",
+            "x.docs.step",
+            "x.meter~",
+            "x.gui.plot",
+            "x.ji.eikosany-draw",
+            "x.keyboard",
+            "x.gui.onnxplot"
+        ]
     },
     "x.docs.methods": {
         "category": "documentation",
@@ -4529,7 +5642,21 @@
         "outlets": [],
         "methods": {},
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.docs.outlets",
+            "x.docs.inlets",
+            "x.docs.references",
+            "x.docs.technical",
+            "x.docs.header",
+            "x.docs.status",
+            "x.docs.step",
+            "x.meter~",
+            "x.gui.plot",
+            "x.ji.eikosany-draw",
+            "x.keyboard",
+            "x.gui.onnxplot"
+        ]
     },
     "x.docs.references": {
         "category": "documentation",
@@ -4552,7 +5679,21 @@
         "outlets": [],
         "methods": {},
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.docs.outlets",
+            "x.docs.inlets",
+            "x.docs.technical",
+            "x.docs.methods",
+            "x.docs.header",
+            "x.docs.status",
+            "x.docs.step",
+            "x.meter~",
+            "x.gui.plot",
+            "x.keyboard",
+            "x.markers",
+            "x.ji.eikosany-draw"
+        ]
     },
     "x.docs.technical": {
         "category": "documentation",
@@ -4575,7 +5716,21 @@
         "outlets": [],
         "methods": {},
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.docs.references",
+            "x.docs.outlets",
+            "x.docs.inlets",
+            "x.docs.methods",
+            "x.docs.header",
+            "x.docs.status",
+            "x.docs.step",
+            "x.meter~",
+            "x.keyboard",
+            "x.gui.plot",
+            "x.markers",
+            "x.ji.eikosany-draw"
+        ]
     },
     "x.docs.header": {
         "category": "documentation",
@@ -4596,8 +5751,24 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": ["An optional width in pixels may precede the object name."],
-        "references": []
+        "technical_notes": [
+            "An optional width in pixels may precede the object name."
+        ],
+        "references": [],
+        "seealso": [
+            "x.docs.technical",
+            "x.docs.references",
+            "x.docs.status",
+            "x.docs.outlets",
+            "x.docs.inlets",
+            "x.docs.methods",
+            "x.docs.step",
+            "x.darray",
+            "x.muse~",
+            "x.msgafter",
+            "x.keyboard",
+            "x.infinite.record~"
+        ]
     },
     "x.docs.status": {
         "category": "documentation",
@@ -4615,7 +5786,21 @@
         "outlets": [],
         "methods": {},
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.docs.header",
+            "x.docs.references",
+            "x.docs.outlets",
+            "x.docs.inlets",
+            "x.docs.methods",
+            "x.docs.technical",
+            "x.docs.step",
+            "x.muse~",
+            "x.set.ariza",
+            "x.markers",
+            "x.filelist",
+            "x.rain~"
+        ]
     },
     "x.docs.step": {
         "category": "documentation",
@@ -4639,7 +5824,21 @@
         "outlets": [],
         "methods": {},
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.docs.header",
+            "x.docs.technical",
+            "x.docs.outlets",
+            "x.docs.references",
+            "x.docs.inlets",
+            "x.docs.methods",
+            "x.docs.status",
+            "x.ji.mos-check",
+            "x.ji.mos-verify",
+            "x.ji.mos-complementary",
+            "x.ji.eikosany-draw",
+            "x.tsf~"
+        ]
     },
     "xlab": {
         "category": "library",
@@ -4649,7 +5848,9 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": ["Use declare -lib xlab in a Pd patch to load the library."],
+        "technical_notes": [
+            "Use declare -lib xlab in a Pd patch to load the library."
+        ],
         "references": []
     },
     "x.entropy": {
@@ -4682,7 +5883,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.entropy~",
+            "x.euclidean",
+            "x.euclidean~",
+            "x.renyi",
+            "x.kl",
+            "x.renyi~",
+            "x.kalman",
+            "x.kl~",
+            "x.array.rotate",
+            "x.play~",
+            "x.record~",
+            "x.msgafter"
+        ]
     },
     "x.entropy~": {
         "category": "statistics",
@@ -4713,8 +5928,25 @@
                 "description": "Outputs Shannon entropy of the observed values divided by log2 of the list length. Empty and single-item lists yield 0."
             }
         },
-        "technical_notes": ["Alias for x.entropy.", "The alias processes lists and has no DSP implementation."],
-        "references": []
+        "technical_notes": [
+            "Alias for x.entropy.",
+            "The alias processes lists and has no DSP implementation."
+        ],
+        "references": [],
+        "seealso": [
+            "x.entropy",
+            "x.euclidean",
+            "x.euclidean~",
+            "x.renyi",
+            "x.kl",
+            "x.renyi~",
+            "x.kalman",
+            "x.kl~",
+            "x.array.rotate",
+            "x.play~",
+            "x.record~",
+            "x.msgafter"
+        ]
     },
     "x.euclidean": {
         "category": "statistics",
@@ -4764,7 +5996,10 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [0, 1]
+                        "values": [
+                            0,
+                            1
+                        ]
                     }
                 ],
                 "description": "Sets the normalization flag used by the legacy array path. List comparisons always divide by the square root of the list length."
@@ -4775,8 +6010,24 @@
                 "description": "Registered legacy array handler. The current constructor provides no way to set its two array names."
             }
         },
-        "technical_notes": ["Both lists must contain the same number of values."],
-        "references": []
+        "technical_notes": [
+            "Both lists must contain the same number of values."
+        ],
+        "references": [],
+        "seealso": [
+            "x.euclidean~",
+            "x.renyi~",
+            "x.renyi",
+            "x.kl~",
+            "x.kl",
+            "x.entropy",
+            "x.entropy~",
+            "x.kalman",
+            "x.ji.hexany-connections",
+            "x.array.rotate",
+            "x.ji.eikosany-connections",
+            "x.ji.cpstoidentity"
+        ]
     },
     "x.euclidean~": {
         "category": "statistics",
@@ -4822,7 +6073,10 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [0, 1]
+                        "values": [
+                            0,
+                            1
+                        ]
                     }
                 ],
                 "description": "Sets the normalization flag used by the legacy array path. List comparisons always divide by the square root of the list length."
@@ -4836,7 +6090,21 @@
         "technical_notes": [
             "The current signal constructor omits the second inlet and the output clock, so the DSP path is incomplete. Use x.euclidean for list comparisons."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.euclidean",
+            "x.renyi~",
+            "x.kl~",
+            "x.renyi",
+            "x.kl",
+            "x.entropy",
+            "x.entropy~",
+            "x.kalman",
+            "x.switch.control~",
+            "x.infinite.record~",
+            "x.array.sum",
+            "x.conv~"
+        ]
     },
     "x.kalman": {
         "category": "statistics",
@@ -4946,7 +6214,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["Joel Matthys, original Pd external."]
+        "references": [
+            "Joel Matthys, original Pd external."
+        ],
+        "seealso": [
+            "x.renyi",
+            "x.euclidean",
+            "x.renyi~",
+            "x.euclidean~",
+            "x.kl",
+            "x.rperlin",
+            "x.kl~",
+            "x.gui.granulator",
+            "x.keyboard",
+            "x.yin~",
+            "x.loris.synth~",
+            "x.lfreeze~"
+        ]
     },
     "x.kl": {
         "category": "statistics",
@@ -5017,7 +6301,21 @@
             "Both arrays must have the same length.",
             "Enabling normalization modifies the input arrays in place."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.kl~",
+            "x.renyi",
+            "x.renyi~",
+            "x.euclidean~",
+            "x.euclidean",
+            "x.kalman",
+            "x.entropy",
+            "x.entropy~",
+            "x.array.sum",
+            "x.loris.morph",
+            "x.rperlin",
+            "x.mar~"
+        ]
     },
     "x.kl~": {
         "category": "statistics",
@@ -5077,8 +6375,24 @@
                 "description": "Registered array-mode handler. Use the control-rate object to request divergence between named arrays."
             }
         },
-        "technical_notes": ["Enabling normalization modifies the incoming DSP buffers in place."],
-        "references": []
+        "technical_notes": [
+            "Enabling normalization modifies the incoming DSP buffers in place."
+        ],
+        "references": [],
+        "seealso": [
+            "x.kl",
+            "x.renyi~",
+            "x.renyi",
+            "x.euclidean~",
+            "x.euclidean",
+            "x.kalman",
+            "x.entropy",
+            "x.entropy~",
+            "x.mask~",
+            "x.conv~",
+            "x.array.sum",
+            "x.infinite.record~"
+        ]
     },
     "x.renyi": {
         "category": "statistics",
@@ -5150,7 +6464,21 @@
             "Set alpha to a positive order other than 1 before analysis. The default order is 1 and this implementation does not compute its limiting value.",
             "Enabling normalization modifies the input arrays in place."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.renyi~",
+            "x.kl",
+            "x.kl~",
+            "x.euclidean~",
+            "x.euclidean",
+            "x.kalman",
+            "x.entropy",
+            "x.entropy~",
+            "x.array.sum",
+            "x.rperlin",
+            "x.loris.morph",
+            "x.mar~"
+        ]
     },
     "x.renyi~": {
         "category": "statistics",
@@ -5214,7 +6542,21 @@
             "Set alpha to a positive order other than 1 before analysis. The default order is 1 and this implementation does not compute its limiting value.",
             "Enabling normalization modifies the incoming DSP buffers in place."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.renyi",
+            "x.kl~",
+            "x.kl",
+            "x.euclidean~",
+            "x.euclidean",
+            "x.kalman",
+            "x.entropy",
+            "x.entropy~",
+            "x.conv~",
+            "x.infinite.record~",
+            "x.mask~",
+            "x.array.sum"
+        ]
     },
     "x.conv~": {
         "category": "spectral-processing",
@@ -5241,7 +6583,21 @@
         "technical_notes": [
             "Both inputs are taken from the current DSP block. The overlap from each convolution carries into the next block."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.gizmo~",
+            "x.mask~",
+            "x.renyi~",
+            "x.kl~",
+            "x.transposer~",
+            "x.lfreeze~",
+            "x.pv~",
+            "x.euclidean~",
+            "x.denoise~",
+            "x.onsetsds~",
+            "x.rev.zita~",
+            "x.elements~"
+        ]
     },
     "x.lfreeze~": {
         "category": "spectral-processing",
@@ -5311,7 +6667,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["Loris sound modeling library."]
+        "references": [
+            "Loris sound modeling library."
+        ],
+        "seealso": [
+            "x.gizmo~",
+            "x.transposer~",
+            "x.pv~",
+            "x.loris.synth~",
+            "x.denoise~",
+            "x.mask~",
+            "x.loris.analyzer",
+            "x.conv~",
+            "x.meter~",
+            "x.yin~",
+            "x.loris.dilate",
+            "x.onsetsds~"
+        ]
     },
     "x.onsetsds~": {
         "category": "music-analysis",
@@ -5366,7 +6738,14 @@
                     {
                         "name": "property",
                         "type": "symbol",
-                        "values": ["relaxtime", "floor", "threshold", "silencethreshold", "method", "whtype"]
+                        "values": [
+                            "relaxtime",
+                            "floor",
+                            "threshold",
+                            "silencethreshold",
+                            "method",
+                            "whtype"
+                        ]
                     },
                     {
                         "name": "value",
@@ -5380,7 +6759,23 @@
             "Detection methods 1 through 7 select power, magnitude sum, complex, rectified complex, phase, weighted phase, or modified Kullback–Leibler deviation. Whitening type 0 disables whitening and 1 enables adaptive maximum whitening.",
             "Offline analysis uses the current detector settings and independent analysis state. The output times mark the starts of non-overlapping FFT frames in milliseconds."
         ],
-        "references": ["Dan Stowell, OnsetsDS."]
+        "references": [
+            "Dan Stowell, OnsetsDS."
+        ],
+        "seealso": [
+            "x.rhythm",
+            "x.yin~",
+            "x.gizmo~",
+            "x.switch.control~",
+            "x.lfreeze~",
+            "x.dragonfly~",
+            "x.rain~",
+            "x.meter~",
+            "x.rev.gverb~",
+            "x.muse~",
+            "x.infinite.record~",
+            "x.gui.granulator"
+        ]
     },
     "x.yin~": {
         "category": "music-analysis",
@@ -5418,6 +6813,20 @@
         ],
         "references": [
             "Alain de Cheveigné and Hideki Kawahara, YIN, a fundamental frequency estimator for speech and music (2002)."
+        ],
+        "seealso": [
+            "x.onsetsds~",
+            "x.lfreeze~",
+            "x.transposer~",
+            "x.pv~",
+            "x.switch.control~",
+            "x.gizmo~",
+            "x.kalman",
+            "x.loris.analyzer",
+            "x.rhythm",
+            "x.infinite.record~",
+            "x.ji.rtom",
+            "x.rev.fdn~"
         ]
     },
     "x.depth~": {
@@ -5474,7 +6883,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.rev.fdn~",
+            "x.ambi~",
+            "x.rev.gverb~",
+            "x.rev.supermassive~",
+            "x.rev.zita~",
+            "x.dragonfly~",
+            "x.clarinet~",
+            "x.gain~",
+            "x.transposer~",
+            "x.msgafter",
+            "x.pv~",
+            "x.rev.cloudseed~"
+        ]
     },
     "x.loris.analyzer": {
         "category": "loris",
@@ -5644,7 +7067,23 @@
         "technical_notes": [
             "Analysis runs on a worker thread. The outlet emits begin, partial <label>, points, and finish in that order. Each points message contains up to 64 records of time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth."
         ],
-        "references": ["Loris sound modeling library."]
+        "references": [
+            "Loris sound modeling library."
+        ],
+        "seealso": [
+            "x.loris.synth~",
+            "x.loris2dddd",
+            "x.loris.morph",
+            "x.loris.partials",
+            "x.loris.dilate",
+            "x.lfreeze~",
+            "x.renyi",
+            "x.kl",
+            "x.gizmo~",
+            "x.clarinet~",
+            "x.gui.granulator",
+            "x.rain~"
+        ]
     },
     "x.loris.dilate": {
         "category": "loris",
@@ -5741,8 +7180,24 @@
                 "description": "Sets the Loris frequency resolution."
             }
         },
-        "technical_notes": ["Processing runs asynchronously and writes the result into the destination array."],
-        "references": []
+        "technical_notes": [
+            "Processing runs asynchronously and writes the result into the destination array."
+        ],
+        "references": [],
+        "seealso": [
+            "x.loris.morph",
+            "x.loris.analyzer",
+            "x.loris.synth~",
+            "x.loris.partials",
+            "x.loris2dddd",
+            "x.infinite.record~",
+            "x.lfreeze~",
+            "x.mar~",
+            "x.rev.zita~",
+            "x.darray",
+            "x.gui.granulator",
+            "x.grainer~"
+        ]
     },
     "x.loris.morph": {
         "category": "loris",
@@ -5850,8 +7305,24 @@
                 "description": "Sets the Loris frequency resolution."
             }
         },
-        "technical_notes": ["Processing runs asynchronously and writes the result into the destination array."],
-        "references": []
+        "technical_notes": [
+            "Processing runs asynchronously and writes the result into the destination array."
+        ],
+        "references": [],
+        "seealso": [
+            "x.loris.dilate",
+            "x.loris.analyzer",
+            "x.loris.synth~",
+            "x.loris.partials",
+            "x.loris2dddd",
+            "x.kl",
+            "x.grainer~",
+            "x.renyi",
+            "x.rain~",
+            "x.gui.granulator",
+            "x.mar~",
+            "x.darray"
+        ]
     },
     "x.loris.synth~": {
         "category": "loris",
@@ -5938,7 +7409,23 @@
             "Connect x.loris.analyzer or x.dddd2loris to the message inlet. To send partials manually, send begin, then partial followed by its points messages for each partial, and finally finish.",
             "Rendering uses the current Pd sample rate. Only one render can run at a time."
         ],
-        "references": ["Loris sound modeling library."]
+        "references": [
+            "Loris sound modeling library."
+        ],
+        "seealso": [
+            "x.loris2dddd",
+            "x.loris.partials",
+            "x.loris.analyzer",
+            "x.loris.dilate",
+            "x.loris.morph",
+            "x.mar~",
+            "x.lfreeze~",
+            "x.infinite.record~",
+            "x.glass~",
+            "x.grainer~",
+            "x.rev.zita~",
+            "x.clarinet~"
+        ]
     },
     "x.transposer~": {
         "category": "spectral-processing",
@@ -5997,7 +7484,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.pv~",
+            "x.gizmo~",
+            "x.denoise~",
+            "x.lfreeze~",
+            "x.mask~",
+            "x.conv~",
+            "x.glass~",
+            "x.rev.zita~",
+            "x.rev.supermassive~",
+            "x.rev.fdn~",
+            "x.rings~",
+            "x.elements~"
+        ]
     },
     "x.elements~": {
         "category": "synthesis",
@@ -6151,7 +7652,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["Mutable Instruments Elements firmware."]
+        "references": [
+            "Mutable Instruments Elements firmware."
+        ],
+        "seealso": [
+            "x.rings~",
+            "x.resonance~",
+            "x.tsf~",
+            "x.glass~",
+            "x.muse~",
+            "x.besseldrum~",
+            "x.clarinet~",
+            "x.rain~",
+            "x.transposer~",
+            "x.rev.zita~",
+            "x.mask~",
+            "x.denoise~"
+        ]
     },
     "x.rings~": {
         "category": "synthesis",
@@ -6332,7 +7849,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["Mutable Instruments Rings firmware."]
+        "references": [
+            "Mutable Instruments Rings firmware."
+        ],
+        "seealso": [
+            "x.resonance~",
+            "x.elements~",
+            "x.glass~",
+            "x.tsf~",
+            "x.muse~",
+            "x.besseldrum~",
+            "x.clarinet~",
+            "x.rain~",
+            "x.rev.supermassive~",
+            "x.transposer~",
+            "x.rev.fdn~",
+            "x.rev.zita~"
+        ]
     },
     "x.resonance~": {
         "category": "synthesis",
@@ -6485,7 +8018,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.rings~",
+            "x.elements~",
+            "x.tsf~",
+            "x.glass~",
+            "x.besseldrum~",
+            "x.clarinet~",
+            "x.muse~",
+            "x.rain~",
+            "x.dragonfly~",
+            "x.rev.fdn~",
+            "x.rev.zita~",
+            "x.denoise~"
+        ]
     },
     "x.rev.fdn~": {
         "category": "reverb",
@@ -6633,7 +8180,10 @@
                         "name": "name",
                         "type": "symbol",
                         "default": "householder",
-                        "values": ["householder", "hadamard"]
+                        "values": [
+                            "householder",
+                            "hadamard"
+                        ]
                     }
                 ],
                 "description": "Selects the feedback matrix."
@@ -6647,7 +8197,21 @@
         "technical_notes": [
             "Time and gain controls are clamped to their documented ranges. Use matrix householder or matrix hadamard to select the feedback matrix."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.rev.supermassive~",
+            "x.rev.zita~",
+            "x.rev.cloudseed~",
+            "x.rev.gverb~",
+            "x.dragonfly~",
+            "x.depth~",
+            "x.glass~",
+            "x.resonance~",
+            "x.mask~",
+            "x.denoise~",
+            "x.transposer~",
+            "x.lfreeze~"
+        ]
     },
     "x.rev.cloudseed~": {
         "category": "reverb",
@@ -6781,7 +8345,23 @@
             "Parameter names can also be sent directly as selectors.",
             "Starts with the Dark Plate preset, DryOut at 0, and mix at 1. Supported sample rates span 8000 to 192000 Hz."
         ],
-        "references": ["CloudSeedCore."]
+        "references": [
+            "CloudSeedCore."
+        ],
+        "seealso": [
+            "x.rev.supermassive~",
+            "x.rev.fdn~",
+            "x.rev.zita~",
+            "x.dragonfly~",
+            "x.rev.gverb~",
+            "x.mask~",
+            "x.glass~",
+            "x.resonance~",
+            "x.denoise~",
+            "x.gain~",
+            "x.muse~",
+            "x.gizmo~"
+        ]
     },
     "x.rev.gverb~": {
         "category": "reverb",
@@ -6835,7 +8415,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["Nathan Wolek, nw.gverb~."]
+        "references": [
+            "Nathan Wolek, nw.gverb~."
+        ],
+        "seealso": [
+            "x.rev.zita~",
+            "x.rev.fdn~",
+            "x.rev.supermassive~",
+            "x.rev.cloudseed~",
+            "x.dragonfly~",
+            "x.depth~",
+            "x.gizmo~",
+            "x.glass~",
+            "x.pv~",
+            "x.muse~",
+            "x.mask~",
+            "x.switch.control~"
+        ]
     },
     "x.rev.supermassive~": {
         "category": "reverb",
@@ -6847,7 +8443,14 @@
                 "type": "float",
                 "default": 6,
                 "description": "Delay-network mode.",
-                "values": [0, 2, 3, 4, 6, 19]
+                "values": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    19
+                ]
             }
         ],
         "inlets": [
@@ -6878,7 +8481,14 @@
                         "name": "index",
                         "type": "float",
                         "default": 6,
-                        "values": [0, 2, 3, 4, 6, 19]
+                        "values": [
+                            0,
+                            2,
+                            3,
+                            4,
+                            6,
+                            19
+                        ]
                     }
                 ],
                 "description": "Selects a supported delay-network configuration and clears the delay lines when the mode changes."
@@ -7024,7 +8634,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.rev.fdn~",
+            "x.rev.cloudseed~",
+            "x.rev.zita~",
+            "x.dragonfly~",
+            "x.rev.gverb~",
+            "x.depth~",
+            "x.mask~",
+            "x.glass~",
+            "x.rings~",
+            "x.clarinet~",
+            "x.transposer~",
+            "x.gizmo~"
+        ]
     },
     "x.rev.zita~": {
         "category": "reverb",
@@ -7158,7 +8782,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["Fons Adriaensen, zita-rev1."]
+        "references": [
+            "Fons Adriaensen, zita-rev1."
+        ],
+        "seealso": [
+            "x.rev.fdn~",
+            "x.rev.supermassive~",
+            "x.rev.gverb~",
+            "x.rev.cloudseed~",
+            "x.dragonfly~",
+            "x.mask~",
+            "x.glass~",
+            "x.resonance~",
+            "x.transposer~",
+            "x.denoise~",
+            "x.depth~",
+            "x.elements~"
+        ]
     },
     "x.dragonfly~": {
         "category": "reverb",
@@ -7257,7 +8897,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["Dragonfly Reverb."]
+        "references": [
+            "Dragonfly Reverb."
+        ],
+        "seealso": [
+            "x.rev.supermassive~",
+            "x.rev.cloudseed~",
+            "x.rev.fdn~",
+            "x.rev.zita~",
+            "x.rev.gverb~",
+            "x.mask~",
+            "x.resonance~",
+            "x.depth~",
+            "x.denoise~",
+            "x.lfreeze~",
+            "x.transposer~",
+            "x.tsf~"
+        ]
     },
     "x.mask~": {
         "category": "spectral-processing",
@@ -7269,13 +8925,19 @@
                 "type": "float",
                 "default": 2,
                 "description": "Main channel count, 1 or 2.",
-                "values": [1, 2]
+                "values": [
+                    1,
+                    2
+                ]
             },
             {
                 "name": "sidechain_channels",
                 "type": "float",
                 "description": "Sidechain channel count, 1 or 2. Defaults to the main channel count.",
-                "values": [1, 2]
+                "values": [
+                    1,
+                    2
+                ]
             }
         ],
         "inlets": [
@@ -7416,7 +9078,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.gizmo~",
+            "x.denoise~",
+            "x.conv~",
+            "x.transposer~",
+            "x.gain~",
+            "x.lfreeze~",
+            "x.rev.cloudseed~",
+            "x.rev.supermassive~",
+            "x.rev.fdn~",
+            "x.dragonfly~",
+            "x.rev.zita~",
+            "x.pv~"
+        ]
     },
     "mteq~": {
         "category": "spectral-processing",
@@ -7474,7 +9150,9 @@
                 "description": "Sets the amount of masking correction."
             }
         },
-        "technical_notes": ["Supports up to 64 input channels."],
+        "technical_notes": [
+            "Supports up to 64 input channels."
+        ],
         "references": []
     },
     "x.pv~": {
@@ -7520,7 +9198,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["Signalsmith Stretch."]
+        "references": [
+            "Signalsmith Stretch."
+        ],
+        "seealso": [
+            "x.transposer~",
+            "x.gizmo~",
+            "x.lfreeze~",
+            "x.denoise~",
+            "x.mask~",
+            "x.conv~",
+            "x.muse~",
+            "x.yin~",
+            "x.rev.gverb~",
+            "x.elements~",
+            "x.rev.fdn~",
+            "x.ambi~"
+        ]
     },
     "x.ambi~": {
         "category": "spatial-audio",
@@ -7597,7 +9291,12 @@
                     {
                         "name": "processor",
                         "type": "symbol",
-                        "values": ["encoder", "decoder", "binaural", "speakers"]
+                        "values": [
+                            "encoder",
+                            "decoder",
+                            "binaural",
+                            "speakers"
+                        ]
                     },
                     {
                         "name": "settings",
@@ -7610,7 +9309,21 @@
         "technical_notes": [
             "Examples of processor messages include set encoder gain <value>, set encoder orderweight <order> <weight>, set decoder allrad <layout>, and set binaural hrtf <file>. Send set speakers number <count> in multichannel mode to change the output count."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.depth~",
+            "x.grainer~",
+            "x.gain~",
+            "x.glass~",
+            "x.mar~",
+            "x.lufs~",
+            "x.transposer~",
+            "x.mask~",
+            "x.pv~",
+            "x.rev.fdn~",
+            "x.resonance~",
+            "x.gizmo~"
+        ]
     },
     "x.mar~": {
         "category": "sampling",
@@ -7703,7 +9416,21 @@
         "technical_notes": [
             "Supported extensions are .wav, .aif, .aiff, .mp3, .flac, and .ogg. The object normally resamples to the Pd sample rate. The -nor flag retains the source sample rate."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.infinite.record~",
+            "x.play~",
+            "x.grainer~",
+            "x.record~",
+            "x.loris.synth~",
+            "x.tsf~",
+            "x.gui.granulator",
+            "x.loris.morph",
+            "x.muse~",
+            "x.scala",
+            "x.ambi~",
+            "x.loris.dilate"
+        ]
     },
     "x.muse~": {
         "category": "synthesis",
@@ -7832,7 +9559,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.tsf~",
+            "x.elements~",
+            "x.resonance~",
+            "x.clarinet~",
+            "x.rings~",
+            "x.besseldrum~",
+            "x.keyboard",
+            "x.glass~",
+            "x.rain~",
+            "x.mar~",
+            "x.pv~",
+            "x.rev.gverb~"
+        ]
     },
     "x.xml2scofo": {
         "category": "score-conversion",
@@ -7903,7 +9644,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.scala",
+            "x.filelist",
+            "x.mar~",
+            "x.ji.rtom",
+            "x.musicxml",
+            "x.cut",
+            "x.ji.cpstoratio",
+            "x.muse~",
+            "x.ji.eikosany-tetrads",
+            "x.loris2dddd",
+            "x.darray",
+            "x.ji.change-notes"
+        ]
     },
     "vb.freezer~": {
         "category": "spectral-processing",
@@ -8011,7 +9766,12 @@
                 "name": "waveform",
                 "type": "symbol",
                 "description": "Optional waveform flag. With no recognized flag, plays a decaying bipolar click.",
-                "values": ["-osc", "-rect", "-triangle", "-noise"]
+                "values": [
+                    "-osc",
+                    "-rect",
+                    "-triangle",
+                    "-noise"
+                ]
             }
         ],
         "inlets": [
@@ -8038,14 +9798,33 @@
                     {
                         "name": "name",
                         "type": "symbol",
-                        "values": ["-osc", "-rect", "-triangle", "-noise"]
+                        "values": [
+                            "-osc",
+                            "-rect",
+                            "-triangle",
+                            "-noise"
+                        ]
                     }
                 ],
                 "description": "Selects sine (-osc), rectangular (-rect), triangular (-triangle), or noise (-noise). An unrecognized symbol restores the default click."
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.curve~",
+            "x.gain~",
+            "x.markers",
+            "x.msgafter",
+            "x.filelist",
+            "x.cut",
+            "x.play~",
+            "x.muse~",
+            "x.darray",
+            "x.autofit",
+            "x.cpuuse",
+            "x.dddd.editor"
+        ]
     },
     "x.curve~": {
         "category": "utilities",
@@ -8210,7 +9989,21 @@
             "A curve name can also be sent directly with its length and optional shape parameter.",
             "The default shape parameters are 8.6 for Kaiser, 0.4 for Gaussian, 0.5 for Tukey, 100 dB for Dolph–Chebyshev, and 2.5 for DPSS."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.click~",
+            "x.gain~",
+            "x.msgafter",
+            "x.markers",
+            "x.autofit",
+            "x.cut",
+            "x.filelist",
+            "x.cpuuse",
+            "x.dddd.editor",
+            "x.rperlin",
+            "x.renyi",
+            "x.rev.cloudseed~"
+        ]
     },
     "x.darray": {
         "category": "arrays",
@@ -8301,7 +10094,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.array.append",
+            "x.array.sum",
+            "x.record~",
+            "x.array.rotate",
+            "x.click~",
+            "x.loris.morph",
+            "x.renyi",
+            "x.loris.dilate",
+            "x.mar~",
+            "x.markers",
+            "x.loris.partials",
+            "x.kl"
+        ]
     },
     "x.denoise~": {
         "category": "spectral-processing",
@@ -8399,7 +10206,21 @@
         "technical_notes": [
             "Uses a 4096-sample FFT and 1024-sample hop. Enable learn while the input contains background noise, then disable it to hold the profile."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.mask~",
+            "x.transposer~",
+            "x.gizmo~",
+            "x.lfreeze~",
+            "x.pv~",
+            "x.gain~",
+            "x.rev.fdn~",
+            "x.resonance~",
+            "x.rain~",
+            "x.rev.cloudseed~",
+            "x.dragonfly~",
+            "x.rev.zita~"
+        ]
     },
     "x.infinite.record~": {
         "category": "sampling",
@@ -8483,7 +10304,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.record~",
+            "x.mar~",
+            "x.play~",
+            "x.loris.synth~",
+            "x.loris.dilate",
+            "x.grainer~",
+            "x.gui.granulator",
+            "x.renyi~",
+            "x.renyi",
+            "x.kl~",
+            "x.loris.morph",
+            "x.gui.dslider"
+        ]
     },
     "x.lufs~": {
         "category": "audio-analysis",
@@ -8540,7 +10375,23 @@
         "technical_notes": [
             "Reports one zero-based channel index and its level per list. Uses ITU-R BS.1770 K-weighting and a 400 ms moving window, with a floor of -100 LUFS."
         ],
-        "references": ["ITU-R BS.1770, Algorithms to measure audio programme loudness and true-peak audio level."]
+        "references": [
+            "ITU-R BS.1770, Algorithms to measure audio programme loudness and true-peak audio level."
+        ],
+        "seealso": [
+            "x.meter~",
+            "x.gain~",
+            "x.switch.control~",
+            "x.mask~",
+            "x.ambi~",
+            "x.rev.supermassive~",
+            "x.rev.gverb~",
+            "x.kl~",
+            "x.depth~",
+            "x.rev.fdn~",
+            "x.tsf~",
+            "x.denoise~"
+        ]
     },
     "x.msgafter": {
         "category": "utilities",
@@ -8596,7 +10447,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.filelist",
+            "x.switch.control~",
+            "x.muse~",
+            "x.click~",
+            "x.curve~",
+            "x.depth~",
+            "x.cpuuse",
+            "x.rev.fdn~",
+            "x.rev.supermassive~",
+            "x.cut",
+            "x.markers",
+            "x.gui.plot"
+        ]
     },
     "x.switch.control~": {
         "category": "audio-analysis",
@@ -8639,7 +10504,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.lufs~",
+            "x.onsetsds~",
+            "x.rev.gverb~",
+            "x.yin~",
+            "x.rev.fdn~",
+            "x.meter~",
+            "x.msgafter",
+            "x.rev.supermassive~",
+            "x.euclidean~",
+            "x.depth~",
+            "x.lfreeze~",
+            "x.rev.zita~"
+        ]
     },
     "x.besseldrum~": {
         "category": "synthesis",
@@ -8832,7 +10711,13 @@
                         "name": "name",
                         "type": "symbol",
                         "default": "mylar",
-                        "values": ["mylar", "calfskin", "kevlar", "paper", "metal"]
+                        "values": [
+                            "mylar",
+                            "calfskin",
+                            "kevlar",
+                            "paper",
+                            "metal"
+                        ]
                     }
                 ],
                 "description": "Selects a material preset."
@@ -8866,7 +10751,7 @@
                     {
                         "name": "value",
                         "type": "float",
-                        "default": 2e-8
+                        "default": 2e-08
                     }
                 ],
                 "description": "Sets the second frequency-dependent loss coefficient."
@@ -8920,7 +10805,21 @@
         "technical_notes": [
             "Material changes set stiffness, density, thickness, and damping. Geometry and tension remain separate. Amplitude decay rate is loss0 + loss1 × f + loss2 × f² for frequency f in Hz."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.glass~",
+            "x.clarinet~",
+            "x.tsf~",
+            "x.rain~",
+            "x.elements~",
+            "x.resonance~",
+            "x.rings~",
+            "x.muse~",
+            "x.rev.supermassive~",
+            "x.rev.cloudseed~",
+            "x.grainer~",
+            "x.rev.zita~"
+        ]
     },
     "x.clarinet~": {
         "category": "synthesis",
@@ -9116,7 +11015,7 @@
                         "name": "value",
                         "type": "float",
                         "default": 0.0004,
-                        "min": 1e-6,
+                        "min": 1e-06,
                         "max": 0.005,
                         "unit": "m",
                         "description": "Must be strictly between the two bounds."
@@ -9160,7 +11059,7 @@
                     {
                         "name": "value",
                         "type": "float",
-                        "default": 8e-5,
+                        "default": 8e-05,
                         "min": 0,
                         "max": 0.01,
                         "unit": "m²",
@@ -9329,7 +11228,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.besseldrum~",
+            "x.tsf~",
+            "x.glass~",
+            "x.rain~",
+            "x.resonance~",
+            "x.muse~",
+            "x.elements~",
+            "x.rings~",
+            "x.rev.supermassive~",
+            "x.depth~",
+            "x.keyboard",
+            "x.transposer~"
+        ]
     },
     "x.glass~": {
         "category": "synthesis",
@@ -9505,7 +11418,21 @@
         "technical_notes": [
             "The built-in mode bank uses illustrative glass resonances. Split modes use a pair of resonators to produce beating."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.besseldrum~",
+            "x.resonance~",
+            "x.elements~",
+            "x.rings~",
+            "x.clarinet~",
+            "x.tsf~",
+            "x.rain~",
+            "x.muse~",
+            "x.rev.zita~",
+            "x.rev.fdn~",
+            "x.rev.supermassive~",
+            "x.transposer~"
+        ]
     },
     "x.rain~": {
         "category": "synthesis",
@@ -9674,7 +11601,10 @@
                         "name": "name",
                         "type": "symbol",
                         "default": "hard",
-                        "values": ["hard", "water"]
+                        "values": [
+                            "hard",
+                            "water"
+                        ]
                     }
                 ],
                 "description": "Selects hard impacts or water. Configure cone geometry and load a pinch waveform before selecting water."
@@ -9732,7 +11662,10 @@
                         "name": "name",
                         "type": "symbol",
                         "default": "hybrid",
-                        "values": ["hybrid", "paper"]
+                        "values": [
+                            "hybrid",
+                            "paper"
+                        ]
                     }
                 ],
                 "description": "Selects the rain synthesis model."
@@ -9870,7 +11803,21 @@
         "technical_notes": [
             "The rainrate and collection messages derive drop density from a Marshall–Palmer drop-size distribution. Density switches to manual control."
         ],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.besseldrum~",
+            "x.clarinet~",
+            "x.resonance~",
+            "x.tsf~",
+            "x.elements~",
+            "x.glass~",
+            "x.rings~",
+            "x.muse~",
+            "x.grainer~",
+            "x.denoise~",
+            "x.rperlin",
+            "x.gui.granulator"
+        ]
     },
     "x.rperlin": {
         "category": "random",
@@ -9929,7 +11876,7 @@
                         "name": "value",
                         "type": "float",
                         "default": 0.05,
-                        "min": 1e-6
+                        "min": 1e-06
                     }
                 ],
                 "description": "Sets the distance between successive noise samples."
@@ -9951,7 +11898,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.gui.granulator",
+            "x.grainer~",
+            "x.loris.partials",
+            "x.ji.range-reduce",
+            "x.renyi",
+            "x.kl",
+            "x.kalman",
+            "x.rain~",
+            "x.clarinet~",
+            "x.ji.range-change-notes",
+            "x.curve~",
+            "x.denoise~"
+        ]
     },
     "x.grainer~": {
         "category": "granular-synthesis",
@@ -9963,7 +11924,13 @@
                 "type": "float",
                 "default": 2,
                 "description": "Output mode, with 1 for mono, 2 for stereo, or 4, 9, and 16 for Ambisonics.",
-                "values": [1, 2, 4, 9, 16]
+                "values": [
+                    1,
+                    2,
+                    4,
+                    9,
+                    16
+                ]
             }
         ],
         "inlets": [
@@ -10339,7 +12306,11 @@
                         "name": "mode",
                         "type": "float",
                         "default": 0,
-                        "values": [0, 1, 2]
+                        "values": [
+                            0,
+                            1,
+                            2
+                        ]
                     }
                 ],
                 "description": "Selects no looping (0), forward looping (1), or alternating forward and reverse looping (2)."
@@ -10430,7 +12401,21 @@
             }
         },
         "technical_notes": [],
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.gui.granulator",
+            "x.mar~",
+            "x.granulator",
+            "x.ambi~",
+            "x.tsf~",
+            "x.rain~",
+            "x.loris.morph",
+            "x.infinite.record~",
+            "x.rev.cloudseed~",
+            "x.rperlin",
+            "x.play~",
+            "x.muse~"
+        ]
     },
     "x.tsf~": {
         "category": "synthesis",
@@ -10771,7 +12756,23 @@
             }
         },
         "technical_notes": [],
-        "references": ["TinySoundFont."]
+        "references": [
+            "TinySoundFont."
+        ],
+        "seealso": [
+            "x.muse~",
+            "x.resonance~",
+            "x.elements~",
+            "x.rings~",
+            "x.besseldrum~",
+            "x.clarinet~",
+            "x.glass~",
+            "x.rain~",
+            "x.keyboard",
+            "x.mar~",
+            "x.gizmo~",
+            "x.ji.range-change-notes"
+        ]
     },
     "x.autofit": {
         "category": "utilities",
@@ -10781,8 +12782,24 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": ["This is a library loaded by xlab. It installs canvas save hooks."],
-        "references": []
+        "technical_notes": [
+            "This is a library loaded by xlab. It installs canvas save hooks."
+        ],
+        "references": [],
+        "seealso": [
+            "x.curve~",
+            "x.ji.prime-decomposition",
+            "x.ji.arith-mean-sob",
+            "x.cut",
+            "x.markers",
+            "x.filelist",
+            "x.dragonfly~",
+            "x.clarinet~",
+            "x.elements~",
+            "x.ji.modulation-notes-fund",
+            "x.rperlin",
+            "x.click~"
+        ]
     },
     "x.gui.dac": {
         "category": "gui",
@@ -10792,7 +12809,21 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.gui.plot",
+            "x.gui.dslider",
+            "x.gui.onnxplot",
+            "x.gui.keyboard",
+            "x.keyboard",
+            "x.tsf~",
+            "x.gui.granulator",
+            "x.play~",
+            "x.rain~",
+            "x.glass~",
+            "x.besseldrum~",
+            "x.grainer~"
+        ]
     },
     "x.musicxml": {
         "category": "cac",
@@ -10819,7 +12850,21 @@
                 "description": "Output tree and chords"
             }
         },
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.xml2scofo",
+            "x.scala",
+            "x.mar~",
+            "x.ji.eikosany-tetrads",
+            "x.docs.outlets",
+            "x.loris.morph",
+            "x.euclidean~",
+            "x.tsf~",
+            "x.kl",
+            "x.euclidean",
+            "x.loris.dilate",
+            "x.ambi~"
+        ]
     },
     "x.dddd.editor": {
         "category": "utilities",
@@ -10838,6 +12883,20 @@
                 "description": "Reset the editor data"
             }
         },
-        "references": []
+        "references": [],
+        "seealso": [
+            "x.markers",
+            "x.gain~",
+            "x.ji.eikosany-draw",
+            "x.autofit",
+            "x.click~",
+            "x.cpuuse",
+            "x.curve~",
+            "x.cut",
+            "x.filelist",
+            "x.msgafter",
+            "x.lufs~",
+            "x.rperlin"
+        ]
     }
 }
