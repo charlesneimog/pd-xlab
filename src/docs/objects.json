@@ -3598,6 +3598,91 @@
             "x.docs.technical"
         ]
     },
+    "x.graph": {
+        "category": "gui",
+        "description": "Draws an editable line graph and outputs its points as XY pairs.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "width",
+                "type": "float",
+                "default": 200,
+                "min": 32,
+                "description": "Graph width in pixels."
+            },
+            {
+                "name": "height",
+                "type": "float",
+                "default": 100,
+                "min": 32,
+                "description": "Graph height in pixels."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "message",
+                "description": "Requests the point list, clears the graph, or sets the axis ranges."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "list",
+                "description": "Flat list of alternating X and Y coordinates in ascending X order."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the points using the current axis ranges."
+            },
+            "clear": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Removes all points and outputs an empty list."
+            },
+            "x-range": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "minimum",
+                        "type": "float",
+                        "default": 0
+                    },
+                    {
+                        "name": "maximum",
+                        "type": "float",
+                        "default": 1
+                    }
+                ],
+                "description": "Sets the horizontal output range. The limits must be finite and the maximum must exceed the minimum."
+            },
+            "y-range": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "minimum",
+                        "type": "float",
+                        "default": 0
+                    },
+                    {
+                        "name": "maximum",
+                        "type": "float",
+                        "default": 1
+                    }
+                ],
+                "description": "Sets the vertical output range. The limits must be finite and the maximum must exceed the minimum."
+            }
+        },
+        "technical_notes": [
+            "Click to add a point and drag points to move them. Clicks and drags output the current point list."
+        ],
+        "references": [],
+        "seealso": [
+            "x.gui.plot",
+            "x.gui.dslider"
+        ]
+    },
     "x.gui.onnxplot": {
         "category": "gui",
         "description": "Plots successive classifier scores by category.",
@@ -4355,6 +4440,39 @@
             "x.dddd.editor"
         ]
     },
+    "dddd.new": {
+        "category": "loris",
+        "description": "Converts a Pd list into a dddd value, with parentheses for nested lists.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "name",
+                "type": "symbol",
+                "optional": true,
+                "description": "Global name under which to store the most recent value."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list",
+                "description": "Pd atoms to convert into a dddd value."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Converted dddd value."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "dddd.load",
+            "dddd.save",
+            "x.dddd.editor"
+        ]
+    },
     "dddd.load": {
         "category": "loris",
         "description": "Loads a saved dddd value from a file.",
@@ -4550,6 +4668,51 @@
             "x.set.ariza",
             "x.ji.prime-decomposition",
             "x.ji.change-notes"
+        ]
+    },
+    "x.dddd2loris": {
+        "category": "loris",
+        "description": "Converts a dddd partial analysis into a stream of Loris messages.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Partial analysis in the format produced by x.loris2dddd."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "message",
+                "description": "A begin message, a partial message and any points for each partial, then a finish message."
+            }
+        ],
+        "methods": {
+            "dddd": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "analysis",
+                        "type": "dddd"
+                    }
+                ],
+                "description": "Outputs the partials and their breakpoint data for objects such as x.loris.synth~."
+            },
+            "reload": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Reloads the object script during patch development."
+            }
+        },
+        "technical_notes": [
+            "Each breakpoint is sent as time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth."
+        ],
+        "references": [],
+        "seealso": [
+            "x.loris2dddd",
+            "x.loris.analyzer",
+            "x.loris.synth~",
+            "x.loris.partials"
         ]
     },
     "x.loris.partials": {
@@ -5547,6 +5710,31 @@
             "x.ji.modulation-notes"
         ]
     },
+    "x.docs.files": {
+        "category": "documentation",
+        "description": "Outputs the full path to a readable file in the patch directory.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "symbol",
+                "description": "Filename relative to the patch directory."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "symbol",
+                "description": "Full path to the file when it can be opened."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "x.filelist",
+            "x.docs.object"
+        ]
+    },
     "x.docs.inlets": {
         "category": "documentation",
         "description": "Lists the input ports documented for an xlab object.",
@@ -5839,6 +6027,80 @@
             "x.ji.eikosany-draw",
             "x.tsf~"
         ]
+    },
+    "x.docs.object": {
+        "category": "documentation",
+        "description": "Draws an object box, its description, and a button that opens its help patch.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "object",
+                "type": "symbol",
+                "description": "Object name in objects.json."
+            }
+        ],
+        "inlets": [],
+        "outlets": [],
+        "methods": {},
+        "technical_notes": [
+            "To supply the display details directly, follow the object name with the inlet count, outlet count, relative help directory, and description text."
+        ],
+        "references": [],
+        "seealso": [
+            "x.docs.header",
+            "x.docs.seealso"
+        ]
+    },
+    "x.docs.readme": {
+        "category": "documentation",
+        "description": "Draws the xlab README header with usage and citation information.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "width",
+                "type": "float",
+                "default": 740,
+                "min": 240,
+                "description": "Header width in pixels."
+            }
+        ],
+        "inlets": [],
+        "outlets": [],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "x.docs.header",
+            "x.docs.object"
+        ]
+    },
+    "x.docs.seealso": {
+        "category": "documentation",
+        "description": "Displays up to four related objects as buttons that open their help patches.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "object",
+                "type": "symbol",
+                "description": "Object whose seealso list is loaded from objects.json."
+            }
+        ],
+        "inlets": [],
+        "outlets": [],
+        "methods": {},
+        "technical_notes": [
+            "If more than four related objects are available, four are selected at random."
+        ],
+        "references": [],
+        "seealso": [
+            "x.docs.header",
+            "x.docs.object"
+        ],
+        "readme": {
+            "args": [
+                "x.array.sum"
+            ]
+        }
     },
     "xlab": {
         "category": "library",
@@ -10320,6 +10582,44 @@
             "x.gui.dslider"
         ]
     },
+    "x.irecord~": {
+        "category": "sampling",
+        "description": "Records mono audio into a growing Pd array as an alias for x.infinite.record~.",
+        "status": "stable",
+        "arguments": [
+            {
+                "name": "array",
+                "type": "symbol",
+                "optional": true,
+                "description": "Destination array."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "signal/message",
+                "description": "Mono audio and recording controls."
+            },
+            {
+                "type": "symbol",
+                "description": "Destination array name."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float",
+                "description": "Recorded duration in seconds when recording stops."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "Load x.infinite.record~ to register this alias. Its help patch documents the recording controls."
+        ],
+        "references": [],
+        "seealso": [
+            "x.infinite.record~",
+            "x.record~"
+        ]
+    },
     "x.lufs~": {
         "category": "audio-analysis",
         "description": "Meters momentary loudness from a multichannel signal.",
@@ -10461,6 +10761,54 @@
             "x.cut",
             "x.markers",
             "x.gui.plot"
+        ]
+    },
+    "x.ms2samp": {
+        "category": "utilities",
+        "description": "Converts milliseconds to a sample count using Pd's current sample rate.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "float",
+                "description": "Time in milliseconds."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float",
+                "description": "Sample count, which can include a fractional part."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "x.samp2ms"
+        ]
+    },
+    "x.samp2ms": {
+        "category": "utilities",
+        "description": "Converts a sample count to milliseconds using Pd's current sample rate.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "float",
+                "description": "Sample count."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float",
+                "description": "Equivalent time in milliseconds."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "x.ms2samp"
         ]
     },
     "x.switch.control~": {
@@ -11432,6 +11780,30 @@
             "x.rev.fdn~",
             "x.rev.supermassive~",
             "x.transposer~"
+        ]
+    },
+    "x.glass~-clone": {
+        "category": "synthesis",
+        "description": "Wraps x.glass~ as a glass bowl synthesis voice for Pd's clone object.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "message",
+                "description": "Strike and parameter messages forwarded to x.glass~."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "signal",
+                "description": "Mono glass bowl sound from this voice."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "x.glass~"
         ]
     },
     "x.rain~": {
@@ -12823,6 +13195,271 @@
             "x.glass~",
             "x.besseldrum~",
             "x.grainer~"
+        ]
+    },
+    "u.svg.read": {
+        "category": "cac",
+        "description": "Loads a UPIC score from an SVG file and plays its timed events as dddd messages.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "message",
+                "description": "File loading and playback controls."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "One dddd value for each SVG event when playback reaches its onset."
+            }
+        ],
+        "methods": {
+            "read": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "filename",
+                        "type": "symbol"
+                    }
+                ],
+                "description": "Loads an SVG score. Each score system needs onset and duration values in its description."
+            },
+            "play": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "onset",
+                        "type": "float",
+                        "default": 0,
+                        "unit": "ms",
+                        "optional": true
+                    }
+                ],
+                "description": "Starts playback from the requested time in milliseconds."
+            },
+            "pause": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Stops the playback clock."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "u.attr.filter",
+            "u.attr.get",
+            "u.children.get",
+            "u.path.play"
+        ]
+    },
+    "u.attr.filter": {
+        "category": "cac",
+        "description": "Passes UPIC objects whose specified attribute matches a value.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "attribute",
+                "type": "symbol",
+                "description": "Attribute to match, such as fill, stroke, or id."
+            },
+            {
+                "name": "value",
+                "type": "float/symbol",
+                "description": "Value to match exactly."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "UPIC object to test."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Matching UPIC object."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "u.svg.read",
+            "u.attr.get"
+        ],
+        "readme": {
+            "args": [
+                "stroke",
+                "#ff0000"
+            ]
+        }
+    },
+    "u.attr.get": {
+        "category": "cac",
+        "description": "Extracts the requested attribute values from a UPIC object.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "attributes",
+                "type": "symbols",
+                "description": "One or more attribute names, such as stroke or duration."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "UPIC object to inspect."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "list/dddd",
+                "description": "One outlet per requested attribute. Scalar values use the corresponding outlet and table values are sent as dddd through the first outlet."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "u.svg.read",
+            "u.attr.filter",
+            "u.object.dump"
+        ],
+        "readme": {
+            "args": [
+                "stroke"
+            ]
+        }
+    },
+    "u.children.get": {
+        "category": "cac",
+        "description": "Extracts the immediate child events of a UPIC object.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Parent UPIC object."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "One dddd message per child, in the stored order."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "u.children.play",
+            "u.svg.read"
+        ]
+    },
+    "u.children.play": {
+        "category": "cac",
+        "description": "Emits the child events of a UPIC object at their scheduled onset times.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Parent UPIC object whose children are played."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Each child as a dddd message when its onset is reached."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "u.children.get",
+            "u.path.play",
+            "u.svg.read"
+        ]
+    },
+    "u.object.dump": {
+        "category": "cac",
+        "description": "Prints a UPIC object's fields and nested tables to the Pd console.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "depth",
+                "type": "float",
+                "default": 1,
+                "description": "Maximum nesting depth to print below the top-level fields."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "UPIC object to inspect."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "anything",
+                "description": "Unused outlet."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "u.object.print",
+            "u.attr.get"
+        ]
+    },
+    "u.object.print": {
+        "category": "cac",
+        "description": "Prints a UPIC object's scalar fields and list values to the Pd console.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "UPIC object to print."
+            }
+        ],
+        "outlets": [],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "u.object.dump",
+            "u.attr.get"
+        ]
+    },
+    "u.path.play": {
+        "category": "cac",
+        "description": "Plays the points of a UPIC path as timed dddd events based on their horizontal positions.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "UPIC path from an SVG score."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Timed point data with the point's coordinates and the path's attributes."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "The first point starts at 0 ms. Subsequent playback times are relative to that point."
+        ],
+        "references": [],
+        "seealso": [
+            "u.svg.read",
+            "u.children.play"
         ]
     },
     "x.musicxml": {
