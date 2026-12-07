@@ -1,6 +1,7 @@
-local ariza = pd.Class:new():register("x.set.ariza")
+local ariza = pd.Class:new():register("x.sieve.ariza")
 local sieve = require("sieve")
 
+-- ─────────────────────────────────────
 function ariza:initialize(_, atoms)
 	self.inlets = 2
 	self.outlets = 1
@@ -9,6 +10,7 @@ function ariza:initialize(_, atoms)
 	return true
 end
 
+-- ─────────────────────────────────────
 function ariza:in_n(inlet, selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if inlet == 2 then

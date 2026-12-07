@@ -1,6 +1,7 @@
-local symmetry = pd.Class:new():register("x.set.symmetry-perfil")
+local symmetry = pd.Class:new():register("x.sieve.symmetry-profile")
 local sieve = require("sieve")
 
+-- ─────────────────────────────────────
 function symmetry:initialize(_, atoms)
 	self.inlets = 3
 	self.outlets = 1
@@ -10,6 +11,7 @@ function symmetry:initialize(_, atoms)
 	return true
 end
 
+-- ─────────────────────────────────────
 function symmetry:in_n(inlet, selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if inlet == 2 then

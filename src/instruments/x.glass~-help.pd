@@ -21,7 +21,7 @@
 #X obj 90 220 dac~;
 #X obj 366 236 x.gui.dac;
 #X obj 345 238 x.docs.step;
-#X obj 90 157 clone 10 x.glass~-clone;
+#X obj 90 157 clone 10 x.glass.clone~;
 #X obj 90 69 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #N canvas 0 0 413 554 random-grains 0;
 #X obj 20 20 inlet;

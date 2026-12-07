@@ -1,6 +1,7 @@
-local union = pd.Class:new():register("x.set.union")
+local union = pd.Class:new():register("x.sieve.union")
 local sieve = require("sieve")
 
+-- ─────────────────────────────────────
 function union:initialize()
 	self.inlets = 2
 	self.outlets = 1
@@ -9,6 +10,7 @@ function union:initialize()
 	return true
 end
 
+-- ─────────────────────────────────────
 function union:in_n(inlet, selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if inlet == 2 then

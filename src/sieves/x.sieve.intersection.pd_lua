@@ -1,6 +1,7 @@
-local intersection = pd.Class:new():register("x.set.intersection")
+local intersection = pd.Class:new():register("x.sieve.intersection")
 local sieve = require("sieve")
 
+-- ─────────────────────────────────────
 function intersection:initialize()
 	self.inlets = 2
 	self.outlets = 1
@@ -9,6 +10,7 @@ function intersection:initialize()
 	return true
 end
 
+-- ─────────────────────────────────────
 function intersection:in_n(inlet, selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if inlet == 2 then

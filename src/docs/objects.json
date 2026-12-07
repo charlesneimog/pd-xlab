@@ -130,7 +130,7 @@
         ],
         "seealso": [
             "x.loris.freeze~",
-            "x.mask~",
+            "x.unmask~",
             "x.transposer~",
             "x.pitchshift.stretch~",
             "x.denoise~",
@@ -2342,21 +2342,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.complement",
-            "x.set.intersection-l",
-            "x.set.union-l",
-            "x.set.list",
-            "x.set.decompose",
-            "x.set.intersection",
-            "x.set.union",
-            "x.set.symmetry-perfil",
-            "x.set.ariza",
-            "x.set.limite",
+            "x.sieve.complement",
+            "x.sieve.intersection-l",
+            "x.sieve.union-l",
+            "x.sieve.list",
+            "x.sieve.decompose",
+            "x.sieve.intersection",
+            "x.sieve.union",
+            "x.sieve.symmetry-profile",
+            "x.sieve.ariza",
+            "x.sieve.limit",
             "x.ji.prime-decomposition",
             "x.ji.interval-sob"
         ]
     },
-    "x.set.ariza": {
+    "x.sieve.ariza": {
         "category": "sieves",
         "description": "Parses Ariza notation into a sieve expression.",
         "status": "experimental",
@@ -2402,21 +2402,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.limite",
-            "x.set.symmetry-perfil",
-            "x.set.complement",
-            "x.set.intersection-l",
-            "x.set.union-l",
-            "x.set.list",
-            "x.set.intersection",
-            "x.set.union",
-            "x.set.decompose",
+            "x.sieve.limit",
+            "x.sieve.symmetry-profile",
+            "x.sieve.complement",
+            "x.sieve.intersection-l",
+            "x.sieve.union-l",
+            "x.sieve.list",
+            "x.sieve.intersection",
+            "x.sieve.union",
+            "x.sieve.decompose",
             "x.sieve",
             "x.ji.chord-inverse",
             "x.ji.range-reduce"
         ]
     },
-    "x.set.complement": {
+    "x.sieve.complement": {
         "category": "sieves",
         "description": "Constructs the complement of a sieve expression.",
         "status": "experimental",
@@ -2451,21 +2451,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.intersection",
-            "x.set.union",
-            "x.set.intersection-l",
-            "x.set.union-l",
-            "x.set.list",
-            "x.set.decompose",
-            "x.set.ariza",
+            "x.sieve.intersection",
+            "x.sieve.union",
+            "x.sieve.intersection-l",
+            "x.sieve.union-l",
+            "x.sieve.list",
+            "x.sieve.decompose",
+            "x.sieve.ariza",
             "x.sieve",
-            "x.set.limite",
-            "x.set.symmetry-perfil",
+            "x.sieve.limit",
+            "x.sieve.symmetry-profile",
             "x.ji.cpstoidentity",
             "x.ji.chord-inverse"
         ]
     },
-    "x.set.decompose": {
+    "x.sieve.decompose": {
         "category": "sieves",
         "description": "Represents an integer set as a list of arithmetic progressions.",
         "status": "experimental",
@@ -2499,21 +2499,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.list",
-            "x.set.intersection-l",
-            "x.set.union-l",
-            "x.set.limite",
-            "x.set.complement",
-            "x.set.intersection",
-            "x.set.union",
-            "x.set.ariza",
+            "x.sieve.list",
+            "x.sieve.intersection-l",
+            "x.sieve.union-l",
+            "x.sieve.limit",
+            "x.sieve.complement",
+            "x.sieve.intersection",
+            "x.sieve.union",
+            "x.sieve.ariza",
             "x.sieve",
-            "x.set.symmetry-perfil",
+            "x.sieve.symmetry-profile",
             "x.ji.prime-decomposition",
             "x.ji.interval-sob"
         ]
     },
-    "x.set.intersection": {
+    "x.sieve.intersection": {
         "category": "sieves",
         "description": "Constructs the intersection of two sieve expressions.",
         "status": "experimental",
@@ -2551,21 +2551,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.union",
-            "x.set.intersection-l",
-            "x.set.union-l",
-            "x.set.complement",
-            "x.set.list",
-            "x.set.limite",
-            "x.set.decompose",
-            "x.set.ariza",
-            "x.set.symmetry-perfil",
+            "x.sieve.union",
+            "x.sieve.intersection-l",
+            "x.sieve.union-l",
+            "x.sieve.complement",
+            "x.sieve.list",
+            "x.sieve.limit",
+            "x.sieve.decompose",
+            "x.sieve.ariza",
+            "x.sieve.symmetry-profile",
             "x.sieve",
             "x.ji.modulation-notes-fund",
             "x.ji.modulation-notes"
         ]
     },
-    "x.set.intersection-l": {
+    "x.sieve.intersection-l": {
         "category": "sieves",
         "description": "Constructs the intersection of a list of sieve expressions.",
         "status": "experimental",
@@ -2599,21 +2599,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.union-l",
-            "x.set.intersection",
-            "x.set.list",
-            "x.set.union",
-            "x.set.complement",
-            "x.set.decompose",
-            "x.set.limite",
-            "x.set.ariza",
+            "x.sieve.union-l",
+            "x.sieve.intersection",
+            "x.sieve.list",
+            "x.sieve.union",
+            "x.sieve.complement",
+            "x.sieve.decompose",
+            "x.sieve.limit",
+            "x.sieve.ariza",
             "x.sieve",
-            "x.set.symmetry-perfil",
+            "x.sieve.symmetry-profile",
             "x.ji.cpstoidentity",
             "x.ji.chord-inverse"
         ]
     },
-    "x.set.union": {
+    "x.sieve.union": {
         "category": "sieves",
         "description": "Constructs the union of two sieve expressions.",
         "status": "experimental",
@@ -2651,21 +2651,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.intersection",
-            "x.set.union-l",
-            "x.set.intersection-l",
-            "x.set.complement",
-            "x.set.list",
-            "x.set.limite",
-            "x.set.decompose",
-            "x.set.ariza",
-            "x.set.symmetry-perfil",
+            "x.sieve.intersection",
+            "x.sieve.union-l",
+            "x.sieve.intersection-l",
+            "x.sieve.complement",
+            "x.sieve.list",
+            "x.sieve.limit",
+            "x.sieve.decompose",
+            "x.sieve.ariza",
+            "x.sieve.symmetry-profile",
             "x.sieve",
             "x.ji.modulation-notes-fund",
             "x.ji.modulation-notes"
         ]
     },
-    "x.set.union-l": {
+    "x.sieve.union-l": {
         "category": "sieves",
         "description": "Constructs the union of a list of sieve expressions.",
         "status": "experimental",
@@ -2699,21 +2699,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.intersection-l",
-            "x.set.union",
-            "x.set.list",
-            "x.set.intersection",
-            "x.set.complement",
-            "x.set.decompose",
-            "x.set.limite",
-            "x.set.ariza",
+            "x.sieve.intersection-l",
+            "x.sieve.union",
+            "x.sieve.list",
+            "x.sieve.intersection",
+            "x.sieve.complement",
+            "x.sieve.decompose",
+            "x.sieve.limit",
+            "x.sieve.ariza",
             "x.sieve",
-            "x.set.symmetry-perfil",
+            "x.sieve.symmetry-profile",
             "x.ji.cpstoidentity",
             "x.ji.chord-inverse"
         ]
     },
-    "x.set.list": {
+    "x.sieve.list": {
         "category": "sieves",
         "description": "Normalizes sieve expressions into a list of sieves.",
         "status": "experimental",
@@ -2747,21 +2747,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.intersection-l",
-            "x.set.union-l",
-            "x.set.intersection",
-            "x.set.union",
-            "x.set.decompose",
-            "x.set.complement",
-            "x.set.limite",
-            "x.set.ariza",
+            "x.sieve.intersection-l",
+            "x.sieve.union-l",
+            "x.sieve.intersection",
+            "x.sieve.union",
+            "x.sieve.decompose",
+            "x.sieve.complement",
+            "x.sieve.limit",
+            "x.sieve.ariza",
             "x.sieve",
-            "x.set.symmetry-perfil",
+            "x.sieve.symmetry-profile",
             "x.ji.cpstoidentity",
             "x.ji.prime-decomposition"
         ]
     },
-    "x.set.limite": {
+    "x.sieve.limit": {
         "category": "sieves",
         "description": "Applies a common limit to a list of elementary sieves.",
         "status": "experimental",
@@ -2816,21 +2816,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.symmetry-perfil",
-            "x.set.ariza",
-            "x.set.intersection",
-            "x.set.union",
-            "x.set.intersection-l",
-            "x.set.union-l",
-            "x.set.decompose",
-            "x.set.list",
-            "x.set.complement",
+            "x.sieve.symmetry-profile",
+            "x.sieve.ariza",
+            "x.sieve.intersection",
+            "x.sieve.union",
+            "x.sieve.intersection-l",
+            "x.sieve.union-l",
+            "x.sieve.decompose",
+            "x.sieve.list",
+            "x.sieve.complement",
             "x.sieve",
             "x.ji.range-reduce",
             "x.ji.diamond"
         ]
     },
-    "x.set.symmetry-perfil": {
+    "x.sieve.symmetry-profile": {
         "category": "sieves",
         "description": "Finds sieve limits at which the spacing between members is palindromic.",
         "status": "experimental",
@@ -2891,15 +2891,15 @@
         ],
         "references": [],
         "seealso": [
-            "x.set.limite",
-            "x.set.ariza",
-            "x.set.intersection-l",
-            "x.set.union-l",
-            "x.set.intersection",
-            "x.set.union",
-            "x.set.list",
-            "x.set.decompose",
-            "x.set.complement",
+            "x.sieve.limit",
+            "x.sieve.ariza",
+            "x.sieve.intersection-l",
+            "x.sieve.union-l",
+            "x.sieve.intersection",
+            "x.sieve.union",
+            "x.sieve.list",
+            "x.sieve.decompose",
+            "x.sieve.complement",
             "x.sieve",
             "x.ji.modulation-notes",
             "x.ji.modulation-notes-fund"
@@ -3536,7 +3536,7 @@
             "x.gui.plot",
             "x.gui.granulator",
             "x.gui.keyboard",
-            "x.gui.onnxplot",
+            "x.gui.onnx-plot",
             "x.gui.dac",
             "x.keyboard",
             "x.markers",
@@ -3584,7 +3584,7 @@
         ],
         "references": [],
         "seealso": [
-            "x.gui.onnxplot",
+            "x.gui.onnx-plot",
             "x.gui.dslider",
             "x.gui.keyboard",
             "x.keyboard",
@@ -3683,7 +3683,7 @@
             "x.gui.dslider"
         ]
     },
-    "x.gui.onnxplot": {
+    "x.gui.onnx-plot": {
         "category": "gui",
         "description": "Plots successive classifier scores by category.",
         "status": "experimental",
@@ -3794,7 +3794,7 @@
             "x.gui.dslider",
             "x.gui.plot",
             "x.gui.dac",
-            "x.gui.onnxplot",
+            "x.gui.onnx-plot",
             "x.gui.granulator",
             "x.filelist",
             "x.ji.modulation-notes",
@@ -4086,7 +4086,7 @@
             "x.gui.keyboard",
             "x.gui.plot",
             "x.gui.dslider",
-            "x.gui.onnxplot",
+            "x.gui.onnx-plot",
             "x.soundfont~",
             "x.muse-sampler~",
             "x.gui.dac",
@@ -4238,12 +4238,12 @@
         "references": [],
         "seealso": [
             "x.lufs~",
-            "x.mask~",
+            "x.unmask~",
             "x.meter~",
             "x.denoise~",
             "x.click~",
             "x.ambisonics~",
-            "x.dddd.editor",
+            "dddd.editor",
             "x.curve~",
             "x.resonance~",
             "x.soundfont~",
@@ -4334,12 +4334,12 @@
             "x.loris.freeze~",
             "x.ji.eikosany-draw",
             "x.silence-detector~",
-            "x.mask~",
+            "x.unmask~",
             "x.docs.technical",
             "x.docs.references",
             "x.keyboard",
             "x.markers",
-            "x.gui.onnxplot"
+            "x.gui.onnx-plot"
         ]
     },
     "x.markers": {
@@ -4378,7 +4378,7 @@
             "x.filelist",
             "x.gui.dslider",
             "x.gui.plot",
-            "x.dddd.editor",
+            "dddd.editor",
             "x.click~",
             "x.meter~",
             "x.gui.granulator",
@@ -4437,7 +4437,7 @@
             "x.gui.plot",
             "x.autofit",
             "x.cpuuse",
-            "x.dddd.editor"
+            "dddd.editor"
         ]
     },
     "dddd.new": {
@@ -4470,7 +4470,7 @@
         "seealso": [
             "dddd.load",
             "dddd.save",
-            "x.dddd.editor"
+            "dddd.editor"
         ]
     },
     "dddd.load": {
@@ -4662,10 +4662,10 @@
             "x.loris.dilate",
             "x.loris.morph",
             "x.filelist",
-            "x.set.list",
+            "x.sieve.list",
             "x.loris.freeze~",
             "x.ji.cpstoidentity",
-            "x.set.ariza",
+            "x.sieve.ariza",
             "x.ji.prime-decomposition",
             "x.ji.change-notes"
         ]
@@ -5769,7 +5769,7 @@
             "x.keyboard",
             "x.gui.plot",
             "x.ji.eikosany-draw",
-            "x.gui.onnxplot"
+            "x.gui.onnx-plot"
         ]
     },
     "x.docs.outlets": {
@@ -5806,7 +5806,7 @@
             "x.gui.plot",
             "x.ji.eikosany-draw",
             "x.keyboard",
-            "x.gui.onnxplot"
+            "x.gui.onnx-plot"
         ]
     },
     "x.docs.methods": {
@@ -5843,7 +5843,7 @@
             "x.gui.plot",
             "x.ji.eikosany-draw",
             "x.keyboard",
-            "x.gui.onnxplot"
+            "x.gui.onnx-plot"
         ]
     },
     "x.docs.references": {
@@ -5984,7 +5984,7 @@
             "x.docs.technical",
             "x.docs.step",
             "x.muse-sampler~",
-            "x.set.ariza",
+            "x.sieve.ariza",
             "x.markers",
             "x.filelist",
             "x.rain~"
@@ -6596,7 +6596,7 @@
             "x.euclidean",
             "x.kalman",
             "x.entropy",
-            "x.mask~",
+            "x.unmask~",
             "x.convolve~",
             "x.array.sum",
             "x.record.infinite~"
@@ -6760,7 +6760,7 @@
             "x.entropy",
             "x.convolve~",
             "x.record.infinite~",
-            "x.mask~",
+            "x.unmask~",
             "x.array.sum"
         ]
     },
@@ -6792,7 +6792,7 @@
         "references": [],
         "seealso": [
             "x.pitchshift.formant~",
-            "x.mask~",
+            "x.unmask~",
             "x.divergence.renyi~",
             "x.divergence.kl~",
             "x.transposer~",
@@ -6882,7 +6882,7 @@
             "x.pitchshift.stretch~",
             "x.loris.synth~",
             "x.denoise~",
-            "x.mask~",
+            "x.unmask~",
             "x.loris.analyzer",
             "x.convolve~",
             "x.meter~",
@@ -7696,7 +7696,7 @@
             "x.pitchshift.formant~",
             "x.denoise~",
             "x.loris.freeze~",
-            "x.mask~",
+            "x.unmask~",
             "x.convolve~",
             "x.glass~",
             "x.rev.zita~",
@@ -7872,7 +7872,7 @@
             "x.rain~",
             "x.transposer~",
             "x.rev.zita~",
-            "x.mask~",
+            "x.unmask~",
             "x.denoise~"
         ]
     },
@@ -8413,7 +8413,7 @@
             "x.depth~",
             "x.glass~",
             "x.resonance~",
-            "x.mask~",
+            "x.unmask~",
             "x.denoise~",
             "x.transposer~",
             "x.loris.freeze~"
@@ -8560,7 +8560,7 @@
             "x.rev.zita~",
             "x.rev.dragonfly~",
             "x.rev.gverb~",
-            "x.mask~",
+            "x.unmask~",
             "x.glass~",
             "x.resonance~",
             "x.denoise~",
@@ -8635,7 +8635,7 @@
             "x.glass~",
             "x.pitchshift.stretch~",
             "x.muse-sampler~",
-            "x.mask~",
+            "x.unmask~",
             "x.silence-detector~"
         ]
     },
@@ -8848,7 +8848,7 @@
             "x.rev.dragonfly~",
             "x.rev.gverb~",
             "x.depth~",
-            "x.mask~",
+            "x.unmask~",
             "x.glass~",
             "x.rings~",
             "x.clarinet~",
@@ -8997,7 +8997,7 @@
             "x.rev.gverb~",
             "x.rev.cloudseed~",
             "x.rev.dragonfly~",
-            "x.mask~",
+            "x.unmask~",
             "x.glass~",
             "x.resonance~",
             "x.transposer~",
@@ -9112,7 +9112,7 @@
             "x.rev.fdn~",
             "x.rev.zita~",
             "x.rev.gverb~",
-            "x.mask~",
+            "x.unmask~",
             "x.resonance~",
             "x.depth~",
             "x.denoise~",
@@ -9121,7 +9121,7 @@
             "x.soundfont~"
         ]
     },
-    "x.mask~": {
+    "x.unmask~": {
         "category": "spectral-processing",
         "description": "Reduces spectral masking in a main signal using one or two sidechain channels.",
         "status": "experimental",
@@ -9300,7 +9300,7 @@
             "x.pitchshift.stretch~"
         ]
     },
-    "x.mask.multichannel~": {
+    "x.unmask.multichannel~": {
         "category": "spectral-processing",
         "description": "Reduces masking between channels of a multichannel input.",
         "status": "experimental",
@@ -9412,7 +9412,7 @@
             "x.pitchshift.formant~",
             "x.loris.freeze~",
             "x.denoise~",
-            "x.mask~",
+            "x.unmask~",
             "x.convolve~",
             "x.muse-sampler~",
             "x.yin~",
@@ -9524,7 +9524,7 @@
             "x.play.file~",
             "x.lufs~",
             "x.transposer~",
-            "x.mask~",
+            "x.unmask~",
             "x.pitchshift.stretch~",
             "x.rev.fdn~",
             "x.resonance~",
@@ -10029,7 +10029,7 @@
             "x.array.dynamic",
             "x.autofit",
             "x.cpuuse",
-            "x.dddd.editor"
+            "dddd.editor"
         ]
     },
     "x.curve~": {
@@ -10205,7 +10205,7 @@
             "x.cut",
             "x.filelist",
             "x.cpuuse",
-            "x.dddd.editor",
+            "dddd.editor",
             "x.perlin-noise",
             "x.divergence.renyi",
             "x.rev.cloudseed~"
@@ -10414,7 +10414,7 @@
         ],
         "references": [],
         "seealso": [
-            "x.mask~",
+            "x.unmask~",
             "x.transposer~",
             "x.pitchshift.formant~",
             "x.loris.freeze~",
@@ -10588,7 +10588,7 @@
             "x.meter~",
             "x.gain~",
             "x.silence-detector~",
-            "x.mask~",
+            "x.unmask~",
             "x.ambisonics~",
             "x.rev.supermassive~",
             "x.rev.gverb~",
@@ -11688,7 +11688,7 @@
             "x.transposer~"
         ]
     },
-    "x.glass~-clone": {
+    "x.glass.clone~": {
         "category": "synthesis",
         "description": "Wraps x.glass~ as a glass bowl synthesis voice for Pd's clone object.",
         "status": "experimental",
@@ -13091,7 +13091,7 @@
         "seealso": [
             "x.gui.plot",
             "x.gui.dslider",
-            "x.gui.onnxplot",
+            "x.gui.onnx-plot",
             "x.gui.keyboard",
             "x.keyboard",
             "x.soundfont~",
@@ -13409,7 +13409,7 @@
             "x.ambisonics~"
         ]
     },
-    "x.dddd.editor": {
+    "dddd.editor": {
         "category": "utilities",
         "description": "Visual editor for dddd.",
         "status": "experimental",

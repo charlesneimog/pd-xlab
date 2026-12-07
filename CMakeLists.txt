@@ -302,7 +302,7 @@ endif()
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.pitchshift.stretch~" "${CMAKE_BINARY_DIR}/single/pv")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.play.file~" "${CMAKE_BINARY_DIR}/single/mar")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.rev.dragonfly~" "${CMAKE_BINARY_DIR}/single/dragonfly")
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.mask~" "${CMAKE_BINARY_DIR}/single/mask")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.unmask~" "${CMAKE_BINARY_DIR}/single/unmask")
 
 if(LINUX)
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.muse-sampler~" "${CMAKE_BINARY_DIR}/single/muse")

@@ -1,6 +1,7 @@
-local union_list = pd.Class:new():register("x.set.union-l")
+local union_list = pd.Class:new():register("x.sieve.union-l")
 local sieve = require("sieve")
 
+-- ─────────────────────────────────────
 function union_list:initialize()
 	self.inlets = 1
 	self.outlets = 1
@@ -8,6 +9,7 @@ function union_list:initialize()
 	return true
 end
 
+-- ─────────────────────────────────────
 function union_list:in_1(selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if value ~= nil then self.value = value end

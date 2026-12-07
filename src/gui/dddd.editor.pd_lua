@@ -1,4 +1,4 @@
-local editor = pd.Class:new():register("x.dddd.editor")
+local editor = pd.Class:new():register("dddd.editor")
 local dddd = require("dddd")
 
 local keys = {
@@ -42,6 +42,13 @@ function editor:initialize(_, args)
 	self.cursor = 1
 	self.receiver = pd.Receive:new():register(self, "#keyname", "keyboard")
 	return true
+end
+
+-- ─────────────────────────────────────
+function editor:finalize()
+	if self.receiver then
+		self.receiver:destruct()
+	end
 end
 
 -- ─────────────────────────────────────
@@ -164,25 +171,6 @@ function editor:keyboard(sel, atoms)
 end
 
 -- ─────────────────────────────────────
-function editor:mouse_down(x, y)
-	self.focused = true
-
-	local rows = self:layout()
-	local r = math.max(1, math.min(#rows, self.first + math.floor((y - self.padding) / self.line)))
-	local col = math.max(0, math.floor((x - self.padding) / self.cell + 0.5))
-
-	self.cursor = rows[r].start + math.min(col, #rows[r].chars)
-	self:repaint()
-end
-
--- ─────────────────────────────────────
-function editor:mouse_exit(x, y)
-	self.focused = false
-	self.ctrl = false
-	self:repaint()
-end
-
--- ─────────────────────────────────────
 function editor:in_1_dddd(atoms)
 	local data = dddd:new_from_atoms(self, atoms)
 
@@ -215,7 +203,7 @@ function editor:in_1_format()
 	end
 
 	if not self:validate() then
-		self:error("[x.dddd.editor] Invalid dddd.")
+		self:error("[dddd.editor] Invalid dddd.")
 		return
 	end
 
@@ -238,16 +226,22 @@ function editor:in_1_bang()
 		return data:lisplist_to_table(text)
 	end)
 	if not ok or type(result) ~= "table" then
-		self:error("[x.dddd.editor] Invalid nested-list syntax.")
+		self:error("[dddd.editor] Invalid nested-list syntax.")
 		return
 	end
 
 	if not self:validate() then
-		self:error("[x.dddd.editor] Invalid dddd.")
+		self:error("[dddd.editor] Invalid dddd.")
 		return
 	end
 
 	dddd:new_from_table(self, result):output(1)
+end
+
+-- ─────────────────────────────────────
+function editor:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:repaint()
 end
 
 -- ─────────────────────────────────────
@@ -333,6 +327,25 @@ function editor:validate()
 end
 
 -- ─────────────────────────────────────
+function editor:mouse_down(x, y)
+	self.focused = true
+
+	local rows = self:layout()
+	local r = math.max(1, math.min(#rows, self.first + math.floor((y - self.padding) / self.line)))
+	local col = math.max(0, math.floor((x - self.padding) / self.cell + 0.5))
+
+	self.cursor = rows[r].start + math.min(col, #rows[r].chars)
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function editor:mouse_exit(x, y)
+	self.focused = false
+	self.ctrl = false
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
 function editor:paint(g)
 	local w, h = self:get_size()
 	local rows, r, col, visible = self:layout()
@@ -381,17 +394,4 @@ function editor:paint(g)
 	end
 
 	g:fill_rect(w - 5, 2, 3, 3)
-end
-
--- ─────────────────────────────────────
-function editor:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:repaint()
-end
-
--- ─────────────────────────────────────
-function editor:finalize()
-	if self.receiver then
-		self.receiver:destruct()
-	end
 end

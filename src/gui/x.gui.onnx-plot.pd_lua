@@ -1,4 +1,4 @@
-local lplot = pd.Class:new():register("x.gui.onnxplot")
+local lplot = pd.Class:new():register("x.gui.onnx-plot")
 
 -- ─────────────────────────────────────
 function lplot:initialize(_, args)
@@ -297,6 +297,6 @@ end
 -- 	end
 --
 -- 	self:dofilex(self._scriptname)
--- 	self:initialize("x.gui.plot", self.args)
+-- 	self:initialize("x.gui.onnx-plot", self.args)
 -- 	self:postinitialize()
 -- end

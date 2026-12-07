@@ -51,7 +51,7 @@ for source in ROOT.glob("src/**/*"):
 lua = sorted(ROOT.glob("src/**/*.pd_lua"))
 for source in lua:
     name = re.search(r'pd.Class:new\(\):register\("([^"]+)"\)', source.read_text())[1]
-    assert name == source.stem and name.startswith("x."), source
+    assert name == source.stem and name.startswith(("x.", "dddd.")), source
     assert (PACKAGE / source.name).read_bytes() == source.read_bytes(), source
     subprocess.run(["luac", "-p", str(source)], check=True)
 
@@ -89,6 +89,7 @@ for source in [*ROOT.glob("src/**/*.pd_py"), *ROOT.glob("resources/**/*.pd_py")]
 
 for source in [
     *ROOT.glob("src/**/x.*-help.pd"),
+    *ROOT.glob("src/**/dddd.*-help.pd"),
     *ROOT.glob("resources/**/x.*-help.pd"),
     *ROOT.glob("src/stolen/vb.*-help.pd"),
 ]:

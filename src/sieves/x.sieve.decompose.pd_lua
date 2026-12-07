@@ -1,6 +1,7 @@
-local decompose = pd.Class:new():register("x.set.decompose")
+local decompose = pd.Class:new():register("x.sieve.decompose")
 local sieve = require("sieve")
 
+-- ─────────────────────────────────────
 function decompose:initialize()
 	self.inlets = 1
 	self.outlets = 1
@@ -8,6 +9,7 @@ function decompose:initialize()
 	return true
 end
 
+-- ─────────────────────────────────────
 function decompose:in_1(selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if value ~= nil then self.value = value end

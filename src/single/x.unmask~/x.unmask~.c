@@ -687,14 +687,14 @@ static void *xmasker_new(t_symbol *selector, int argc, t_atom *argv) {
     if (argc > 2 || (argc > 0 && argv[0].a_type != A_FLOAT) ||
         (argc > 1 && argv[1].a_type != A_FLOAT) || (main != 1 && main != 2) ||
         (sidechain != 0 && sidechain != 1 && sidechain != 2)) {
-        pd_error(0, "xmasker~ expects [main-channels (1 or 2)] [sidechain-channels (0, 1 or 2)]");
+        pd_error(0, "x.unmask~ expects [main-channels (1 or 2)] [sidechain-channels (0, 1 or 2)]");
         return NULL;
     }
 
     t_xmasker *x = (t_xmasker *)pd_new(mask_class);
     x->dsp = getbytes(sizeof(*x->dsp));
     if (!x->dsp) {
-        pd_error(x, "xmasker~ could not allocate DSP state");
+        pd_error(x, "x.unmask~ could not allocate DSP state");
         pd_free(&x->obj.ob_pd);
         return NULL;
     }
@@ -724,8 +724,8 @@ static void *xmasker_new(t_symbol *selector, int argc, t_atom *argv) {
 #ifdef _WIN32
 __declspec(dllexport)
 #endif
-void setup_x0x2emask_tilde(void) {
-    mask_class = class_new(gensym("x.mask~"), (t_newmethod)xmasker_new, (t_method)xmasker_free,
+void setup_x0x2eunmask_tilde(void) {
+    mask_class = class_new(gensym("x.unmask~"), (t_newmethod)xmasker_new, (t_method)xmasker_free,
                            sizeof(t_xmasker), CLASS_DEFAULT, A_GIMME, 0);
     CLASS_MAINSIGNALIN(mask_class, t_xmasker, signal);
     class_addmethod(mask_class, (t_method)xmasker_dsp, gensym("dsp"), A_CANT, 0);

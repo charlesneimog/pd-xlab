@@ -4,7 +4,7 @@
 #include <string.h>
 
 #ifndef CLASS_MULTICHANNEL
-#error "x.mask.multichannel~ requires Pure Data 0.54 or newer"
+#error "x.unmask.multichannel~ requires Pure Data 0.54 or newer"
 #endif
 
 enum {
@@ -339,7 +339,7 @@ static void mteq_dsp(t_mteq *x, t_signal **sp)
     t_sample *input = sp[0]->s_vec;
 
     if (channels > MTEQ_CHANNELS) {
-        pd_error(x, "x.mask.multichannel~: received %d channels (maximum is %d)", channels, MTEQ_CHANNELS);
+        pd_error(x, "x.unmask.multichannel~: received %d channels (maximum is %d)", channels, MTEQ_CHANNELS);
         signal_setmultiout(&sp[1], MTEQ_CHANNELS);
         dsp_add_zero(sp[1]->s_vec, MTEQ_CHANNELS * length);
         x->channels = 0;
@@ -379,7 +379,7 @@ static void mteq_priority(t_mteq *x, t_symbol *selector, int argc, t_atom *argv)
     return;
 
 invalid:
-    pd_error(x, "x.mask.multichannel~: priority expects distinct channel numbers from 1 to %d", MTEQ_CHANNELS);
+    pd_error(x, "x.unmask.multichannel~: priority expects distinct channel numbers from 1 to %d", MTEQ_CHANNELS);
 }
 
 static void mteq_strength(t_mteq *x, t_floatarg value)
@@ -387,7 +387,7 @@ static void mteq_strength(t_mteq *x, t_floatarg value)
     if (value >= 0 && value <= 4)
         x->strength = value;
     else
-        pd_error(x, "x.mask.multichannel~: strength must be between 0 and 4");
+        pd_error(x, "x.unmask.multichannel~: strength must be between 0 and 4");
 }
 
 static void mteq_q(t_mteq *x, t_floatarg value)
@@ -395,7 +395,7 @@ static void mteq_q(t_mteq *x, t_floatarg value)
     if (value >= 0.25 && value <= 20)
         x->q = value;
     else
-        pd_error(x, "x.mask.multichannel~: q must be between 0.25 and 20");
+        pd_error(x, "x.unmask.multichannel~: q must be between 0.25 and 20");
 }
 
 static void *mteq_new(void)
@@ -411,9 +411,9 @@ static void *mteq_new(void)
 #ifdef _WIN32
 __declspec(dllexport)
 #endif
-void setup_x0x2emask0x2emultichannel_tilde(void)
+void setup_x0x2eunmask0x2emultichannel_tilde(void)
 {
-    mteq_class = class_new(gensym("x.mask.multichannel~"), mteq_new, 0, sizeof(t_mteq),
+    mteq_class = class_new(gensym("x.unmask.multichannel~"), mteq_new, 0, sizeof(t_mteq),
         CLASS_DEFAULT | CLASS_MULTICHANNEL, A_NULL);
     CLASS_MAINSIGNALIN(mteq_class, t_mteq, signal);
     class_addmethod(mteq_class, (t_method)mteq_dsp, gensym("dsp"), A_CANT, 0);

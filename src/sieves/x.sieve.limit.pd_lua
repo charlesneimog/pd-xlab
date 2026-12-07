@@ -1,7 +1,8 @@
-local limite = pd.Class:new():register("x.set.limite")
+local limit = pd.Class:new():register("x.sieve.limit")
 local sieve = require("sieve")
 
-function limite:initialize(_, atoms)
+-- ─────────────────────────────────────
+function limit:initialize(_, atoms)
 	self.inlets = 3
 	self.outlets = 1
 	self.value = { { 19, 16 }, { 11, 16 } }
@@ -10,7 +11,8 @@ function limite:initialize(_, atoms)
 	return true
 end
 
-function limite:in_n(inlet, selector, atoms)
+-- ─────────────────────────────────────
+function limit:in_n(inlet, selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if inlet == 2 then
 		self.limit = tonumber(type(value) == "table" and value[1] or value) or self.limit
@@ -24,4 +26,4 @@ function limite:in_n(inlet, selector, atoms)
 	if result then sieve.output(self, result, "sieve") end
 end
 
-sieve.reload(limite)
+sieve.reload(limit)

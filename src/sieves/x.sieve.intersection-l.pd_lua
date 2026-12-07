@@ -1,6 +1,7 @@
-local intersection_list = pd.Class:new():register("x.set.intersection-l")
+local intersection_list = pd.Class:new():register("x.sieve.intersection-l")
 local sieve = require("sieve")
 
+-- ─────────────────────────────────────
 function intersection_list:initialize()
 	self.inlets = 1
 	self.outlets = 1
@@ -8,6 +9,7 @@ function intersection_list:initialize()
 	return true
 end
 
+-- ─────────────────────────────────────
 function intersection_list:in_1(selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if value ~= nil then self.value = value end

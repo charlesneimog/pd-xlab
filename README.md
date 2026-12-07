@@ -18,8 +18,8 @@
 
 ## Object names
 
-Objects maintained in this repository use the `x.` prefix across compiled externals,
-Lua/Python objects, abstractions, and help patches:
+Most xlab objects use the `x.` prefix. The dddd subsystem uses `dddd.` for
+objects such as `dddd.editor`.
 
 | Group | Examples |
 | --- | --- |
@@ -27,7 +27,7 @@ Lua/Python objects, abstractions, and help patches:
 | Statistics | `x.entropy`, `x.euclidean`, `x.kalman`, `x.divergence.kl` |
 | Audio | `x.soundfont~`, `x.rev.fdn~`, `x.freeze~`, `x.gain~` |
 | Arrays | `x.array.rotate`, `x.array.invert`, `x.array.sum` |
-| Sets | `x.set.union`, `x.set.intersection` |
+| Sieves | `x.sieve`, `x.sieve.union`, `x.sieve.intersection` |
 | Just intonation | `x.ji.hexany`, `x.ji.mos` |
 | GUI | `x.gui.keyboard`, `x.gui.plot`, `x.gui.granulator` |
 

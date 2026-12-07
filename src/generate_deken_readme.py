@@ -61,7 +61,7 @@ KNOWN_MISSING_TARGETS = {
     "x.array.append": "x.array.append",
     "x.divergence.renyi": "x.divergence.renyi",
     "x.divergence.renyi~": "x.divergence.renyi",
-    "x.mask.multichannel~": "x.mask.multichannel~",
+    "x.unmask.multichannel~": "x.unmask.multichannel~",
     "vb.freezer~": "vb.freezer~",
 }
 HELP_ONLY = {"x.cut", "x.transposer~", "x.gain~"}

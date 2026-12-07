@@ -1,6 +1,7 @@
-local complement = pd.Class:new():register("x.set.complement")
+local complement = pd.Class:new():register("x.sieve.complement")
 local sieve = require("sieve")
 
+-- ─────────────────────────────────────
 function complement:initialize()
 	self.inlets = 1
 	self.outlets = 1
@@ -8,6 +9,7 @@ function complement:initialize()
 	return true
 end
 
+-- ─────────────────────────────────────
 function complement:in_1(selector, atoms)
 	local value = sieve.input(self, selector, atoms)
 	if value ~= nil then self.value = value end
