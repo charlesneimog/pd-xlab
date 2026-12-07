@@ -4,7 +4,7 @@
    Run:
    pd -nogui -noaudio -stderr -path /tmp tests/xdarray.pd
 */
-#include "../src/utilities/x.darray~.cpp"
+#include "../src/utilities/x.array.dynamic.cpp"
 #include <cassert>
 #include <initializer_list>
 
@@ -109,7 +109,7 @@ static void *xdarray_test_new(void) {
 }
 
 extern "C" void xdarray_test_setup(void) {
-    setup_x0x2edarray_tilde();
+    setup_x0x2earray0x2edynamic();
     xdarray_test_class = class_new(gensym("xdarray_test"), (t_newmethod)xdarray_test_new, NULL,
                                    sizeof(t_object), CLASS_DEFAULT, A_NULL);
 }

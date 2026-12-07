@@ -60,7 +60,7 @@ for source in lua:
 with tempfile.TemporaryDirectory(prefix="xlab-names-") as directory:
     patch = Path(directory) / "objects.pd"
     lines = ["#N canvas 0 0 450 300 12;", "#X obj 20 20 array define test-array 1024;"]
-    examples = ["x.click", "x.cputime", "x.curve~", "x.tsf~", "x.entropy", "x.euclidean", "x.kalman"]
+    examples = ["x.click", "x.cputime", "x.curve~", "x.soundfont~", "x.entropy", "x.euclidean", "x.kalman"]
     for name in examples:
         lines.append(f"#X obj 20 30 {name};")
     for source in lua:

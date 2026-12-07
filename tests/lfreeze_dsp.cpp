@@ -1,10 +1,10 @@
-// Standalone (after CMake has built x.lfreeze~ and its dependencies):
+// Standalone (after CMake has built x.loris.freeze~ and its dependencies):
 // c++ -std=c++14 -O3 -pthread -ffunction-sections -fdata-sections -I/usr/include/pd \
 // -Ibuild/_deps/loris-src/src tests/lfreeze_dsp.cpp \
 // build/_deps/loris-build/libloris.a build/fftw-3.3.10-build/libfftw3.a \
 // -Wl,--gc-sections -o /tmp/lfreeze_dsp_test
 // /tmp/lfreeze_dsp_test [--benchmark]
-#include "../src/fft/x.lfreeze~.cpp"
+#include "../src/fft/x.loris.freeze~.cpp"
 
 #include <atomic>
 #include <cassert>

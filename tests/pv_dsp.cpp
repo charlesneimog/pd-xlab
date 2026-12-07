@@ -3,7 +3,7 @@
 // -Ibuild/_deps/signalsmith-stretch-src/include \
 // -Ibuild/_deps/signalsmith-linear-src/include tests/pv_dsp.cpp \
 // -Wl,--gc-sections -o /tmp/pv_dsp_test
-#include "../src/single/x.pv~/x.pv~.cpp"
+#include "../src/single/x.pitchshift.stretch~/x.pitchshift.stretch~.cpp"
 
 #include <cassert>
 #include <cstdio>

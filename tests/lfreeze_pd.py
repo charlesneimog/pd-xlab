@@ -44,7 +44,7 @@ class Patch:
 
     def freezer(self, label, source):
         receiver = self.add("obj", f"r {label}-control")
-        freezer = self.add("obj", "x.lfreeze~ -f 2048 -fr 2")
+        freezer = self.add("obj", "x.loris.freeze~ -f 2048 -fr 2")
         self.connect(receiver, 0, freezer)
         self.connect(source, 0, freezer)
         snapshot = self.add("obj", "snapshot~")
@@ -170,7 +170,7 @@ def main():
         snapshots = re.findall(rf"^SNAPSHOT_{label}: (\S+)$", output, re.M)
         assert len(snapshots) == count, output
         assert all(float(sample) == 0 for sample in snapshots), (label, snapshots)
-    print("x.lfreeze~ Pd: exact noisy loop repetition, fade-out, frame changes, cancellation and recapture passed")
+    print("x.loris.freeze~ Pd: exact noisy loop repetition, fade-out, frame changes, cancellation and recapture passed")
 
 
 if __name__ == "__main__":
