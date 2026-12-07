@@ -1,12 +1,12 @@
 #N canvas 0 0 376 435 10;
 #X declare -lib xlab;
 #X obj 3 5 declare -lib xlab;
-#X obj 7 387 x.infinite.record~;
+#X obj 7 387 x.record.infinite~;
 #X obj 127 228 t s s;
 #X msg 154 275 create \$1;
 #X obj 7 53 inlet~;
 #X obj 40 84 list;
-#X obj 154 328 x.darray -nerror;
+#X obj 154 328 x.array.dynamic -nerror;
 #X obj 67 254 switch~;
 #X obj 40 227 t f f;
 #X msg 40 107 \$2 \$1;

@@ -23,9 +23,9 @@ Lua/Python objects, abstractions, and help patches:
 
 | Group | Examples |
 | --- | --- |
-| Utilities | `x.click`, `x.cputime`, `x.curve~`, `x.darray~` |
-| Statistics | `x.entropy`, `x.euclidean`, `x.kalman`, `x.kl` |
-| Audio | `x.tsf~`, `x.rev.fdn~`, `x.freeze~`, `x.gain~` |
+| Utilities | `x.click`, `x.cputime`, `x.curve~`, `x.array.dynamic` |
+| Statistics | `x.entropy`, `x.euclidean`, `x.kalman`, `x.divergence.kl` |
+| Audio | `x.soundfont~`, `x.rev.fdn~`, `x.freeze~`, `x.gain~` |
 | Arrays | `x.array.rotate`, `x.array.invert`, `x.array.sum` |
 | Sets | `x.set.union`, `x.set.intersection` |
 | Just intonation | `x.ji.hexany`, `x.ji.mos` |
@@ -35,8 +35,7 @@ The library loader remains `[xlab]` / `[declare -lib xlab]`. Third-party librari
 keep their upstream names. `x.click` retains its signal output despite having no
 tilde in its requested name.
 
-Existing patches must use the new object names; see the complete
-[old-to-new mapping](resources/object-renames.json). Source files with object
+Existing patches must use the new object names. Source files with object
 registrations use the object name as their basename, and help files use
 `<object>-help.pd`. Internal support modules retain their existing filenames.
 Experimental sources outside the CMake build remain outside the build.
@@ -47,7 +46,7 @@ Experimental sources outside the CMake build remain outside the build.
 
 * **Statistics objects** (`statistics`)
 * **Array and signal manipulation** (`arrays`, `manipulations`)
-* **MIR and onset detection** (`mir`, `x.onsetsds~`)
+* **MIR and onset detection** (`mir`, `x.onset~`)
 * **Python and Lua integration** via [py4pd](https://github.com/py4pd) and `pd_lua`
 * **External plugins** such as `patcherize`
 * **Spatial Audio Framework (SAF)** support:

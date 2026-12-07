@@ -17,7 +17,7 @@
 #X obj 300 306 bhack.mton;
 #X obj 300 277 + 2;
 #X obj 300 207 t f b;
-#X obj 5 491 x.tsf~;
+#X obj 5 491 x.soundfont~;
 #X obj 5 534 dac~;
 #X msg 20 353 size 450 80;
 #X obj 327 239 expr random(-7 \, 7);

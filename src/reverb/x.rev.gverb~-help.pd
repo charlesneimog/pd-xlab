@@ -21,7 +21,7 @@
 #X obj 430 63 x.docs.status x.rev.gverb~;
 #X obj 126 165 x.rev.gverb~, f 16;
 #X obj 2 146 x.cputime;
-#X obj 126 105 x.mar~;
+#X obj 126 105 x.play.file~;
 #X obj 126 197 dac~, f 16;
 #X obj 345 238 x.docs.step;
 #X obj 277 71 x.docs.step 2;

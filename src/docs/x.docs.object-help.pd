@@ -19,6 +19,6 @@
 #X f 13;
 #X obj 2 3 x.docs.header x.docs.object;
 #X obj 352 66 x.docs.status x.docs.object;
-#X obj 21 181 x.docs.object x.gizmo~;
+#X obj 21 181 x.docs.object x.pitchshift.formant~;
 #X obj 5 216 x.docs.seealso x.docs.object;
 #X coords 0 568 1 567 620 220 0;

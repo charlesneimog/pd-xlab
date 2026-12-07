@@ -1,5 +1,5 @@
 {
-    "x.gizmo~": {
+    "x.pitchshift.formant~": {
         "category": "spectral-processing",
         "description": "Real-time spectral pitch shifting with optional formant correction.",
         "status": "experimental",
@@ -129,15 +129,15 @@
             }
         ],
         "seealso": [
-            "x.lfreeze~",
+            "x.loris.freeze~",
             "x.mask~",
             "x.transposer~",
-            "x.pv~",
+            "x.pitchshift.stretch~",
             "x.denoise~",
-            "x.conv~",
+            "x.convolve~",
             "x.rev.gverb~",
-            "x.tsf~",
-            "x.onsetsds~",
+            "x.soundfont~",
+            "x.onset~",
             "x.loris.partials",
             "x.clarinet~",
             "x.glass~"
@@ -2942,16 +2942,16 @@
         "seealso": [
             "x.array.rotate",
             "x.array.sum",
-            "x.darray",
-            "x.infinite.record~",
-            "x.mar~",
+            "x.array.dynamic",
+            "x.record.infinite~",
+            "x.play.file~",
             "x.gui.granulator",
             "x.play~",
             "x.loris.morph",
             "x.record~",
-            "x.grainer~",
+            "x.grain~",
             "x.gui.dslider",
-            "x.renyi"
+            "x.divergence.renyi"
         ]
     },
     "x.array.rotate": {
@@ -3002,16 +3002,16 @@
         "seealso": [
             "x.array.sum",
             "x.array.append",
-            "x.darray",
+            "x.array.dynamic",
             "x.gui.dslider",
             "x.euclidean",
-            "x.infinite.record~",
+            "x.record.infinite~",
             "x.clarinet~",
             "x.euclidean~",
             "x.play~",
             "x.record~",
             "x.gui.granulator",
-            "x.onsetsds~"
+            "x.onset~"
         ]
     },
     "x.array.sum": {
@@ -3054,15 +3054,15 @@
         "seealso": [
             "x.array.rotate",
             "x.array.append",
-            "x.darray",
-            "x.renyi",
-            "x.kl",
-            "x.infinite.record~",
+            "x.array.dynamic",
+            "x.divergence.renyi",
+            "x.divergence.kl",
+            "x.record.infinite~",
             "x.ji.mos-check",
             "x.euclidean~",
             "x.ji.mos",
-            "x.renyi~",
-            "x.kl~",
+            "x.divergence.renyi~",
+            "x.divergence.kl~",
             "x.euclidean"
         ]
     },
@@ -3109,17 +3109,17 @@
         "references": [],
         "seealso": [
             "x.record~",
-            "x.mar~",
-            "x.infinite.record~",
+            "x.play.file~",
+            "x.record.infinite~",
             "x.granulator",
-            "x.grainer~",
+            "x.grain~",
             "x.click~",
-            "x.muse~",
+            "x.muse-sampler~",
             "x.loris.synth~",
             "x.array.rotate",
-            "x.tsf~",
-            "x.darray",
-            "x.renyi"
+            "x.soundfont~",
+            "x.array.dynamic",
+            "x.divergence.renyi"
         ]
     },
     "x.record~": {
@@ -3151,22 +3151,22 @@
             }
         },
         "technical_notes": [
-            "The abstraction uses x.darray and x.infinite.record~."
+            "The abstraction uses x.array.dynamic and x.record.infinite~."
         ],
         "references": [],
         "seealso": [
-            "x.infinite.record~",
+            "x.record.infinite~",
             "x.play~",
-            "x.mar~",
-            "x.darray",
+            "x.play.file~",
+            "x.array.dynamic",
             "x.array.rotate",
             "x.granulator",
             "x.euclidean~",
-            "x.renyi",
-            "x.renyi~",
-            "x.onsetsds~",
-            "x.pv~",
-            "x.dragonfly~"
+            "x.divergence.renyi",
+            "x.divergence.renyi~",
+            "x.onset~",
+            "x.pitchshift.stretch~",
+            "x.rev.dragonfly~"
         ]
     },
     "x.granulator": {
@@ -3193,17 +3193,17 @@
         "references": [],
         "seealso": [
             "x.gui.granulator",
-            "x.grainer~",
+            "x.grain~",
             "x.play~",
             "x.gui.dslider",
-            "x.infinite.record~",
+            "x.record.infinite~",
             "x.record~",
             "x.array.rotate",
-            "x.mar~",
+            "x.play.file~",
             "x.euclidean",
             "x.euclidean~",
             "x.curve~",
-            "x.muse~"
+            "x.muse-sampler~"
         ]
     },
     "x.gui.granulator": {
@@ -3309,13 +3309,13 @@
         "seealso": [
             "x.granulator",
             "x.gui.dslider",
-            "x.grainer~",
+            "x.grain~",
             "x.gui.keyboard",
-            "x.mar~",
+            "x.play.file~",
             "x.gui.plot",
-            "x.infinite.record~",
+            "x.record.infinite~",
             "x.ji.mos-check",
-            "x.rperlin",
+            "x.perlin-noise",
             "x.loris.morph",
             "x.keyboard",
             "x.ji.mos-complementary"
@@ -3542,8 +3542,8 @@
             "x.markers",
             "x.granulator",
             "x.array.rotate",
-            "x.infinite.record~",
-            "x.grainer~",
+            "x.record.infinite~",
+            "x.grain~",
             "x.cut"
         ]
     },
@@ -4087,8 +4087,8 @@
             "x.gui.plot",
             "x.gui.dslider",
             "x.gui.onnxplot",
-            "x.tsf~",
-            "x.muse~",
+            "x.soundfont~",
+            "x.muse-sampler~",
             "x.gui.dac",
             "x.ji.range-reduce",
             "x.ji.modulation-notes",
@@ -4117,7 +4117,7 @@
         ],
         "references": [],
         "seealso": [
-            "x.msgafter",
+            "x.message-delay",
             "x.lufs~",
             "x.markers",
             "x.filelist",
@@ -4176,7 +4176,7 @@
             "x.markers",
             "x.cut",
             "x.gui.keyboard",
-            "x.msgafter",
+            "x.message-delay",
             "x.ji.eikosany-draw",
             "x.scala",
             "x.xml2scofo",
@@ -4242,11 +4242,11 @@
             "x.meter~",
             "x.denoise~",
             "x.click~",
-            "x.ambi~",
+            "x.ambisonics~",
             "x.dddd.editor",
             "x.curve~",
             "x.resonance~",
-            "x.tsf~",
+            "x.soundfont~",
             "x.glass~",
             "x.rev.zita~"
         ]
@@ -4331,9 +4331,9 @@
             "x.lufs~",
             "x.gain~",
             "x.gui.plot",
-            "x.lfreeze~",
+            "x.loris.freeze~",
             "x.ji.eikosany-draw",
-            "x.switch.control~",
+            "x.silence-detector~",
             "x.mask~",
             "x.docs.technical",
             "x.docs.references",
@@ -4382,10 +4382,10 @@
             "x.click~",
             "x.meter~",
             "x.gui.granulator",
-            "x.darray",
+            "x.array.dynamic",
             "x.scala",
             "x.curve~",
-            "x.msgafter"
+            "x.message-delay"
         ]
     },
     "x.cut": {
@@ -4430,7 +4430,7 @@
             "x.scala",
             "x.filelist",
             "x.click~",
-            "x.msgafter",
+            "x.message-delay",
             "x.gui.dslider",
             "x.xml2scofo",
             "x.curve~",
@@ -4663,7 +4663,7 @@
             "x.loris.morph",
             "x.filelist",
             "x.set.list",
-            "x.lfreeze~",
+            "x.loris.freeze~",
             "x.ji.cpstoidentity",
             "x.set.ariza",
             "x.ji.prime-decomposition",
@@ -5545,11 +5545,11 @@
             "x.loris.morph",
             "x.ji.eikosany-draw",
             "x.keyboard",
-            "x.gizmo~",
-            "x.grainer~",
+            "x.pitchshift.formant~",
+            "x.grain~",
             "x.clarinet~",
             "x.glass~",
-            "x.mar~"
+            "x.play.file~"
         ]
     },
     "x.rhythm": {
@@ -5696,7 +5696,7 @@
         ],
         "references": [],
         "seealso": [
-            "x.onsetsds~",
+            "x.onset~",
             "x.clarinet~",
             "x.rev.gverb~",
             "x.ji.filter-ac-inst",
@@ -5951,11 +5951,11 @@
             "x.docs.inlets",
             "x.docs.methods",
             "x.docs.step",
-            "x.darray",
-            "x.muse~",
-            "x.msgafter",
+            "x.array.dynamic",
+            "x.muse-sampler~",
+            "x.message-delay",
             "x.keyboard",
-            "x.infinite.record~"
+            "x.record.infinite~"
         ]
     },
     "x.docs.status": {
@@ -5983,7 +5983,7 @@
             "x.docs.methods",
             "x.docs.technical",
             "x.docs.step",
-            "x.muse~",
+            "x.muse-sampler~",
             "x.set.ariza",
             "x.markers",
             "x.filelist",
@@ -6025,7 +6025,7 @@
             "x.ji.mos-verify",
             "x.ji.mos-complementary",
             "x.ji.eikosany-draw",
-            "x.tsf~"
+            "x.soundfont~"
         ]
     },
     "x.docs.object": {
@@ -6147,67 +6147,17 @@
         "technical_notes": [],
         "references": [],
         "seealso": [
-            "x.entropy~",
             "x.euclidean",
             "x.euclidean~",
-            "x.renyi",
-            "x.kl",
-            "x.renyi~",
+            "x.divergence.renyi",
+            "x.divergence.kl",
+            "x.divergence.renyi~",
             "x.kalman",
-            "x.kl~",
+            "x.divergence.kl~",
             "x.array.rotate",
             "x.play~",
             "x.record~",
-            "x.msgafter"
-        ]
-    },
-    "x.entropy~": {
-        "category": "statistics",
-        "description": "Measures normalized Shannon entropy from the frequencies of values in a list.",
-        "status": "experimental",
-        "arguments": [],
-        "inlets": [
-            {
-                "type": "list",
-                "description": "Numeric observations."
-            }
-        ],
-        "outlets": [
-            {
-                "type": "float",
-                "description": "Normalized entropy."
-            }
-        ],
-        "methods": {
-            "list": {
-                "inlet": 1,
-                "arguments": [
-                    {
-                        "name": "values",
-                        "type": "list"
-                    }
-                ],
-                "description": "Outputs Shannon entropy of the observed values divided by log2 of the list length. Empty and single-item lists yield 0."
-            }
-        },
-        "technical_notes": [
-            "Alias for x.entropy.",
-            "The alias processes lists and has no DSP implementation."
-        ],
-        "references": [],
-        "seealso": [
-            "x.entropy",
-            "x.euclidean",
-            "x.euclidean~",
-            "x.renyi",
-            "x.kl",
-            "x.renyi~",
-            "x.kalman",
-            "x.kl~",
-            "x.array.rotate",
-            "x.play~",
-            "x.record~",
-            "x.msgafter"
+            "x.message-delay"
         ]
     },
     "x.euclidean": {
@@ -6278,12 +6228,11 @@
         "references": [],
         "seealso": [
             "x.euclidean~",
-            "x.renyi~",
-            "x.renyi",
-            "x.kl~",
-            "x.kl",
+            "x.divergence.renyi~",
+            "x.divergence.renyi",
+            "x.divergence.kl~",
+            "x.divergence.kl",
             "x.entropy",
-            "x.entropy~",
             "x.kalman",
             "x.ji.hexany-connections",
             "x.array.rotate",
@@ -6355,17 +6304,16 @@
         "references": [],
         "seealso": [
             "x.euclidean",
-            "x.renyi~",
-            "x.kl~",
-            "x.renyi",
-            "x.kl",
+            "x.divergence.renyi~",
+            "x.divergence.kl~",
+            "x.divergence.renyi",
+            "x.divergence.kl",
             "x.entropy",
-            "x.entropy~",
             "x.kalman",
-            "x.switch.control~",
-            "x.infinite.record~",
+            "x.silence-detector~",
+            "x.record.infinite~",
             "x.array.sum",
-            "x.conv~"
+            "x.convolve~"
         ]
     },
     "x.kalman": {
@@ -6480,21 +6428,21 @@
             "Joel Matthys, original Pd external."
         ],
         "seealso": [
-            "x.renyi",
+            "x.divergence.renyi",
             "x.euclidean",
-            "x.renyi~",
+            "x.divergence.renyi~",
             "x.euclidean~",
-            "x.kl",
-            "x.rperlin",
-            "x.kl~",
+            "x.divergence.kl",
+            "x.perlin-noise",
+            "x.divergence.kl~",
             "x.gui.granulator",
             "x.keyboard",
             "x.yin~",
             "x.loris.synth~",
-            "x.lfreeze~"
+            "x.loris.freeze~"
         ]
     },
-    "x.kl": {
+    "x.divergence.kl": {
         "category": "statistics",
         "description": "Computes Kullback–Leibler divergence between two Pd arrays.",
         "status": "experimental",
@@ -6565,21 +6513,20 @@
         ],
         "references": [],
         "seealso": [
-            "x.kl~",
-            "x.renyi",
-            "x.renyi~",
+            "x.divergence.kl~",
+            "x.divergence.renyi",
+            "x.divergence.renyi~",
             "x.euclidean~",
             "x.euclidean",
             "x.kalman",
             "x.entropy",
-            "x.entropy~",
             "x.array.sum",
             "x.loris.morph",
-            "x.rperlin",
-            "x.mar~"
+            "x.perlin-noise",
+            "x.play.file~"
         ]
     },
-    "x.kl~": {
+    "x.divergence.kl~": {
         "category": "statistics",
         "description": "Computes Kullback–Leibler divergence between two audio blocks.",
         "status": "experimental",
@@ -6642,21 +6589,20 @@
         ],
         "references": [],
         "seealso": [
-            "x.kl",
-            "x.renyi~",
-            "x.renyi",
+            "x.divergence.kl",
+            "x.divergence.renyi~",
+            "x.divergence.renyi",
             "x.euclidean~",
             "x.euclidean",
             "x.kalman",
             "x.entropy",
-            "x.entropy~",
             "x.mask~",
-            "x.conv~",
+            "x.convolve~",
             "x.array.sum",
-            "x.infinite.record~"
+            "x.record.infinite~"
         ]
     },
-    "x.renyi": {
+    "x.divergence.renyi": {
         "category": "statistics",
         "description": "Computes Rényi divergence between two Pd arrays.",
         "status": "experimental",
@@ -6728,21 +6674,20 @@
         ],
         "references": [],
         "seealso": [
-            "x.renyi~",
-            "x.kl",
-            "x.kl~",
+            "x.divergence.renyi~",
+            "x.divergence.kl",
+            "x.divergence.kl~",
             "x.euclidean~",
             "x.euclidean",
             "x.kalman",
             "x.entropy",
-            "x.entropy~",
             "x.array.sum",
-            "x.rperlin",
+            "x.perlin-noise",
             "x.loris.morph",
-            "x.mar~"
+            "x.play.file~"
         ]
     },
-    "x.renyi~": {
+    "x.divergence.renyi~": {
         "category": "statistics",
         "description": "Computes Rényi divergence between two audio blocks.",
         "status": "experimental",
@@ -6806,21 +6751,20 @@
         ],
         "references": [],
         "seealso": [
-            "x.renyi",
-            "x.kl~",
-            "x.kl",
+            "x.divergence.renyi",
+            "x.divergence.kl~",
+            "x.divergence.kl",
             "x.euclidean~",
             "x.euclidean",
             "x.kalman",
             "x.entropy",
-            "x.entropy~",
-            "x.conv~",
-            "x.infinite.record~",
+            "x.convolve~",
+            "x.record.infinite~",
             "x.mask~",
             "x.array.sum"
         ]
     },
-    "x.conv~": {
+    "x.convolve~": {
         "category": "spectral-processing",
         "description": "Convolves two incoming signal blocks using FFT overlap-add.",
         "status": "experimental",
@@ -6847,21 +6791,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.gizmo~",
+            "x.pitchshift.formant~",
             "x.mask~",
-            "x.renyi~",
-            "x.kl~",
+            "x.divergence.renyi~",
+            "x.divergence.kl~",
             "x.transposer~",
-            "x.lfreeze~",
-            "x.pv~",
+            "x.loris.freeze~",
+            "x.pitchshift.stretch~",
             "x.euclidean~",
             "x.denoise~",
-            "x.onsetsds~",
+            "x.onset~",
             "x.rev.zita~",
             "x.elements~"
         ]
     },
-    "x.lfreeze~": {
+    "x.loris.freeze~": {
         "category": "spectral-processing",
         "description": "Freezes audio by resynthesizing partials analyzed with Loris.",
         "status": "experimental",
@@ -6933,21 +6877,21 @@
             "Loris sound modeling library."
         ],
         "seealso": [
-            "x.gizmo~",
+            "x.pitchshift.formant~",
             "x.transposer~",
-            "x.pv~",
+            "x.pitchshift.stretch~",
             "x.loris.synth~",
             "x.denoise~",
             "x.mask~",
             "x.loris.analyzer",
-            "x.conv~",
+            "x.convolve~",
             "x.meter~",
             "x.yin~",
             "x.loris.dilate",
-            "x.onsetsds~"
+            "x.onset~"
         ]
     },
-    "x.onsetsds~": {
+    "x.onset~": {
         "category": "music-analysis",
         "description": "Detects musical onsets in a live signal or a Pd array.",
         "status": "experimental",
@@ -7027,15 +6971,15 @@
         "seealso": [
             "x.rhythm",
             "x.yin~",
-            "x.gizmo~",
-            "x.switch.control~",
-            "x.lfreeze~",
-            "x.dragonfly~",
+            "x.pitchshift.formant~",
+            "x.silence-detector~",
+            "x.loris.freeze~",
+            "x.rev.dragonfly~",
             "x.rain~",
             "x.meter~",
             "x.rev.gverb~",
-            "x.muse~",
-            "x.infinite.record~",
+            "x.muse-sampler~",
+            "x.record.infinite~",
             "x.gui.granulator"
         ]
     },
@@ -7077,16 +7021,16 @@
             "Alain de Cheveigné and Hideki Kawahara, YIN, a fundamental frequency estimator for speech and music (2002)."
         ],
         "seealso": [
-            "x.onsetsds~",
-            "x.lfreeze~",
+            "x.onset~",
+            "x.loris.freeze~",
             "x.transposer~",
-            "x.pv~",
-            "x.switch.control~",
-            "x.gizmo~",
+            "x.pitchshift.stretch~",
+            "x.silence-detector~",
+            "x.pitchshift.formant~",
             "x.kalman",
             "x.loris.analyzer",
             "x.rhythm",
-            "x.infinite.record~",
+            "x.record.infinite~",
             "x.ji.rtom",
             "x.rev.fdn~"
         ]
@@ -7148,16 +7092,16 @@
         "references": [],
         "seealso": [
             "x.rev.fdn~",
-            "x.ambi~",
+            "x.ambisonics~",
             "x.rev.gverb~",
             "x.rev.supermassive~",
             "x.rev.zita~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.clarinet~",
             "x.gain~",
             "x.transposer~",
-            "x.msgafter",
-            "x.pv~",
+            "x.message-delay",
+            "x.pitchshift.stretch~",
             "x.rev.cloudseed~"
         ]
     },
@@ -7338,10 +7282,10 @@
             "x.loris.morph",
             "x.loris.partials",
             "x.loris.dilate",
-            "x.lfreeze~",
-            "x.renyi",
-            "x.kl",
-            "x.gizmo~",
+            "x.loris.freeze~",
+            "x.divergence.renyi",
+            "x.divergence.kl",
+            "x.pitchshift.formant~",
             "x.clarinet~",
             "x.gui.granulator",
             "x.rain~"
@@ -7452,13 +7396,13 @@
             "x.loris.synth~",
             "x.loris.partials",
             "x.loris2dddd",
-            "x.infinite.record~",
-            "x.lfreeze~",
-            "x.mar~",
+            "x.record.infinite~",
+            "x.loris.freeze~",
+            "x.play.file~",
             "x.rev.zita~",
-            "x.darray",
+            "x.array.dynamic",
             "x.gui.granulator",
-            "x.grainer~"
+            "x.grain~"
         ]
     },
     "x.loris.morph": {
@@ -7577,13 +7521,13 @@
             "x.loris.synth~",
             "x.loris.partials",
             "x.loris2dddd",
-            "x.kl",
-            "x.grainer~",
-            "x.renyi",
+            "x.divergence.kl",
+            "x.grain~",
+            "x.divergence.renyi",
             "x.rain~",
             "x.gui.granulator",
-            "x.mar~",
-            "x.darray"
+            "x.play.file~",
+            "x.array.dynamic"
         ]
     },
     "x.loris.synth~": {
@@ -7680,11 +7624,11 @@
             "x.loris.analyzer",
             "x.loris.dilate",
             "x.loris.morph",
-            "x.mar~",
-            "x.lfreeze~",
-            "x.infinite.record~",
+            "x.play.file~",
+            "x.loris.freeze~",
+            "x.record.infinite~",
             "x.glass~",
-            "x.grainer~",
+            "x.grain~",
             "x.rev.zita~",
             "x.clarinet~"
         ]
@@ -7748,12 +7692,12 @@
         "technical_notes": [],
         "references": [],
         "seealso": [
-            "x.pv~",
-            "x.gizmo~",
+            "x.pitchshift.stretch~",
+            "x.pitchshift.formant~",
             "x.denoise~",
-            "x.lfreeze~",
+            "x.loris.freeze~",
             "x.mask~",
-            "x.conv~",
+            "x.convolve~",
             "x.glass~",
             "x.rev.zita~",
             "x.rev.supermassive~",
@@ -7920,10 +7864,10 @@
         "seealso": [
             "x.rings~",
             "x.resonance~",
-            "x.tsf~",
+            "x.soundfont~",
             "x.glass~",
-            "x.muse~",
-            "x.besseldrum~",
+            "x.muse-sampler~",
+            "x.bessel-drum~",
             "x.clarinet~",
             "x.rain~",
             "x.transposer~",
@@ -8118,9 +8062,9 @@
             "x.resonance~",
             "x.elements~",
             "x.glass~",
-            "x.tsf~",
-            "x.muse~",
-            "x.besseldrum~",
+            "x.soundfont~",
+            "x.muse-sampler~",
+            "x.bessel-drum~",
             "x.clarinet~",
             "x.rain~",
             "x.rev.supermassive~",
@@ -8284,13 +8228,13 @@
         "seealso": [
             "x.rings~",
             "x.elements~",
-            "x.tsf~",
+            "x.soundfont~",
             "x.glass~",
-            "x.besseldrum~",
+            "x.bessel-drum~",
             "x.clarinet~",
-            "x.muse~",
+            "x.muse-sampler~",
             "x.rain~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.rev.fdn~",
             "x.rev.zita~",
             "x.denoise~"
@@ -8465,14 +8409,14 @@
             "x.rev.zita~",
             "x.rev.cloudseed~",
             "x.rev.gverb~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.depth~",
             "x.glass~",
             "x.resonance~",
             "x.mask~",
             "x.denoise~",
             "x.transposer~",
-            "x.lfreeze~"
+            "x.loris.freeze~"
         ]
     },
     "x.rev.cloudseed~": {
@@ -8614,15 +8558,15 @@
             "x.rev.supermassive~",
             "x.rev.fdn~",
             "x.rev.zita~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.rev.gverb~",
             "x.mask~",
             "x.glass~",
             "x.resonance~",
             "x.denoise~",
             "x.gain~",
-            "x.muse~",
-            "x.gizmo~"
+            "x.muse-sampler~",
+            "x.pitchshift.formant~"
         ]
     },
     "x.rev.gverb~": {
@@ -8685,14 +8629,14 @@
             "x.rev.fdn~",
             "x.rev.supermassive~",
             "x.rev.cloudseed~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.depth~",
-            "x.gizmo~",
+            "x.pitchshift.formant~",
             "x.glass~",
-            "x.pv~",
-            "x.muse~",
+            "x.pitchshift.stretch~",
+            "x.muse-sampler~",
             "x.mask~",
-            "x.switch.control~"
+            "x.silence-detector~"
         ]
     },
     "x.rev.supermassive~": {
@@ -8901,7 +8845,7 @@
             "x.rev.fdn~",
             "x.rev.cloudseed~",
             "x.rev.zita~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.rev.gverb~",
             "x.depth~",
             "x.mask~",
@@ -8909,7 +8853,7 @@
             "x.rings~",
             "x.clarinet~",
             "x.transposer~",
-            "x.gizmo~"
+            "x.pitchshift.formant~"
         ]
     },
     "x.rev.zita~": {
@@ -9052,7 +8996,7 @@
             "x.rev.supermassive~",
             "x.rev.gverb~",
             "x.rev.cloudseed~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.mask~",
             "x.glass~",
             "x.resonance~",
@@ -9062,7 +9006,7 @@
             "x.elements~"
         ]
     },
-    "x.dragonfly~": {
+    "x.rev.dragonfly~": {
         "category": "reverb",
         "description": "Applies Dragonfly room reverb or early reflections to a mono signal.",
         "status": "experimental",
@@ -9172,9 +9116,9 @@
             "x.resonance~",
             "x.depth~",
             "x.denoise~",
-            "x.lfreeze~",
+            "x.loris.freeze~",
             "x.transposer~",
-            "x.tsf~"
+            "x.soundfont~"
         ]
     },
     "x.mask~": {
@@ -9342,21 +9286,21 @@
         "technical_notes": [],
         "references": [],
         "seealso": [
-            "x.gizmo~",
+            "x.pitchshift.formant~",
             "x.denoise~",
-            "x.conv~",
+            "x.convolve~",
             "x.transposer~",
             "x.gain~",
-            "x.lfreeze~",
+            "x.loris.freeze~",
             "x.rev.cloudseed~",
             "x.rev.supermassive~",
             "x.rev.fdn~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.rev.zita~",
-            "x.pv~"
+            "x.pitchshift.stretch~"
         ]
     },
-    "mteq~": {
+    "x.mask.multichannel~": {
         "category": "spectral-processing",
         "description": "Reduces masking between channels of a multichannel input.",
         "status": "experimental",
@@ -9417,7 +9361,7 @@
         ],
         "references": []
     },
-    "x.pv~": {
+    "x.pitchshift.stretch~": {
         "category": "spectral-processing",
         "description": "Shifts the pitch of a mono stream with Signalsmith Stretch.",
         "status": "experimental",
@@ -9465,20 +9409,20 @@
         ],
         "seealso": [
             "x.transposer~",
-            "x.gizmo~",
-            "x.lfreeze~",
+            "x.pitchshift.formant~",
+            "x.loris.freeze~",
             "x.denoise~",
             "x.mask~",
-            "x.conv~",
-            "x.muse~",
+            "x.convolve~",
+            "x.muse-sampler~",
             "x.yin~",
             "x.rev.gverb~",
             "x.elements~",
             "x.rev.fdn~",
-            "x.ambi~"
+            "x.ambisonics~"
         ]
     },
-    "x.ambi~": {
+    "x.ambisonics~": {
         "category": "spatial-audio",
         "description": "Spatializes a mono source using Ambisonic encoding and speaker or binaural decoding.",
         "status": "experimental",
@@ -9574,20 +9518,20 @@
         "references": [],
         "seealso": [
             "x.depth~",
-            "x.grainer~",
+            "x.grain~",
             "x.gain~",
             "x.glass~",
-            "x.mar~",
+            "x.play.file~",
             "x.lufs~",
             "x.transposer~",
             "x.mask~",
-            "x.pv~",
+            "x.pitchshift.stretch~",
             "x.rev.fdn~",
             "x.resonance~",
-            "x.gizmo~"
+            "x.pitchshift.formant~"
         ]
     },
-    "x.mar~": {
+    "x.play.file~": {
         "category": "sampling",
         "description": "Loads and plays multichannel audio files, with an option to copy the decoded samples to a Pd array.",
         "status": "stable",
@@ -9680,21 +9624,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.infinite.record~",
+            "x.record.infinite~",
             "x.play~",
-            "x.grainer~",
+            "x.grain~",
             "x.record~",
             "x.loris.synth~",
-            "x.tsf~",
+            "x.soundfont~",
             "x.gui.granulator",
             "x.loris.morph",
-            "x.muse~",
+            "x.muse-sampler~",
             "x.scala",
-            "x.ambi~",
+            "x.ambisonics~",
             "x.loris.dilate"
         ]
     },
-    "x.muse~": {
+    "x.muse-sampler~": {
         "category": "synthesis",
         "description": "Plays sampled instruments using the MuseScore playback engine.",
         "status": "experimental",
@@ -9823,17 +9767,17 @@
         "technical_notes": [],
         "references": [],
         "seealso": [
-            "x.tsf~",
+            "x.soundfont~",
             "x.elements~",
             "x.resonance~",
             "x.clarinet~",
             "x.rings~",
-            "x.besseldrum~",
+            "x.bessel-drum~",
             "x.keyboard",
             "x.glass~",
             "x.rain~",
-            "x.mar~",
-            "x.pv~",
+            "x.play.file~",
+            "x.pitchshift.stretch~",
             "x.rev.gverb~"
         ]
     },
@@ -9910,15 +9854,15 @@
         "seealso": [
             "x.scala",
             "x.filelist",
-            "x.mar~",
+            "x.play.file~",
             "x.ji.rtom",
             "x.musicxml",
             "x.cut",
             "x.ji.cpstoratio",
-            "x.muse~",
+            "x.muse-sampler~",
             "x.ji.eikosany-tetrads",
             "x.loris2dddd",
-            "x.darray",
+            "x.array.dynamic",
             "x.ji.change-notes"
         ]
     },
@@ -10077,12 +10021,12 @@
             "x.curve~",
             "x.gain~",
             "x.markers",
-            "x.msgafter",
+            "x.message-delay",
             "x.filelist",
             "x.cut",
             "x.play~",
-            "x.muse~",
-            "x.darray",
+            "x.muse-sampler~",
+            "x.array.dynamic",
             "x.autofit",
             "x.cpuuse",
             "x.dddd.editor"
@@ -10255,19 +10199,19 @@
         "seealso": [
             "x.click~",
             "x.gain~",
-            "x.msgafter",
+            "x.message-delay",
             "x.markers",
             "x.autofit",
             "x.cut",
             "x.filelist",
             "x.cpuuse",
             "x.dddd.editor",
-            "x.rperlin",
-            "x.renyi",
+            "x.perlin-noise",
+            "x.divergence.renyi",
             "x.rev.cloudseed~"
         ]
     },
-    "x.darray": {
+    "x.array.dynamic": {
         "category": "arrays",
         "description": "Creates and manages dynamic Pd arrays associated with the patch.",
         "status": "experimental",
@@ -10364,12 +10308,12 @@
             "x.array.rotate",
             "x.click~",
             "x.loris.morph",
-            "x.renyi",
+            "x.divergence.renyi",
             "x.loris.dilate",
-            "x.mar~",
+            "x.play.file~",
             "x.markers",
             "x.loris.partials",
-            "x.kl"
+            "x.divergence.kl"
         ]
     },
     "x.denoise~": {
@@ -10472,19 +10416,19 @@
         "seealso": [
             "x.mask~",
             "x.transposer~",
-            "x.gizmo~",
-            "x.lfreeze~",
-            "x.pv~",
+            "x.pitchshift.formant~",
+            "x.loris.freeze~",
+            "x.pitchshift.stretch~",
             "x.gain~",
             "x.rev.fdn~",
             "x.resonance~",
             "x.rain~",
             "x.rev.cloudseed~",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.rev.zita~"
         ]
     },
-    "x.infinite.record~": {
+    "x.record.infinite~": {
         "category": "sampling",
         "description": "Records mono audio into a Pd array that grows as needed.",
         "status": "stable",
@@ -10569,55 +10513,17 @@
         "references": [],
         "seealso": [
             "x.record~",
-            "x.mar~",
+            "x.play.file~",
             "x.play~",
             "x.loris.synth~",
             "x.loris.dilate",
-            "x.grainer~",
+            "x.grain~",
             "x.gui.granulator",
-            "x.renyi~",
-            "x.renyi",
-            "x.kl~",
+            "x.divergence.renyi~",
+            "x.divergence.renyi",
+            "x.divergence.kl~",
             "x.loris.morph",
             "x.gui.dslider"
-        ]
-    },
-    "x.irecord~": {
-        "category": "sampling",
-        "description": "Records mono audio into a growing Pd array as an alias for x.infinite.record~.",
-        "status": "stable",
-        "arguments": [
-            {
-                "name": "array",
-                "type": "symbol",
-                "optional": true,
-                "description": "Destination array."
-            }
-        ],
-        "inlets": [
-            {
-                "type": "signal/message",
-                "description": "Mono audio and recording controls."
-            },
-            {
-                "type": "symbol",
-                "description": "Destination array name."
-            }
-        ],
-        "outlets": [
-            {
-                "type": "float",
-                "description": "Recorded duration in seconds when recording stops."
-            }
-        ],
-        "methods": {},
-        "technical_notes": [
-            "Load x.infinite.record~ to register this alias. Its help patch documents the recording controls."
-        ],
-        "references": [],
-        "seealso": [
-            "x.infinite.record~",
-            "x.record~"
         ]
     },
     "x.lufs~": {
@@ -10681,19 +10587,19 @@
         "seealso": [
             "x.meter~",
             "x.gain~",
-            "x.switch.control~",
+            "x.silence-detector~",
             "x.mask~",
-            "x.ambi~",
+            "x.ambisonics~",
             "x.rev.supermassive~",
             "x.rev.gverb~",
-            "x.kl~",
+            "x.divergence.kl~",
             "x.depth~",
             "x.rev.fdn~",
-            "x.tsf~",
+            "x.soundfont~",
             "x.denoise~"
         ]
     },
-    "x.msgafter": {
+    "x.message-delay": {
         "category": "utilities",
         "description": "Queues a Pd message for delivery after a delay.",
         "status": "experimental",
@@ -10750,8 +10656,8 @@
         "references": [],
         "seealso": [
             "x.filelist",
-            "x.switch.control~",
-            "x.muse~",
+            "x.silence-detector~",
+            "x.muse-sampler~",
             "x.click~",
             "x.curve~",
             "x.depth~",
@@ -10811,7 +10717,7 @@
             "x.ms2samp"
         ]
     },
-    "x.switch.control~": {
+    "x.silence-detector~": {
         "category": "audio-analysis",
         "description": "Classifies signal windows as silent or active.",
         "status": "experimental",
@@ -10855,20 +10761,20 @@
         "references": [],
         "seealso": [
             "x.lufs~",
-            "x.onsetsds~",
+            "x.onset~",
             "x.rev.gverb~",
             "x.yin~",
             "x.rev.fdn~",
             "x.meter~",
-            "x.msgafter",
+            "x.message-delay",
             "x.rev.supermassive~",
             "x.euclidean~",
             "x.depth~",
-            "x.lfreeze~",
+            "x.loris.freeze~",
             "x.rev.zita~"
         ]
     },
-    "x.besseldrum~": {
+    "x.bessel-drum~": {
         "category": "synthesis",
         "description": "Synthesizes a struck circular membrane from Bessel-function modes.",
         "status": "experimental",
@@ -11157,15 +11063,15 @@
         "seealso": [
             "x.glass~",
             "x.clarinet~",
-            "x.tsf~",
+            "x.soundfont~",
             "x.rain~",
             "x.elements~",
             "x.resonance~",
             "x.rings~",
-            "x.muse~",
+            "x.muse-sampler~",
             "x.rev.supermassive~",
             "x.rev.cloudseed~",
-            "x.grainer~",
+            "x.grain~",
             "x.rev.zita~"
         ]
     },
@@ -11578,12 +11484,12 @@
         "technical_notes": [],
         "references": [],
         "seealso": [
-            "x.besseldrum~",
-            "x.tsf~",
+            "x.bessel-drum~",
+            "x.soundfont~",
             "x.glass~",
             "x.rain~",
             "x.resonance~",
-            "x.muse~",
+            "x.muse-sampler~",
             "x.elements~",
             "x.rings~",
             "x.rev.supermassive~",
@@ -11768,14 +11674,14 @@
         ],
         "references": [],
         "seealso": [
-            "x.besseldrum~",
+            "x.bessel-drum~",
             "x.resonance~",
             "x.elements~",
             "x.rings~",
             "x.clarinet~",
-            "x.tsf~",
+            "x.soundfont~",
             "x.rain~",
-            "x.muse~",
+            "x.muse-sampler~",
             "x.rev.zita~",
             "x.rev.fdn~",
             "x.rev.supermassive~",
@@ -12177,21 +12083,21 @@
         ],
         "references": [],
         "seealso": [
-            "x.besseldrum~",
+            "x.bessel-drum~",
             "x.clarinet~",
             "x.resonance~",
-            "x.tsf~",
+            "x.soundfont~",
             "x.elements~",
             "x.glass~",
             "x.rings~",
-            "x.muse~",
-            "x.grainer~",
+            "x.muse-sampler~",
+            "x.grain~",
             "x.denoise~",
-            "x.rperlin",
+            "x.perlin-noise",
             "x.gui.granulator"
         ]
     },
-    "x.rperlin": {
+    "x.perlin-noise": {
         "category": "random",
         "description": "Produces a sequence of smoothly varying random values using Perlin noise.",
         "status": "experimental",
@@ -12273,11 +12179,11 @@
         "references": [],
         "seealso": [
             "x.gui.granulator",
-            "x.grainer~",
+            "x.grain~",
             "x.loris.partials",
             "x.ji.range-reduce",
-            "x.renyi",
-            "x.kl",
+            "x.divergence.renyi",
+            "x.divergence.kl",
             "x.kalman",
             "x.rain~",
             "x.clarinet~",
@@ -12286,7 +12192,7 @@
             "x.denoise~"
         ]
     },
-    "x.grainer~": {
+    "x.grain~": {
         "category": "granular-synthesis",
         "description": "Generates spatialized grains from Pd audio and envelope arrays.",
         "status": "experimental",
@@ -12776,20 +12682,20 @@
         "references": [],
         "seealso": [
             "x.gui.granulator",
-            "x.mar~",
+            "x.play.file~",
             "x.granulator",
-            "x.ambi~",
-            "x.tsf~",
+            "x.ambisonics~",
+            "x.soundfont~",
             "x.rain~",
             "x.loris.morph",
-            "x.infinite.record~",
+            "x.record.infinite~",
             "x.rev.cloudseed~",
-            "x.rperlin",
+            "x.perlin-noise",
             "x.play~",
-            "x.muse~"
+            "x.muse-sampler~"
         ]
     },
-    "x.tsf~": {
+    "x.soundfont~": {
         "category": "synthesis",
         "description": "Plays SoundFont instruments with the TinySoundFont synthesizer.",
         "status": "experimental",
@@ -13132,17 +13038,17 @@
             "TinySoundFont."
         ],
         "seealso": [
-            "x.muse~",
+            "x.muse-sampler~",
             "x.resonance~",
             "x.elements~",
             "x.rings~",
-            "x.besseldrum~",
+            "x.bessel-drum~",
             "x.clarinet~",
             "x.glass~",
             "x.rain~",
             "x.keyboard",
-            "x.mar~",
-            "x.gizmo~",
+            "x.play.file~",
+            "x.pitchshift.formant~",
             "x.ji.range-change-notes"
         ]
     },
@@ -13165,11 +13071,11 @@
             "x.cut",
             "x.markers",
             "x.filelist",
-            "x.dragonfly~",
+            "x.rev.dragonfly~",
             "x.clarinet~",
             "x.elements~",
             "x.ji.modulation-notes-fund",
-            "x.rperlin",
+            "x.perlin-noise",
             "x.click~"
         ]
     },
@@ -13188,13 +13094,13 @@
             "x.gui.onnxplot",
             "x.gui.keyboard",
             "x.keyboard",
-            "x.tsf~",
+            "x.soundfont~",
             "x.gui.granulator",
             "x.play~",
             "x.rain~",
             "x.glass~",
-            "x.besseldrum~",
-            "x.grainer~"
+            "x.bessel-drum~",
+            "x.grain~"
         ]
     },
     "u.svg.read": {
@@ -13491,16 +13397,16 @@
         "seealso": [
             "x.xml2scofo",
             "x.scala",
-            "x.mar~",
+            "x.play.file~",
             "x.ji.eikosany-tetrads",
             "x.docs.outlets",
             "x.loris.morph",
             "x.euclidean~",
-            "x.tsf~",
-            "x.kl",
+            "x.soundfont~",
+            "x.divergence.kl",
             "x.euclidean",
             "x.loris.dilate",
-            "x.ambi~"
+            "x.ambisonics~"
         ]
     },
     "x.dddd.editor": {
@@ -13531,9 +13437,9 @@
             "x.curve~",
             "x.cut",
             "x.filelist",
-            "x.msgafter",
+            "x.message-delay",
             "x.lufs~",
-            "x.rperlin"
+            "x.perlin-noise"
         ]
     }
 }

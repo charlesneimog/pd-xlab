@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 
-# Default layout, based on x.onsetsds~-help.pd (Pd canvas pixels).
+# Default layout, based on x.onset~-help.pd (Pd canvas pixels).
 HEADER_X, HEADER_Y = 0, 0
 METHODS_X, METHODS_Y = 0, 263  # minimum: grow for larger examples
 FOOTER_BOTTOM_GAP = 2         # above methods

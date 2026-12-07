@@ -45,7 +45,7 @@
 #X obj 61 566 bhack.ftom;
 #X obj 61 617 bhack.chord-seq 400 80 4 8;
 #X obj 5 432 route bang;
-#X obj 61 702 x.tsf~;
+#X obj 61 702 x.soundfont~;
 #X obj 61 725 dac~;
 #X obj 61 589 bhack.mton 96edo;
 #X obj 174 548 bhack.collect;
@@ -58,7 +58,7 @@
 #X obj 537 560 tabplay~ in;
 #X obj 536 533 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #X msg 314 72 delete;
-#X obj 434 86 x.infinite.record~ in;
+#X obj 434 86 x.record.infinite~ in;
 #X obj 439 29 adc~ 1;
 #X obj 521 30 tgl 18 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000 0 1;
 #X msg 270 72 zoom;

@@ -29,10 +29,10 @@ CREATION_ARGS = {
     "x.array.rotate": [ARRAY_A],
     "x.array.sum": [ARRAY_A, 16],
     "x.gui.granulator": [ARRAY_A, 48000],
-    "x.ambi~": [2],
-    "x.kl": [ARRAY_A, ARRAY_B],
-    "x.renyi": [ARRAY_A, ARRAY_B],
-    "x.infinite.record~": [ARRAY_A],
+    "x.ambisonics~": [2],
+    "x.divergence.kl": [ARRAY_A, ARRAY_B],
+    "x.divergence.renyi": [ARRAY_A, ARRAY_B],
+    "x.record.infinite~": [ARRAY_A],
     "vb.freezer~": [ARRAY_A],
     "x.docs.header": ["x.array.sum"],
     "x.docs.inlets": ["x.array.sum"],
@@ -44,12 +44,11 @@ CREATION_ARGS = {
     "x.docs.status": ["experimental"],
 }
 
-# These aliases are registered by the primary compiled external.
+# These signal variants are registered by the primary compiled external.
 ALIASES = {
-    "x.entropy~": "x.entropy",
     "x.euclidean~": "x.euclidean",
-    "x.kl~": "x.kl",
-    "x.renyi~": "x.renyi",
+    "x.divergence.kl~": "x.divergence.kl",
+    "x.divergence.renyi~": "x.divergence.renyi",
 }
 
 # x.autofit registers canvas methods, not an object constructor.
@@ -60,9 +59,9 @@ LIBRARY_ONLY = {
 # Used only with --no-check. The default checks the actual Pd installation.
 KNOWN_MISSING_TARGETS = {
     "x.array.append": "x.array.append",
-    "x.renyi": "x.renyi",
-    "x.renyi~": "x.renyi",
-    "mteq~": "mteq~",
+    "x.divergence.renyi": "x.divergence.renyi",
+    "x.divergence.renyi~": "x.divergence.renyi",
+    "x.mask.multichannel~": "x.mask.multichannel~",
     "vb.freezer~": "vb.freezer~",
 }
 HELP_ONLY = {"x.cut", "x.transposer~", "x.gain~"}

@@ -12,23 +12,23 @@ TEMPLATE = """#N canvas 0 0 466 568 10;
 #X declare -lib xlab;
 #X obj 316 215 declare -lib xlab;
 #N canvas 0 0 452 349 technical 0;
-#X obj 2 3 x.docs.technical x.gizmo~;
+#X obj 2 3 x.docs.technical x.pitchshift.formant~;
 #X restore 2 104 pd technical;
 #X f 13;
 #N canvas 0 0 462 200 references 0;
-#X obj 12 13 x.docs.references x.gizmo~;
+#X obj 12 13 x.docs.references x.pitchshift.formant~;
 #X restore 2 122 pd references;
-#X obj 5 234 x.docs.methods x.gizmo~;
+#X obj 5 234 x.docs.methods x.pitchshift.formant~;
 #N canvas 0 0 458 115 inlets 0;
-#X obj 8 4 x.docs.inlets x.gizmo~;
+#X obj 8 4 x.docs.inlets x.pitchshift.formant~;
 #X restore 2 68 pd inlets;
 #X f 13;
 #N canvas 0 0 454 105 outlets 0;
-#X obj 4 8 x.docs.outlets x.gizmo~;
+#X obj 4 8 x.docs.outlets x.pitchshift.formant~;
 #X restore 2 86 pd outlets;
 #X f 13;
-#X obj 2 3 x.docs.header x.gizmo~ Spectral pitch shifting;
-#X obj 352 66 x.docs.status x.gizmo~;
+#X obj 2 3 x.docs.header x.pitchshift.formant~ Spectral pitch shifting;
+#X obj 352 66 x.docs.status x.pitchshift.formant~;
 #X coords 0 568 1 567 620 220 0;
 """
 
@@ -146,8 +146,8 @@ def render_patch(name, description=""):
 
     # Substitute every object argument, then use the actual metadata in the header.
     patch = TEMPLATE.replace(
-        "#X obj 2 3 x.docs.header x.gizmo~ Spectral pitch shifting;", "__HEADER__"
-    ).replace("x.gizmo~", name)
+        "#X obj 2 3 x.docs.header x.pitchshift.formant~ Spectral pitch shifting;", "__HEADER__"
+    ).replace("x.pitchshift.formant~", name)
     return patch.replace("__HEADER__", header)
 
 

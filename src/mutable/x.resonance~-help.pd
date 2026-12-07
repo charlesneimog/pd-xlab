@@ -20,7 +20,7 @@
 #X obj 0 0 x.docs.header x.resonance~;
 #X obj 430 63 x.docs.status x.resonance~;
 #X obj 108 170 x.resonance~;
-#X obj 108 106 x.tsf~;
+#X obj 108 106 x.soundfont~;
 #X obj 366 236 x.gui.dac;
 #X obj 345 238 x.docs.step;
 #X obj 108 200 dac~, f 12;

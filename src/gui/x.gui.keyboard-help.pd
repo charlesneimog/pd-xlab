@@ -20,7 +20,7 @@
 #X obj 0 0 x.docs.header x.gui.keyboard;
 #X obj 430 63 x.docs.status x.gui.keyboard;
 #X obj 105 117 x.gui.keyboard;
-#X obj 105 192 x.tsf~;
+#X obj 105 192 x.soundfont~;
 #X obj 105 215 dac~;
 #X obj 0 245 x.docs.seealso x.gui.keyboard;
 #X connect 8 0 9 0;

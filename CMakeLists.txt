@@ -127,8 +127,8 @@ pd_add_datafile(xlab "${SF_DIR}/piano.sf2")
 pd_add_external(x.entropy "${CMAKE_CURRENT_SOURCE_DIR}/src/statistics/x.entropy.cpp")
 pd_add_external(x.euclidean "${CMAKE_CURRENT_SOURCE_DIR}/src/statistics/x.euclidean.cpp")
 pd_add_external(x.kalman "${CMAKE_CURRENT_SOURCE_DIR}/src/statistics/x.kalman.cpp")
-pd_add_external(x.kl "${CMAKE_CURRENT_SOURCE_DIR}/src/statistics/x.kl.cpp")
-pd_add_external(x.conv~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.conv~.cpp" LINK_LIBRARIES fftw3)
+pd_add_external(x.divergence.kl "${CMAKE_CURRENT_SOURCE_DIR}/src/statistics/x.divergence.kl.cpp")
+pd_add_external(x.convolve~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.convolve~.cpp" LINK_LIBRARIES fftw3)
 
 # array
 pd_add_external(x.array.rotate "${CMAKE_CURRENT_SOURCE_DIR}/src/arrays/x.array.rotate.cpp")
@@ -138,7 +138,7 @@ pd_add_external(x.ms2samp "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.ms2samp.c
 pd_add_external(x.samp2ms "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.samp2ms.c")
 
 # manipulations
-pd_add_external(x.infinite.record~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.infinite.record~.cpp")
+pd_add_external(x.record.infinite~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.record.infinite~.cpp")
 pd_add_external(x.rev.fdn~ "${CMAKE_CURRENT_SOURCE_DIR}/src/reverb/x.rev.fdn~.cpp")
 set_target_properties(
     x.rev.fdn_tilde
@@ -147,18 +147,18 @@ set_target_properties(
                CXX_EXTENSIONS OFF)
 
 # instruments
-pd_add_external(x.besseldrum~ "${CMAKE_CURRENT_SOURCE_DIR}/src/instruments/x.besseldrum~.cpp")
+pd_add_external(x.bessel-drum~ "${CMAKE_CURRENT_SOURCE_DIR}/src/instruments/x.bessel-drum~.cpp")
 set_target_properties(
-    x.besseldrum_tilde
+    x.bessel-drum_tilde
     PROPERTIES CXX_STANDARD 17
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
 if(EMSCRIPTEN)
-    target_compile_options(x.besseldrum_tilde PRIVATE "-sUSE_BOOST_HEADERS=1")
-    target_link_options(x.besseldrum_tilde PRIVATE "-sUSE_BOOST_HEADERS=1")
+    target_compile_options(x.bessel-drum_tilde PRIVATE "-sUSE_BOOST_HEADERS=1")
+    target_link_options(x.bessel-drum_tilde PRIVATE "-sUSE_BOOST_HEADERS=1")
 else()
     find_package(Boost CONFIG REQUIRED)
-    target_link_libraries(x.besseldrum_tilde PRIVATE Boost::headers)
+    target_link_libraries(x.bessel-drum_tilde PRIVATE Boost::headers)
 endif()
 
 pd_add_external(x.clarinet~ "${CMAKE_CURRENT_SOURCE_DIR}/src/instruments/x.clarinet~.cpp" LINK_LIBRARIES stk)
@@ -168,9 +168,9 @@ pd_add_external(x.glass~ "${CMAKE_CURRENT_SOURCE_DIR}/src/instruments/x.glass~.c
 
 # Memoria da Chuva
 pd_add_external(x.rain~ "${CMAKE_CURRENT_SOURCE_DIR}/src/others/x.rain~.cpp")
-pd_add_external(x.rperlin "${CMAKE_CURRENT_SOURCE_DIR}/src/others/x.rperlin.cpp")
+pd_add_external(x.perlin-noise "${CMAKE_CURRENT_SOURCE_DIR}/src/others/x.perlin-noise.cpp")
 
-set_target_properties(x.rperlin PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+set_target_properties(x.perlin-noise PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
 
 # ╭──────────────────────────────────────╮
 # │              OpenScofo               │
@@ -223,7 +223,7 @@ endif()
 # ╭──────────────────────────────────────╮
 # │                Utils                 │
 # ╰──────────────────────────────────────╯
-pd_add_external(x.darray "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.darray.cpp")
+pd_add_external(x.array.dynamic "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.array.dynamic.cpp")
 
 # ╭──────────────────────────────────────╮
 # │                Reverb                │
@@ -255,22 +255,22 @@ set_target_properties(
 target_include_directories(loris PRIVATE ${CMAKE_BINARY_DIR}/fftw-3.3.10/api)
 
 # freeze
-pd_add_external(x.gizmo~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.gizmo~.c")
-pd_add_external(x.lfreeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.lfreeze~.cpp" LINK_LIBRARIES loris)
+pd_add_external(x.pitchshift.formant~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.pitchshift.formant~.c")
+pd_add_external(x.loris.freeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.loris.freeze~.cpp" LINK_LIBRARIES loris)
 pd_add_external(x.depth~ "${CMAKE_CURRENT_SOURCE_DIR}/src/space/x.depth~.c")
 # Loris exposes std::auto_ptr in its Analyzer header (removed in C++17).
 set_target_properties(
-    x.lfreeze_tilde
+    x.loris.freeze_tilde
     PROPERTIES CXX_STANDARD 14
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
 if(NOT EMSCRIPTEN)
     find_package(Threads REQUIRED)
-    target_link_libraries(x.lfreeze_tilde PRIVATE Threads::Threads)
+    target_link_libraries(x.loris.freeze_tilde PRIVATE Threads::Threads)
 endif()
 
 # include_directories(${CMAKE_BINARY_DIR}/)
-pd_add_external(x.grainer~ "${CMAKE_CURRENT_SOURCE_DIR}/src/granulador/x.grainer~.c")
+pd_add_external(x.grain~ "${CMAKE_CURRENT_SOURCE_DIR}/src/granulador/x.grain~.c")
 pd_add_external(x.click~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.click~.cpp")
 pd_add_external(x.autofit "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.autofit.c")
 pd_add_external(x.curve~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.curve~.cpp")
@@ -287,25 +287,25 @@ pd_add_external(x.rev.gverb~ "${NW_GVERB_SOURCES}" TARGET x.rev.gverb_tilde)
 
 # Synth
 cpmaddpackage("gh:schellingb/TinySoundFont#main")
-pd_add_external(x.tsf~ "${CMAKE_CURRENT_SOURCE_DIR}/src/synth/x.tsf~.cpp")
-target_include_directories(x.tsf_tilde PRIVATE ${TinySoundFont_SOURCE_DIR}/)
+pd_add_external(x.soundfont~ "${CMAKE_CURRENT_SOURCE_DIR}/src/synth/x.soundfont~.cpp")
+target_include_directories(x.soundfont_tilde PRIVATE ${TinySoundFont_SOURCE_DIR}/)
 set_target_properties(
-    x.tsf_tilde
+    x.soundfont_tilde
     PROPERTIES CXX_STANDARD 17
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
 
 # Single objects maintained as part of xlab.
 if(NOT EMSCRIPTEN)
-    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.ambi~" "${CMAKE_BINARY_DIR}/single/ambi")
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.ambisonics~" "${CMAKE_BINARY_DIR}/single/ambi")
 endif()
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.pv~" "${CMAKE_BINARY_DIR}/single/pv")
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.mar~" "${CMAKE_BINARY_DIR}/single/mar")
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.dragonfly~" "${CMAKE_BINARY_DIR}/single/dragonfly")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.pitchshift.stretch~" "${CMAKE_BINARY_DIR}/single/pv")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.play.file~" "${CMAKE_BINARY_DIR}/single/mar")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.rev.dragonfly~" "${CMAKE_BINARY_DIR}/single/dragonfly")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.mask~" "${CMAKE_BINARY_DIR}/single/mask")
 
 if(LINUX)
-    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.muse~" "${CMAKE_BINARY_DIR}/single/muse")
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/single/x.muse-sampler~" "${CMAKE_BINARY_DIR}/single/muse")
 endif()
 
 # Collections maintained as part of xlab.
@@ -314,12 +314,12 @@ if(NOT APPLE)
 
 endif()
 
-if(NOT TARGET x.onsetsds_tilde)
-    pd_add_external(x.onsetsds~
-                    "${CMAKE_CURRENT_SOURCE_DIR}/src/mir/onsetsds.c;${CMAKE_CURRENT_SOURCE_DIR}/src/mir/x.onsetsds~.c")
+if(NOT TARGET x.onset_tilde)
+    pd_add_external(x.onset~
+                    "${CMAKE_CURRENT_SOURCE_DIR}/src/mir/onsetsds.c;${CMAKE_CURRENT_SOURCE_DIR}/src/mir/x.onset~.c")
 endif()
 pd_add_external(x.yin~ "${CMAKE_CURRENT_SOURCE_DIR}/src/mir/x.yin~.c")
-pd_add_external(x.msgafter "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.msgafter.c")
+pd_add_external(x.message-delay "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.message-delay.c")
 
 # ╭──────────────────────────────────────╮
 # │             DDDD Package             │
@@ -433,14 +433,14 @@ add_dependencies(
     orchidea
     bhack
     # single
-    x.pv_tilde
-    x.mar_tilde
-    x.dragonfly_tilde
-    x.besseldrum_tilde
-    x.tsf_tilde)
+    x.pitchshift.stretch_tilde
+    x.play.file_tilde
+    x.rev.dragonfly_tilde
+    x.bessel-drum_tilde
+    x.soundfont_tilde)
 
 if(NOT EMSCRIPTEN)
-    add_dependencies(edit_files x.ambi_tilde py4pd lua)
+    add_dependencies(edit_files x.ambisonics_tilde py4pd lua)
 endif()
 
 add_dependencies(xlab edit_files x.autofit)
