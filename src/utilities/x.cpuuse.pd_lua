@@ -1,4 +1,5 @@
 local cputime = pd.Class:new():register("x.cpuuse")
+local theme = require("xlab_theme")
 
 -- ─────────────────────────────────────
 function cputime:initialize(_, args)
@@ -44,16 +45,20 @@ function cputime:tick()
 end
 
 -- ─────────────────────────────────────
-function cputime:set_cpu_color(g, cpu)
-	if cpu < 25 then
-		g:set_color(0, 160, 0)
-	elseif cpu < 50 then
-		g:set_color(190, 155, 0)
-	elseif cpu < 75 then
-		g:set_color(255, 128, 0)
-	else
-		g:set_color(220, 0, 0)
-	end
+function cputime:finalize()
+	self.clock:destruct()
+end
+
+-- ─────────────────────────────────────
+function cputime:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:initialize()
+end
+
+-- ─────────────────────────────────────
+function cputime:set_cpu_color(g, cpu, colors)
+	local band = math.max(1, math.min(4, math.floor(cpu / 25) + 1))
+	g:set_color(table.unpack(colors[band]))
 end
 
 -- ─────────────────────────────────────
@@ -65,11 +70,15 @@ function cputime:paint(g)
 	local top = 10
 	local bottom = h - 2
 
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
 
+	local foreground = pd.fg_color()
+	local selection = pd.sel_color()
+	local colors = { foreground, { theme.mix(foreground, selection, 0.5) }, selection, pd.gop_color() }
+
 	local font_size = 8
-	self:set_cpu_color(g, self.cpu)
+	self:set_cpu_color(g, self.cpu, colors)
 	g:draw_text(
 		string.format("CPU %02d%%", math.min(99, math.floor(self.cpu))),
 		2,
@@ -89,21 +98,10 @@ function cputime:paint(g)
 		local y1 = bottom - self.history[i - 1] / 100 * graph_h
 		local y2 = bottom - self.history[i] / 100 * graph_h
 
-		self:set_cpu_color(g, self.history[i])
+		self:set_cpu_color(g, self.history[i], colors)
 
 		local path = Path(x1, y1)
 		path:line_to(x2, y2)
 		g:stroke_path(path, 1)
 	end
-end
-
--- ─────────────────────────────────────
-function cputime:finalize()
-	self.clock:destruct()
-end
-
--- ─────────────────────────────────────
-function cputime:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:initialize()
 end

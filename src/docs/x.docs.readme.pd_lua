@@ -1,4 +1,5 @@
 local readme = pd.Class:new():register("x.docs.readme")
+local theme = require("xlab_theme")
 
 -- ─────────────────────────────────────
 function readme:initialize(_, args)
@@ -10,26 +11,22 @@ function readme:initialize(_, args)
 	self.lines = {}
 	self.y = 10
 
-	self.accent = { 101, 79, 240 }
-	self.foreground = { 0, 0, 0 }
-	self.muted = { 85, 85, 85 }
-
-	self:add_text("xlab", 26, self.accent, 2)
-	self:add_text("Experimental Computer Music Library for Pure Data", 14, self.foreground, 2)
-	self:add_text("Object reference - Charles K. Neimog", 11, self.muted, 10)
+	self:add_text("xlab", 26, "accent", 2)
+	self:add_text("Experimental Computer Music Library for Pure Data", 14, "foreground", 2)
+	self:add_text("Object reference - Charles K. Neimog", 11, "muted", 10)
 
 	self:add_text(
 		"An experimental collection of Pure Data externals and abstractions for computer music research, algorithmic composition, sound synthesis, real-time audio processing, and musical interaction.",
-		11, self.foreground, 10
+		11, "foreground", 10
 	)
 
-	self:add_text("Always add [declare -lib xlab] to your patch.", 11, self.accent, 2)
-	self:add_text("Open a category and right-click an object to access its help patch.", 10, self.foreground, 2)
-	self:add_text("Objects unavailable in this build are listed as comments.", 10, self.muted, 10)
+	self:add_text("Always add [declare -lib xlab] to your patch.", 11, "accent", 2)
+	self:add_text("Open a category and right-click an object to access its help patch.", 10, "foreground", 2)
+	self:add_text("Objects unavailable in this build are listed as comments.", 10, "muted", 10)
 
-	self:add_text("Suggested citation", 11, self.accent, 2)
-	self:add_text("Neimog, Charles K. xlab: Experimental Computer Music Library for Pure Data.", 10, self.foreground, 2)
-	self:add_text("https://github.com/charlesneimog/pd-xlab", 10, self.accent, 0)
+	self:add_text("Suggested citation", 11, "accent", 2)
+	self:add_text("Neimog, Charles K. xlab: Experimental Computer Music Library for Pure Data.", 10, "foreground", 2)
+	self:add_text("https://github.com/charlesneimog/pd-xlab", 10, "accent", 0)
 
 	self:set_size(self.width, self.y + 10)
 	return true
@@ -84,16 +81,23 @@ end
 -- ─────────────────────────────────────
 function readme:paint(g)
 	local w, h = self:get_size()
+	local background = pd.bg_color()
+	local foreground = pd.fg_color()
+	local colors = {
+		foreground = foreground,
+		accent = pd.sel_color(),
+		muted = { theme.mix(background, foreground, 0.75) },
+	}
 
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(background))
 	g:fill_rect(0, 0, w, h)
 
 	for _, line in ipairs(self.lines) do
-		g:set_color(table.unpack(line.color))
+		g:set_color(table.unpack(colors[line.color]))
 		g:draw_text(line.text, 12, line.y, 0, line.size)
 	end
 
-	g:set_color(table.unpack(self.accent))
+	g:set_color(table.unpack(colors.accent))
 	g:fill_rect(0, 0, w, 2)
 	g:fill_rect(0, h - 2, w, 2)
 end

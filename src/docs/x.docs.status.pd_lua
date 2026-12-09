@@ -1,13 +1,14 @@
 local status = pd.Class:new():register("x.docs.status")
 local doc = require("xlab_doc")
+local theme = require("xlab_theme")
 
 local states = {
-	prototype = { "Prototype", 100, 116, 139 },
-	experimental = { "Experimental", 124, 58, 237 },
-	stable = { "Stable", 21, 128, 61 },
-	deprecated = { "Deprecated", 185, 28, 28 },
-	incomplete = { "Incomplete", 180, 83, 9 },
-	ai_generated = { "Vibe Coded", 8, 145, 178 },
+	prototype = { "Prototype", pd.fg_color, 0.18 },
+	experimental = { "Experimental", pd.sel_color, 0.28 },
+	stable = { "Stable", pd.sel_color, 0.12 },
+	deprecated = { "Deprecated", pd.gop_color, 0.30 },
+	incomplete = { "Incomplete", pd.gop_color, 0.16 },
+	ai_generated = { "Vibe Coded", pd.fg_color, 0.08 },
 }
 
 -- ─────────────────────────────────────
@@ -47,12 +48,9 @@ function status:paint(g)
 	local w, h = self:get_size()
 	local s = self.state
 
-	g:set_color(0, 0, 0)
-	g:fill_all()
-
-	g:set_color(s[2], s[3], s[4])
+	g:set_color(theme.mix(pd.bg_color(), s[2](), s[3]))
 	g:fill_rect(0, 0, w, h)
 
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(pd.fg_color()))
 	g:draw_text(s[1], 2, 1, w - 4, h - 2)
 end

@@ -1,4 +1,5 @@
 local granulator = pd.Class:new():register("x.gui.granulator")
+local theme = require("xlab_theme")
 
 -- ─────────────────────────────────────
 function granulator:initialize(name, args)
@@ -235,10 +236,19 @@ function granulator:tic()
 end
 
 -- ─────────────────────────────────────
+function granulator:in_1_reload()
+	self:dofilex(self._scriptname)
+
+	-- Keep the existing object state and clock.
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
 function granulator:paint(g)
 	local w, h = self:get_size()
+	local background = pd.bg_color()
 
-	g:set_color(245, 245, 245)
+	g:set_color(table.unpack(background))
 	g:fill_all()
 
 	if not self.array then
@@ -256,7 +266,8 @@ function granulator:paint(g)
 	local drawable_width = right - left
 	local path = nil
 
-	g:set_color(205, 205, 205)
+	local foreground = pd.fg_color()
+	g:set_color(theme.mix(background, foreground, 0.2))
 	g:draw_line(2, h / 2, w - 2, h / 2, 2)
 
 	for x = left, right do
@@ -278,24 +289,16 @@ function granulator:paint(g)
 	end
 
 	if path then
-		g:set_color(0, 0, 0)
+		g:set_color(table.unpack(foreground))
 		g:stroke_path(path, 1)
 	end
 end
 
 -- ─────────────────────────────────────
 function granulator:paint_layer_2(g)
-	g:set_color(255, 0, 0)
+	g:set_color(table.unpack(pd.gop_color()))
 
 	for _, grain in ipairs(self.grain_position) do
 		g:stroke_rect(grain[1], grain[2], grain[3], grain[4], grain[5])
 	end
-end
-
--- ─────────────────────────────────────
-function granulator:in_1_reload()
-	self:dofilex(self._scriptname)
-
-	-- Keep the existing object state and clock.
-	self:repaint()
 end

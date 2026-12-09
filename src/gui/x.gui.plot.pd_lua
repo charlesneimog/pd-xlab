@@ -1,4 +1,5 @@
 local lplot = pd.Class:new():register("x.gui.plot")
+local theme = require("xlab_theme")
 
 -- ─────────────────────────────────────
 function lplot:initialize(_, args)
@@ -7,7 +8,6 @@ function lplot:initialize(_, args)
 	self.tick_ms = 35
 	self.tick_count = 0
 	self.dx_per_tick = 2
-	self.background = { 225, 225, 225 }
 
 	if #args == 2 then
 		self.width = args[1]
@@ -17,9 +17,6 @@ function lplot:initialize(_, args)
 		self.height = 200
 	end
 
-	self.draws = {}
-	self.color = { 255, 0, 0 }
-	self.background = { 245, 245, 245 }
 	self:set_size(self.width, self.height)
 
 	self.draws = {}
@@ -41,6 +38,7 @@ function lplot:tick()
 		self.clock:delay(self.tick_ms)
 	end
 end
+
 -- ─────────────────────────────────────
 function lplot:in_1(sel, args)
 	if #args > 1 then
@@ -62,49 +60,38 @@ function lplot:in_1(sel, args)
 	end
 end
 
--- HSV to RGB helper
-local function hsv_to_rgb(h, s, v)
-	local c = v * s
-	local x = c * (1 - math.abs((h / 60) % 2 - 1))
-	local m = v - c
-	local r, g, b
-	if h < 60 then
-		r, g, b = c, x, 0
-	elseif h < 120 then
-		r, g, b = x, c, 0
-	elseif h < 180 then
-		r, g, b = 0, c, x
-	elseif h < 240 then
-		r, g, b = 0, x, c
-	elseif h < 300 then
-		r, g, b = x, 0, c
-	else
-		r, g, b = c, 0, x
+-- ─────────────────────────────────────
+function lplot:in_1_reload()
+	if self.clock then
+		pcall(function()
+			self.clock:destruct()
+		end)
+		self.clock = nil
 	end
-	return { math.floor((r + m) * 255), math.floor((g + m) * 255), math.floor((b + m) * 255) }
+	self:dofilex(self._scriptname)
+	self:initialize("x.gui.plot", {})
+	self:postinitialize()
 end
 
--- deterministic color from string
-function lplot:string_to_color(sel)
+-- ─────────────────────────────────────
+function lplot:string_to_color(sel, colors)
 	local hash = 0
 	for i = 1, #sel do
-		hash = (hash * 31 + sel:byte(i)) % 360 -- keep hash in 0..359
+		hash = (hash * 31 + sel:byte(i)) % 360
 	end
-	local hue = hash
-	local sat = 0.8 -- fixed saturation
-	local val = 0.9 -- fixed brightness
-	return hsv_to_rgb(hue, sat, val)
+	return theme.series_color(colors, hash)
 end
 
 -- ─────────────────────────────────────
 function lplot:paint(g)
-	g:set_color(table.unpack(self.background))
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
 
 	local margin = 5
+	local colors = { pd.sel_color(), pd.gop_color(), pd.fg_color() }
 
 	for sel, values in pairs(self.draws) do
-		local col = self:string_to_color(sel)
+		local col = self:string_to_color(sel, colors)
 		g:set_color(table.unpack(col))
 
 		local x = self.width - margin
@@ -128,18 +115,4 @@ function lplot:paint(g)
 			end
 		end
 	end
-end
-
--- ─────────────────────────────────────
-function lplot:in_1_reload()
-	if self.clock then
-		pcall(function()
-			self.clock:destruct()
-		end)
-		self.clock = nil
-	end
-	self:dofilex(self._scriptname)
-	self:initialize("x.gui.plot", {})
-	self:postinitialize()
-	--self:repaint()
 end

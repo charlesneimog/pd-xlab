@@ -53,20 +53,22 @@ function dac:dsp_off()
 end
 
 -- ─────────────────────────────────────
+function dac:finalize()
+	self.receive_on:destruct()
+	self.receive_off:destruct()
+end
+
+-- ─────────────────────────────────────
 function dac:mouse_down()
 	pd.send("pd", "dsp", { self.active and 0 or 1 })
 end
 
 -- ─────────────────────────────────────
 function dac:paint(g)
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
-	local color = self.active and "#654FF0" or "#111111"
+	local rgb = self.active and pd.sel_color() or pd.fg_color()
+	local color = string.format("#%02X%02X%02X", table.unpack(rgb))
 	local image = string.format(svg, self.size - 4, self.size - 4, color, color, color)
 	g:draw_svg(image, 2, 2)
-end
-
--- ─────────────────────────────────────
-function dac:finalize()
-	self.receive_on:destruct()
-	self.receive_off:destruct()
 end

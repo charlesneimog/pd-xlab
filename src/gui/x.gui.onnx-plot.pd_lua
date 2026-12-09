@@ -1,4 +1,5 @@
 local lplot = pd.Class:new():register("x.gui.onnx-plot")
+local theme = require("xlab_theme")
 
 -- ─────────────────────────────────────
 function lplot:initialize(_, args)
@@ -33,24 +34,13 @@ function lplot:initialize(_, args)
 		self.scroll_speed = tonumber(args[3]) or 0.25
 	end
 
-	self.background = { 245, 245, 245 }
 	self:set_size(self.width, self.height)
 
 	self.draws = {}
-
-	-- color system
-	self.color_index = 0
-	self.BASE_COUNT = 6
-	self.base_colors = {}
+	self.series_count = 0
 
 	self.current_max_category_name = ""
 	self.current_max_category_value = 0
-
-	for i = 0, self.BASE_COUNT - 1 do
-		local hue = (i / self.BASE_COUNT) * 360
-		local val = (i % 2 == 0) and 0.9 or 0.7
-		self.base_colors[i + 1] = self:hsv_to_rgb(hue, 0.8, val)
-	end
 
 	return true
 end
@@ -82,39 +72,20 @@ end
 
 -- ─────────────────────────────────────
 function lplot:properties(p)
-	local i = 0
+	local colors = { pd.sel_color(), pd.gop_color(), pd.fg_color() }
 
-	p:new_frame("Colors", #self.draws)
+	p:new_frame("Colors", self.series_count)
 
-	for k, v in pairs(self.draws) do
-		local method = "update_color_" .. i
+	for name, draw in pairs(self.draws) do
+		local method = "update_color_" .. draw.index
 
 		self[method] = function(obj, color)
-			obj.draws[k].color = color[1]
+			obj.draws[name].color = color
+			obj:repaint()
 		end
 
-		p:add_color(k, method, v.color)
-
-		i = i + 1
+		p:add_color(name, method, draw.color or theme.series_color(colors, draw.index))
 	end
-end
-
--- ─────────────────────────────────────
-function lplot:get_next_color()
-	self.color_index = self.color_index + 1
-
-	if self.color_index <= self.BASE_COUNT then
-		return self.base_colors[self.color_index]
-	end
-
-	local base_idx = ((self.color_index - 1) % self.BASE_COUNT) + 1
-
-	local base_hue = ((base_idx - 1) / self.BASE_COUNT) * 360
-
-	local sat = 0.6 + 0.3 * math.random()
-	local val = 0.7 + 0.25 * math.random()
-
-	return self:hsv_to_rgb(base_hue, sat, val)
 end
 
 -- ─────────────────────────────────────
@@ -152,10 +123,11 @@ function lplot:in_1(sel, args)
 	-- ensure selector exists
 	if not self.draws[sel] then
 		self.draws[sel] = {
-			color = self:get_next_color(),
+			index = self.series_count,
 			points = {},
 			count_since_last_draw = 0,
 		}
+		self.series_count = self.series_count + 1
 	end
 
 	local draw = self.draws[sel]
@@ -204,46 +176,18 @@ function lplot:in_1(sel, args)
 end
 
 -- ─────────────────────────────────────
-function lplot:hsv_to_rgb(h, s, v)
-	local c = v * s
-	local x = c * (1 - math.abs((h / 60) % 2 - 1))
-	local m = v - c
-
-	local r, g, b
-
-	if h < 60 then
-		r, g, b = c, x, 0
-	elseif h < 120 then
-		r, g, b = x, c, 0
-	elseif h < 180 then
-		r, g, b = 0, c, x
-	elseif h < 240 then
-		r, g, b = 0, x, c
-	elseif h < 300 then
-		r, g, b = x, 0, c
-	else
-		r, g, b = c, 0, x
-	end
-
-	return {
-		math.floor((r + m) * 255),
-		math.floor((g + m) * 255),
-		math.floor((b + m) * 255),
-	}
-end
-
--- ─────────────────────────────────────
 function lplot:paint(g)
-	g:set_color(table.unpack(self.background))
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
 
 	local margin = 5
 	local line_height = 8
 	local y_text = margin
 	local w, h = self:get_size()
+	local colors = { pd.sel_color(), pd.gop_color(), pd.fg_color() }
 
 	for sel, draw in pairs(self.draws) do
-		local col = draw.color
+		local col = draw.color or theme.series_color(colors, draw.index)
 		g:set_color(table.unpack(col))
 		local name = sel:sub(1, 8)
 		name = name .. string.rep(" ", 8 - #name)

@@ -1,5 +1,6 @@
-local editor = pd.Class:new():register("dddd.editor")
+local editor = pd.Class:new():register("x.dddd.editor")
 local dddd = require("dddd")
+local json = require("dkjson")
 
 local keys = {
 	Space = " ",
@@ -173,8 +174,8 @@ end
 -- ─────────────────────────────────────
 function editor:in_1_dddd(atoms)
 	local data = dddd:new_from_atoms(self, atoms)
-
-	self:set_text(self:format_table(data:get_table()))
+	local t = data:get_table()
+	self:set_text(json.encode(t, { indent = true }))
 	self.cursor = 0
 	self:repaint()
 end
@@ -349,11 +350,13 @@ end
 function editor:paint(g)
 	local w, h = self:get_size()
 	local rows, r, col, visible = self:layout()
+	local foreground = pd.fg_color()
+	local selection = pd.sel_color()
 
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
 
-	g:set_color(0, 0, 0)
+	g:set_color(table.unpack(foreground))
 
 	for i = self.first, math.min(#rows, self.first + visible - 1) do
 		local y = self.padding + (i - self.first) * self.line
@@ -377,21 +380,11 @@ function editor:paint(g)
 	if self.focused then
 		local x = self.padding + col * self.cell
 		local y = self.padding + (r - self.first) * self.line
-		g:set_color(table.unpack(pd.sel_color()))
+		g:set_color(table.unpack(selection))
 		g:draw_line(x, y, x, y + self.line - 2)
-		g:stroke_rect(0, 0, w, h, 1)
-	else
-		g:set_color(0, 0, 0)
-		g:stroke_rect(0, 0, w, h, 1)
 	end
+	g:stroke_rect(0, 0, w, h, 1)
 
-	local y = h
-
-	if self:validate() then
-		g:set_color(30, 140, 65)
-	else
-		g:set_color(200, 40, 40)
-	end
-
+	g:set_color(table.unpack(self:validate() and selection or pd.gop_color()))
 	g:fill_rect(w - 5, 2, 3, 3)
 end

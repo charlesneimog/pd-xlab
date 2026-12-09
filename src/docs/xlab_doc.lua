@@ -1,4 +1,5 @@
 local doc = {}
+local theme = require("xlab_theme")
 local width = 500
 local fontsize = 10
 local line_height = 13
@@ -245,18 +246,24 @@ end
 -- ─────────────────────────────────────
 function doc.paint(self, g)
 	local w, h = self:get_size()
+	local background = pd.bg_color()
+	local foreground = pd.fg_color()
+	local selection = pd.sel_color()
+	local muted = { theme.mix(background, foreground, 0.75) }
+	local section_rule = { theme.mix(background, selection, 0.5) }
+	local row_rule = { theme.mix(background, foreground, 0.15) }
 
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(background))
 	g:fill_rect(0, 0, w, h)
 
-	g:set_color(101, 79, 240)
+	g:set_color(table.unpack(selection))
 	g:draw_text(self.title, 10, 4, w - 20, fontsize)
 	g:fill_rect(0, 19, w, 1)
 
 	local y = 25
 
 	if #self.rows == 0 then
-		g:set_color(85, 85, 85)
+		g:set_color(table.unpack(muted))
 		g:draw_text("No entries documented.", 10, y, w - 20, fontsize)
 		return
 	end
@@ -267,11 +274,11 @@ function doc.paint(self, g)
 
 			-- The main title already separates the first section.
 			if i > 1 then
-				g:set_color(181, 168, 245)
+				g:set_color(table.unpack(section_rule))
 				g:fill_rect(10, y, w - 20, 1)
 			end
 
-			g:set_color(101, 79, 240)
+			g:set_color(table.unpack(selection))
 			local text_y = y + 5
 			for _, line in ipairs(row.heading) do
 				g:draw_text(line, row.x, text_y, w - row.x - 10, fontsize)
@@ -279,7 +286,7 @@ function doc.paint(self, g)
 			end
 			y = y + row.height
 		else
-			g:set_color(101, 79, 240)
+			g:set_color(table.unpack(selection))
 
 			if row.bullet then
 				g:fill_rect(10, y + 4, 4, 4)
@@ -290,13 +297,13 @@ function doc.paint(self, g)
 				y = y + line_height
 			end
 
-			g:set_color(85, 85, 85)
+			g:set_color(table.unpack(muted))
 			for _, line in ipairs(row.detail) do
 				g:draw_text(line, row.body_x, y, w - row.body_x - 10, fontsize)
 				y = y + line_height
 			end
 
-			g:set_color(0, 0, 0)
+			g:set_color(table.unpack(foreground))
 			for _, line in ipairs(row.description) do
 				g:draw_text(line, row.body_x, y, w - row.body_x - 10, fontsize)
 				y = y + line_height
@@ -304,7 +311,7 @@ function doc.paint(self, g)
 
 			local next_row = self.rows[i + 1]
 			if next_row and not next_row.section then
-				g:set_color(220, 220, 220)
+				g:set_color(table.unpack(row_rule))
 				g:fill_rect(10, y + 3, w - 20, 1)
 			end
 

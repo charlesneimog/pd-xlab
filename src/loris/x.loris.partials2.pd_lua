@@ -1,5 +1,6 @@
 local loris = pd.Class:new():register("x.loris.partials")
 local dddd = require("dddd")
+local theme = require("xlab_theme")
 
 local AMP_LEVELS = 32
 local AMP_RANGE_DB = 70
@@ -255,45 +256,6 @@ function loris:set_selection(selected)
 end
 
 -- ─────────────────────────────────────
-function loris:mouse_down(x, y)
-	self.selected = {}
-
-	self.selection_rect = {
-		x1 = x,
-		y1 = y,
-		x2 = x,
-		y2 = y,
-	}
-
-	self:repaint(2)
-	self:repaint(3)
-end
-
--- ─────────────────────────────────────
-function loris:mouse_drag(x, y)
-	if not self.selection_rect then
-		return
-	end
-
-	self.selection_rect.x2 = x
-	self.selection_rect.y2 = y
-
-	self:repaint(3)
-end
-
--- ─────────────────────────────────────
-function loris:mouse_up(x, y)
-	local rect = self.selection_rect
-	if not rect then
-		return
-	end
-
-	rect.x2 = x
-	rect.y2 = y
-	self:set_selection(self:select_rect(rect))
-end
-
--- ─────────────────────────────────────
 function loris:select_rect(rect)
 	local x1 = math.min(rect.x1, rect.x2)
 	local x2 = math.max(rect.x1, rect.x2)
@@ -517,26 +479,11 @@ function loris:amplitude_level(amplitude)
 end
 
 -- ─────────────────────────────────────
-function loris:amplitude_style(g, level, selected)
-	local a = level / (AMP_LEVELS - 1)
-
-	a = a ^ 1.3
-
-	local thickness = 0.8 + 1.4 * a
-
-	if selected then
-		local r = math.floor(255 - 35 * a)
-		local gb = math.floor(220 * (1 - a))
-
-		g:set_color(r, gb, gb)
-		thickness = thickness + 0.3
-	else
-		local gray = math.floor(235 * (1 - a))
-
-		g:set_color(gray, gray, gray)
-	end
-
-	return thickness
+function loris:amplitude_style(g, level, selected, view)
+	local a = (level / (AMP_LEVELS - 1)) ^ 1.3
+	local minimum = selected and 0.2 or 0.08
+	g:set_color(theme.mix(view.background, view.trace_color, minimum + (1 - minimum) * a))
+	return 0.8 + 1.4 * a + (selected and 0.3 or 0)
 end
 
 -- ─────────────────────────────────────
@@ -558,9 +505,9 @@ function loris:clipped_position(view, a, b, fraction)
 end
 
 -- ─────────────────────────────────────
-function loris:stroke_partial_path(g, path, level, selected)
+function loris:stroke_partial_path(g, path, level, selected, view)
 	if path then
-		local thickness = self:amplitude_style(g, level, selected)
+		local thickness = self:amplitude_style(g, level, selected, view)
 		g:stroke_path(path, thickness)
 	end
 end
@@ -589,7 +536,7 @@ function loris:draw_partial(g, partial, selected, view)
 			local amplitude = (previous.amplitude + bp.amplitude) * 0.5
 			local level = self:amplitude_level(amplitude)
 			if not path or level ~= previous_level then
-				self:stroke_partial_path(g, path, previous_level, selected)
+				self:stroke_partial_path(g, path, previous_level, selected, view)
 				local x, y
 				if first == 0 then
 					x, y = self:plot_position(view, previous.time, previous.frequency)
@@ -604,23 +551,23 @@ function loris:draw_partial(g, partial, selected, view)
 				path:line_to(self:plot_position(view, bp.time, bp.frequency))
 			else
 				path:line_to(self:clipped_position(view, previous, bp, last))
-				self:stroke_partial_path(g, path, previous_level, selected)
+				self:stroke_partial_path(g, path, previous_level, selected, view)
 				path = nil
 			end
 		else
-			self:stroke_partial_path(g, path, previous_level, selected)
+			self:stroke_partial_path(g, path, previous_level, selected, view)
 			path = nil
 		end
 
 		previous = bp
 	end
-	self:stroke_partial_path(g, path, previous_level, selected)
+	self:stroke_partial_path(g, path, previous_level, selected, view)
 
 	if self.show_points or #points == 1 then
 		for _, bp in ipairs(points) do
 			if not view.clipped or self:contains(view, bp) then
 				local level = self:amplitude_level(bp.amplitude)
-				local thickness = self:amplitude_style(g, level, selected)
+				local thickness = self:amplitude_style(g, level, selected, view)
 				local radius = math.max(1, thickness * 0.5)
 				local x, y = self:plot_position(view, bp.time, bp.frequency)
 
@@ -631,10 +578,59 @@ function loris:draw_partial(g, partial, selected, view)
 end
 
 -- ─────────────────────────────────────
+function loris:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:initialize(nil, self.get_args and self:get_args())
+end
+
+-- ─────────────────────────────────────
+function loris:mouse_down(x, y)
+	self.selected = {}
+
+	self.selection_rect = {
+		x1 = x,
+		y1 = y,
+		x2 = x,
+		y2 = y,
+	}
+
+	self:repaint(2)
+	self:repaint(3)
+end
+
+-- ─────────────────────────────────────
+function loris:mouse_drag(x, y)
+	if not self.selection_rect then
+		return
+	end
+
+	self.selection_rect.x2 = x
+	self.selection_rect.y2 = y
+
+	self:repaint(3)
+end
+
+-- ─────────────────────────────────────
+function loris:mouse_up(x, y)
+	local rect = self.selection_rect
+	if not rect then
+		return
+	end
+
+	rect.x2 = x
+	rect.y2 = y
+	self:set_selection(self:select_rect(rect))
+end
+
+-- ─────────────────────────────────────
 function loris:paint(g)
 	local view = self:plot_view()
+	view.background = pd.bg_color()
+	view.trace_color = pd.fg_color()
+	local grid_color = { theme.mix(view.background, view.trace_color, 0.1) }
+	local label_color = { theme.mix(view.background, view.trace_color, 0.72) }
 
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(view.background))
 	g:fill_all()
 
 	local left, right = view.left, view.right
@@ -649,10 +645,10 @@ function loris:paint(g)
 		local y = bottom - (i / 4) * view.height
 		local freq = self:interpolate(view.min_frequency, view.max_frequency, i / 4)
 
-		g:set_color(235, 235, 235)
+		g:set_color(table.unpack(grid_color))
 		g:draw_line(left, y, right, y, 1)
 
-		g:set_color(100, 100, 100)
+		g:set_color(table.unpack(label_color))
 		g:draw_text(string.format(frequency_format, freq), 2, y - 4, 24, font_size)
 	end
 
@@ -661,15 +657,15 @@ function loris:paint(g)
 		local x = left + (i / 4) * view.width
 		local time = self:interpolate(view.min_time, view.max_time, i / 4)
 
-		g:set_color(235, 235, 235)
+		g:set_color(table.unpack(grid_color))
 		g:draw_line(x, top, x, bottom, 1)
 
-		g:set_color(100, 100, 100)
+		g:set_color(table.unpack(label_color))
 		g:draw_text(string.format(time_format, time), x - 10, bottom + 2, 20, font_size)
 	end
 
 	-- Axes
-	g:set_color(180, 180, 180)
+	g:set_color(theme.mix(view.background, view.trace_color, 0.4))
 	g:draw_line(left, top, left, bottom, 1)
 	g:draw_line(left, bottom, right, bottom, 1)
 
@@ -682,11 +678,14 @@ end
 
 -- ─────────────────────────────────────
 function loris:paint_layer_2(g)
+	local view = self:plot_view()
+	view.background = pd.bg_color()
+	view.trace_color = pd.sel_color()
+
 	-- Keep the layer alive
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(view.background))
 	g:fill_rect(2, 2, 1, 1)
 
-	local view = self:plot_view()
 	for i in pairs(self.selected) do
 		local partial = self.partials[i]
 
@@ -699,7 +698,7 @@ end
 -- ─────────────────────────────────────
 function loris:paint_layer_3(g)
 	-- Keep the layer alive
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_rect(2, 2, 1, 1)
 
 	local rect = self.selection_rect
@@ -714,12 +713,6 @@ function loris:paint_layer_3(g)
 	local w = math.abs(rect.x2 - rect.x1)
 	local h = math.abs(rect.y2 - rect.y1)
 
-	g:set_color(100, 100, 100)
+	g:set_color(table.unpack(pd.sel_color()))
 	g:stroke_rect(x, y, w, h, 1)
-end
-
--- ─────────────────────────────────────
-function loris:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:initialize(nil, self.get_args and self:get_args())
 end

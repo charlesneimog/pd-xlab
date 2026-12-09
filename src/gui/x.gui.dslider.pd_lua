@@ -8,8 +8,6 @@ function lslider:initialize(_, args)
 	self.width = 200
 	self.height = 10
 
-	self.draws = {}
-	self.color = { 255, 0, 0 }
 	self:set_size(self.width, self.height)
 
 	self.rect1 = { 1, 1 }
@@ -27,6 +25,14 @@ function lslider:in_1_arraysize(atoms)
 	self.arraysize = atoms[1]
 	self.proportion = self.arraysize / (self.width - self.margin)
 	pd.post(self.arraysize)
+end
+
+-- ─────────────────────────────────────
+function lslider:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:initialize("x.gui.draw", {})
+	self:postinitialize()
+	--self:repaint()
 end
 
 -- ─────────────────────────────────────
@@ -65,20 +71,12 @@ end
 
 -- ─────────────────────────────────────
 function lslider:paint(g)
-	g:set_color(245, 245, 245)
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
 
-	g:set_color(255, 30, 30)
+	g:set_color(table.unpack(pd.gop_color()))
 	g:fill_rect(self.rect1[1], self.rect1[2], self.margin, self.height - self.margin / 2)
 
-	g:set_color(30, 200, 30)
+	g:set_color(table.unpack(pd.sel_color()))
 	g:fill_rect(self.rect2[1], self.rect2[2], self.margin, self.height - self.margin / 2)
-end
-
--- ─────────────────────────────────────
-function lslider:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:initialize("x.gui.draw", {})
-	self:postinitialize()
-	--self:repaint()
 end

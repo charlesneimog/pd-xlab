@@ -42,10 +42,10 @@ static bool update_theme() {
 
     t_atom colors[4];
 
-    SETSYMBOL(colors + 0, gensym(dark ? "#dddddd" : "#222222"));
+    SETSYMBOL(colors + 0, gensym(dark ? "#dddddd" : "#000000"));
     SETSYMBOL(colors + 1, gensym(dark ? "#242424" : "#ffffff"));
-    SETSYMBOL(colors + 2, gensym(dark ? "#a99aff" : "#654ff0"));
-    SETSYMBOL(colors + 3, gensym(dark ? "#e57373" : "#cc4444"));
+    SETSYMBOL(colors + 2, gensym(dark ? "#6699ff" : "#0000ff"));
+    SETSYMBOL(colors + 3, gensym(dark ? "#ff6666" : "#ff0000"));
 
     t_pd *receiver = gensym("pd")->s_thing;
 
@@ -101,6 +101,9 @@ static void *xlab_new() {
     }
 
     xlab_add_paths();
+#ifdef __linux__
+    update_theme();
+#endif
 
     return x;
 }
@@ -114,8 +117,6 @@ static void xlab_load_dependency(t_canvas *canvas, const char *library) {
                 "[xlab] %s could not be loaded; some objects or "
                 "abstractions will not work",
                 library);
-    } else {
-        logpost(nullptr, 2, "[xlab] %s loaded!", library);
     }
 }
 
@@ -146,4 +147,8 @@ extern "C" void xlab_setup() {
     xlab_load_dependency(canvas, "x.autofit");
     xlab_load_dependency(canvas, "x.luaconf");
     post("[xlab] version %d.%d.%d built on %s %s", 0, 2, 1, __DATE__, __TIME__);
+
+#ifdef __linux__
+    update_theme();
+#endif
 }

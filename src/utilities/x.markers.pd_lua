@@ -16,6 +16,13 @@ function markers:in_1_tab(atoms)
 end
 
 -- ─────────────────────────────────────
+function markers:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:initialize("x.markers", {})
+	self:postinitialize()
+end
+
+-- ─────────────────────────────────────
 function markers:mouse_down(x, y)
 	self.pos[#self.pos + 1] = x
 	self:repaint()
@@ -24,16 +31,16 @@ end
 -- ─────────────────────────────────────
 function markers:paint(g)
 	local width, height = self:get_size()
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
+	g:set_color(table.unpack(pd.fg_color()))
 
 	local length = self.table and self.table:length()
 
 	if not length or length < 2 then
-		g:set_color(0, 0, 0)
 		g:draw_line(0, height / 2, width, height / 2, 1)
 
-		g:set_color(225, 0, 0)
+		g:set_color(table.unpack(pd.gop_color()))
 		g:draw_text("No table", 5, 5, width - 10, 10)
 
 		return
@@ -44,8 +51,6 @@ function markers:paint(g)
 	if not length or length < 2 then
 		return
 	end
-
-	g:set_color(0, 0, 0)
 
 	for x = 0, width - 1 do
 		local start = math.floor(x * length / width)
@@ -71,17 +76,10 @@ function markers:paint(g)
 		g:draw_line(x, y1, x, y2, 1)
 	end
 
-	g:set_color(225, 0, 0)
+	g:set_color(table.unpack(pd.sel_color()))
 
 	for i = 1, #self.pos do
 		local x = self.pos[i]
 		g:draw_line(x, 2, x, height - 2, 1)
 	end
-end
-
--- ─────────────────────────────────────
-function markers:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:initialize("x.markers", {})
-	self:postinitialize()
 end

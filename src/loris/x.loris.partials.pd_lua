@@ -1,5 +1,6 @@
 local loris = pd.Class:new():register("x.loris.partials")
 local bhack = require("bhack")
+local theme = require("xlab_theme")
 
 local AMP_LEVELS = 32
 local DEFAULT_RANGE_DB = 70
@@ -1788,18 +1789,11 @@ function loris:amplitude_level(amplitude)
 end
 
 -- ─────────────────────────────────────
-function loris:amplitude_style(g, level, selected)
+function loris:amplitude_style(g, level, selected, view)
 	local a = (level / (AMP_LEVELS - 1)) ^ self.contrast
-	local thickness = 0.8 + 1.4 * a
-	if selected then
-		local red = math.floor(255 - 35 * a)
-		local gb = math.floor(220 * (1 - a))
-		g:set_color(red, gb, gb)
-		return thickness + 0.4
-	end
-	local gray = math.floor(235 * (1 - a))
-	g:set_color(gray, gray, gray)
-	return thickness
+	local minimum = selected and 0.2 or 0.08
+	g:set_color(theme.mix(view.background, view.trace_color, minimum + (1 - minimum) * a))
+	return 0.8 + 1.4 * a + (selected and 0.4 or 0)
 end
 
 -- ╭─────────────────────────────────────╮
@@ -2124,17 +2118,19 @@ function loris:line(g, x1, y1, x2, y2, width)
 end
 
 -- ─────────────────────────────────────
-function loris:draw_frequency_tick(g, v, f, label)
+function loris:draw_frequency_tick(g, v, f, label, grid_color, label_color)
 	local _, y = self:plot_position(v, v.min_time, f)
 	y = self:clamp(y, v.top, v.bottom)
-	g:set_color(235, 235, 235)
+	g:set_color(table.unpack(grid_color))
 	self:line(g, v.left, y, v.right, y, 1)
-	g:set_color(95, 95, 95)
+	g:set_color(table.unpack(label_color))
 	g:draw_text(label, 2, math.max(0, y - 5), v.left - 5, 9)
 end
 
 -- ─────────────────────────────────────
 function loris:draw_grid(g, v)
+	local grid_color = { theme.mix(v.background, v.trace_color, 0.1) }
+	local label_color = { theme.mix(v.background, v.trace_color, 0.72) }
 	local time_step = self:tick_step(v.time_span, v.width, 60)
 	local start = math.ceil(v.min_time / time_step - 1e-9) * time_step
 	local count = math.min(200, math.max(0, math.floor((v.max_time - start) / time_step + 1e-8) + 1))
@@ -2142,9 +2138,9 @@ function loris:draw_grid(g, v)
 		local t = start + i * time_step
 		local x = self:plot_position(v, t, v.min_frequency)
 		x = self:clamp(x, v.left, v.right)
-		g:set_color(235, 235, 235)
+		g:set_color(table.unpack(grid_color))
 		self:line(g, x, v.top, x, v.bottom, 1)
-		g:set_color(95, 95, 95)
+		g:set_color(table.unpack(label_color))
 		g:draw_text(self:tick_text(t, time_step), math.max(0, math.min(x - 18, v.right - 34)), v.bottom + 3, 42, 9)
 	end
 	if v.log then
@@ -2156,7 +2152,7 @@ function loris:draw_grid(g, v)
 				if f >= v.min_frequency and f <= v.max_frequency then
 					local _, y = self:plot_position(v, v.min_time, f)
 					if math.abs(y - prev_y) >= 18 then
-						self:draw_frequency_tick(g, v, f, string.format("%.4g", f))
+						self:draw_frequency_tick(g, v, f, string.format("%.4g", f), grid_color, label_color)
 						prev_y = y
 					end
 				end
@@ -2168,21 +2164,21 @@ function loris:draw_grid(g, v)
 		local n = math.min(200, math.max(0, math.floor((v.max_frequency - first) / step + 1e-8) + 1))
 		for i = 0, n - 1 do
 			local f = first + i * step
-			self:draw_frequency_tick(g, v, f, self:tick_text(f, step))
+			self:draw_frequency_tick(g, v, f, self:tick_text(f, step), grid_color, label_color)
 		end
 	end
-	g:set_color(155, 155, 155)
+	g:set_color(theme.mix(v.background, v.trace_color, 0.4))
 	self:line(g, v.left, v.top, v.left, v.bottom, 1)
 	self:line(g, v.left, v.bottom, v.right, v.bottom, 1)
 end
 
 -- ─────────────────────────────────────
-function loris:stroke_partial_path(g, path, level, overlay, last_x, last_y, pending_x, pending_y)
+function loris:stroke_partial_path(g, path, level, overlay, view, last_x, last_y, pending_x, pending_y)
 	if path then
 		if pending_x and (pending_x ~= last_x or pending_y ~= last_y) then
 			path:line_to(pending_x, pending_y)
 		end
-		g:stroke_path(path, self:amplitude_style(g, level, overlay))
+		g:stroke_path(path, self:amplitude_style(g, level, overlay, view))
 	end
 end
 
@@ -2213,7 +2209,7 @@ function loris:draw_partial(g, track, ranges, v, overlay)
 				self:clamp(x2, v.left, v.right),
 				self:clamp(y2, v.top, v.bottom)
 			if not path or l ~= level or u > 0 then
-				self:stroke_partial_path(g, path, level, overlay, last_x, last_y, pending_x, pending_y)
+				self:stroke_partial_path(g, path, level, overlay, v, last_x, last_y, pending_x, pending_y)
 				path, level = Path(x1, y1), l
 				last_x, last_y = x1, y1
 			end
@@ -2225,11 +2221,11 @@ function loris:draw_partial(g, track, ranges, v, overlay)
 			end
 		end
 		if not u or z < 1 then
-			self:stroke_partial_path(g, path, level, overlay, last_x, last_y, pending_x, pending_y)
+			self:stroke_partial_path(g, path, level, overlay, v, last_x, last_y, pending_x, pending_y)
 			path = nil
 		end
 	end
-	self:stroke_partial_path(g, path, level, overlay, last_x, last_y, pending_x, pending_y)
+	self:stroke_partial_path(g, path, level, overlay, v, last_x, last_y, pending_x, pending_y)
 	for j = first, last do
 		local p = points[j]
 		if self:bounds_inside(v, p) and (not overlay or self:selected_at(ranges, j)) then
@@ -2242,7 +2238,7 @@ function loris:draw_partial(g, track, ranges, v, overlay)
 			end
 			if show then
 				local x, y = self:plot_position(v, p.time, p.frequency)
-				local thickness = self:amplitude_style(g, self:amplitude_level(p.amplitude), overlay)
+				local thickness = self:amplitude_style(g, self:amplitude_level(p.amplitude), overlay, v)
 				local r = math.max(1.2, thickness * 0.65)
 				g:fill_ellipse(x - r, y - r, 2 * r, 2 * r)
 			end
@@ -2413,7 +2409,9 @@ end
 -- ─────────────────────────────────────
 function loris:paint(g)
 	local v = self:plot_view()
-	g:set_color(255, 255, 255)
+	v.background = pd.bg_color()
+	v.trace_color = pd.fg_color()
+	g:set_color(table.unpack(v.background))
 	g:fill_all()
 	self:draw_grid(g, v)
 	for i, track in ipairs(self.partials) do
@@ -2425,9 +2423,11 @@ end
 
 -- ─────────────────────────────────────
 function loris:paint_layer_2(g)
-	g:set_color(255, 255, 255)
-	g:fill_rect(1, 1, 1, 1)
 	local v = self:plot_view()
+	v.background = pd.bg_color()
+	v.trace_color = pd.sel_color()
+	g:set_color(table.unpack(v.background))
+	g:fill_rect(1, 1, 1, 1)
 	for i, ranges in pairs(self.selected) do
 		local track = self.partials[i]
 		if track and self:is_visible(i) and self:track_in_view(i, v) then
@@ -2438,12 +2438,14 @@ end
 
 -- ─────────────────────────────────────
 function loris:paint_layer_3(g)
-	g:set_color(255, 255, 255)
+	local background = pd.bg_color()
+	local selection = pd.sel_color()
+	g:set_color(table.unpack(background))
 	g:fill_rect(2, 2, 1, 1)
 	local v = self:plot_view()
 	if self.playhead and self.playhead >= v.min_time and self.playhead <= v.max_time then
 		local x = self:plot_position(v, self.playhead, v.min_frequency)
-		g:set_color(101, 79, 240)
+		g:set_color(table.unpack(pd.gop_color()))
 		self:line(g, x, v.top, x, v.bottom, 1.5)
 	end
 	local rect = self.selection_rect
@@ -2456,7 +2458,7 @@ function loris:paint_layer_3(g)
 		if self.mode == "frequency" then
 			x1, x2 = v.left, v.right
 		end
-		g:set_color(101, 79, 240)
+		g:set_color(table.unpack(selection))
 		g:stroke_rect(x1, y1, math.max(1, x2 - x1), math.max(1, y2 - y1), 1)
 	end
 	if self.lasso and #self.lasso > 1 then
@@ -2465,8 +2467,8 @@ function loris:paint_layer_3(g)
 		for j = 2, #self.lasso do
 			path:line_to(self.lasso[j].x, self.lasso[j].y)
 		end
-		path:close_path()
-		g:set_color(101, 79, 240)
+		path:close()
+		g:set_color(table.unpack(selection))
 		g:stroke_path(path, 1)
 	end
 	local d = self.drag
@@ -2477,7 +2479,7 @@ function loris:paint_layer_3(g)
 		for j = 2, #p do
 			path:line_to(self:plot_position(v, p[j].time, p[j].frequency))
 		end
-		g:set_color(101, 79, 240)
+		g:set_color(table.unpack(selection))
 		g:stroke_path(path, 1.5)
 		if #p == 1 then
 			g:fill_ellipse(x - 2, y - 2, 4, 4)
@@ -2493,9 +2495,10 @@ function loris:paint_layer_3(g)
 			end
 		end
 		-- Keep the status background inside the object's outline.
-		g:set_color(248, 248, 248)
+		local foreground = pd.fg_color()
+		g:set_color(theme.mix(background, foreground, 0.08))
 		g:fill_rect(1, h - 17, w - 2, 16)
-		g:set_color(90, 90, 90)
+		g:set_color(table.unpack(foreground))
 		local s = string.format(
 			"%s / %s | %d/%d partials | %d pts",
 			self.mode,

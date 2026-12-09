@@ -1,4 +1,5 @@
 local mcmeter = pd.Class:new():register("x.meter~")
+local theme = require("xlab_theme")
 
 -- ─────────────────────────────────────
 function mcmeter:initialize(_, args)
@@ -146,9 +147,12 @@ end
 --╭─────────────────────────────────────╮
 --│                PAINT                │
 --╰─────────────────────────────────────╯
+
+-- ─────────────────────────────────────
 function mcmeter:paint(g)
-	g:set_color(244, 244, 244)
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
+	g:set_color(table.unpack(pd.fg_color()))
 	g:stroke_rect(0, 0, self.width, self.height, 2)
 	self:repaint(2)
 end
@@ -157,17 +161,16 @@ end
 function mcmeter:paint_layer_2(g)
 	local pos_v = 0
 
+	g:set_color(table.unpack(pd.fg_color()))
 	for _ = 1, self.inchans do
-		g:set_color(0, 0, 0)
 		g:stroke_rect(pos_v, 0, self.meter_width, self.height, 1)
 		pos_v = pos_v + self.meter_width
 	end
 
 	pos_v = 0
+	g:set_color(table.unpack(pd.sel_color()))
 	for _ = 1, self.inchans do
-		g:set_color(80 + 0 * 155, 80 + 1 * 155, 80)
-		local green_base_y = self.height - 3
-		g:fill_rect(pos_v + 1, green_base_y + 1, self.meter_width - 2, 1)
+		g:fill_rect(pos_v + 1, self.height - 2, self.meter_width - 2, 1)
 
 		pos_v = pos_v + self.meter_width
 	end
@@ -180,22 +183,22 @@ function mcmeter:paint_layer_3(g)
 	end
 
 	local pos_v = 0
+	local selection = pd.sel_color()
+	local peak_color = pd.gop_color()
+	local base_y = self.height - 3
 	for ch = 1, self.inchans do
 		local rms_value = self.meters[ch].rms or 0
 		local clamped_rms = math.min(math.max(rms_value, 0), 1)
 		local meter_height = math.min(self.height * clamped_rms, self.height - 2)
 		meter_height = math.max(meter_height, 0)
 		local fill_y = self.height - meter_height - 1
-		local r = math.min(2 * clamped_rms, 1)
-		local g_val = math.min(2 * (1 - clamped_rms), 1)
-		g:set_color(80 + r * 155, 80 + g_val * 155, 80)
+		g:set_color(theme.mix(selection, peak_color, clamped_rms))
 		if meter_height > 0 then
 			g:fill_rect(pos_v + 1, fill_y, self.meter_width - 2, meter_height)
 		end
-		local green_base_y = self.height - 3
-		g:fill_rect(pos_v + 1, green_base_y, self.meter_width - 2, 2)
+		g:fill_rect(pos_v + 1, base_y, self.meter_width - 2, 2)
 		if meter_height >= 2 then
-			g:fill_rect(pos_v + 1, green_base_y, self.meter_width - 2, 1)
+			g:fill_rect(pos_v + 1, base_y, self.meter_width - 2, 1)
 		end
 		pos_v = pos_v + self.meter_width
 	end

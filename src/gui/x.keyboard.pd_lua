@@ -1,16 +1,10 @@
 local keyboard = pd.Class:new():register("x.keyboard")
+local theme = require("xlab_theme")
 
 local WHITE_SEMITONES = { 0, 2, 4, 5, 7, 9, 11 }
 local BLACK_OFFSETS = { 0, 1, 3, 4, 5 }
 
-local function clamp(value, low, high)
-	return math.max(low, math.min(high, value))
-end
-
-local function number(value, fallback)
-	return type(value) == "number" and value or fallback
-end
-
+-- ─────────────────────────────────────
 function keyboard:initialize(_, args)
 	self.inlets = 2
 	self.outlets = 1
@@ -28,12 +22,12 @@ function keyboard:initialize(_, args)
 
 	if args and #args > 0 then
 		if type(args[1]) == "number" then
-			self.key_w = number(args[1], self.key_w)
-			self.key_h = number(args[2], self.key_h)
-			self.octaves = number(args[3], self.octaves)
-			self.low_c = number(args[4], self.low_c)
-			self.toggle_mode = number(args[5], 0) ~= 0
-			self.normal_velocity = number(args[6], self.normal_velocity)
+			self.key_w = self:number(args[1], self.key_w)
+			self.key_h = self:number(args[2], self.key_h)
+			self.octaves = self:number(args[3], self.octaves)
+			self.low_c = self:number(args[4], self.low_c)
+			self.toggle_mode = self:number(args[5], 0) ~= 0
+			self.normal_velocity = self:number(args[6], self.normal_velocity)
 			self.send = args[7] or self.send
 			self.receive = args[8] or self.receive
 		else
@@ -58,15 +52,15 @@ function keyboard:initialize(_, args)
 						return false
 					end
 					if flag == "-width" then
-						self.key_w = number(value, self.key_w)
+						self.key_w = self:number(value, self.key_w)
 					elseif flag == "-height" then
-						self.key_h = number(value, self.key_h)
+						self.key_h = self:number(value, self.key_h)
 					elseif flag == "-oct" then
-						self.octaves = number(value, self.octaves)
+						self.octaves = self:number(value, self.octaves)
 					elseif flag == "-lowc" then
-						self.low_c = number(value, self.low_c)
+						self.low_c = self:number(value, self.low_c)
 					elseif flag == "-norm" then
-						self.normal_velocity = number(value, self.normal_velocity)
+						self.normal_velocity = self:number(value, self.normal_velocity)
 					elseif flag == "-send" then
 						self.send = value
 					elseif flag == "-receive" then
@@ -83,15 +77,26 @@ function keyboard:initialize(_, args)
 
 	self.key_w = math.max(7, math.floor(self.key_w))
 	self.key_h = math.max(10, math.floor(self.key_h))
-	self.octaves = clamp(math.floor(self.octaves), 1, 10)
-	self.low_c = clamp(math.floor(self.low_c), 0, 8)
-	self.normal_velocity = clamp(math.floor(self.normal_velocity), 0, 127)
+	self.octaves = self:clamp(math.floor(self.octaves), 1, 10)
+	self.low_c = self:clamp(math.floor(self.low_c), 0, 8)
+	self.normal_velocity = self:clamp(math.floor(self.normal_velocity), 0, 127)
 	self.first_c = self.low_c * 12 + 12
 	self:set_size(self.key_w * 7 * self.octaves, self.key_h)
 	self:replace_receiver(self.receive)
 	return true
 end
 
+-- ─────────────────────────────────────
+function keyboard:clamp(value, low, high)
+	return math.max(low, math.min(high, value))
+end
+
+-- ─────────────────────────────────────
+function keyboard:number(value, fallback)
+	return type(value) == "number" and value or fallback
+end
+
+-- ─────────────────────────────────────
 function keyboard:finalize()
 	if self.receiver then
 		self.receiver:destruct()
@@ -99,6 +104,7 @@ function keyboard:finalize()
 	end
 end
 
+-- ─────────────────────────────────────
 function keyboard:replace_receiver(name)
 	if self.receiver then
 		self.receiver:destruct()
@@ -110,6 +116,7 @@ function keyboard:replace_receiver(name)
 	end
 end
 
+-- ─────────────────────────────────────
 function keyboard:output(note, velocity)
 	self:outlet(1, "list", { note, velocity })
 	if self.send ~= "empty" then
@@ -117,26 +124,29 @@ function keyboard:output(note, velocity)
 	end
 end
 
+-- ─────────────────────────────────────
 function keyboard:set_note(note, velocity, output)
-	note = math.floor(number(note, -1))
+	note = math.floor(self:number(note, -1))
 	if note < 0 or note >= 255 then
 		return
 	end
-	velocity = clamp(math.floor(number(velocity, 0)), 0, 127)
+	velocity = self:clamp(math.floor(self:number(velocity, 0)), 0, 127)
 	self.notes[note] = velocity
 	if output then
 		self:output(note, velocity)
 	end
 end
 
+-- ─────────────────────────────────────
 function keyboard:velocity_at(y, black)
 	if self.normal_velocity > 0 then
 		return self.normal_velocity
 	end
 	local height = black and self.key_h * 2 / 3 or self.key_h
-	return clamp(math.floor((y / height) * 127), 1, 127)
+	return self:clamp(math.floor((y / height) * 127), 1, 127)
 end
 
+-- ─────────────────────────────────────
 function keyboard:note_at(x, y)
 	if x < 0 or x >= self.key_w * 7 * self.octaves or y < 0 or y > self.key_h then
 		return nil
@@ -160,6 +170,151 @@ function keyboard:note_at(x, y)
 	return self.first_c + octave * 12 + WHITE_SEMITONES[white + 1], self:velocity_at(y, false)
 end
 
+-- ─────────────────────────────────────
+function keyboard:in_2_float(value)
+	self.input_velocity = self:clamp(math.floor(self:number(value, 0)), 0, 127)
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_float(value)
+	self:set_note(value, self.input_velocity, true)
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_list(args)
+	if args[2] ~= nil then
+		self.input_velocity = args[2]
+	end
+	self:in_1_float(args[1])
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_set(args)
+	self:set_note(args[1], args[2], false)
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_on(args)
+	for _, note in ipairs(args) do
+		self:set_note(note, 127, true)
+	end
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_off(args)
+	for _, note in ipairs(args) do
+		self:set_note(note, 0, true)
+	end
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_flush()
+	for note, velocity in pairs(self.notes) do
+		if velocity > 0 then
+			self:set_note(note, 0, true)
+		end
+	end
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_play(args)
+	self:in_1_flush()
+	self:in_1_on(args)
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_show(args)
+	for note in pairs(self.notes) do
+		self.notes[note] = 0
+	end
+	for _, note in ipairs(args) do
+		self:set_note(note, 127, false)
+	end
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:update_geometry()
+	self.first_c = self.low_c * 12 + 12
+	self:set_size(self.key_w * 7 * self.octaves, self.key_h)
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_width(args)
+	self.key_w = math.max(7, math.floor(self:number(args[1], self.key_w)))
+	self:update_geometry()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_height(args)
+	self.key_h = math.max(10, math.floor(self:number(args[1], self.key_h)))
+	self:update_geometry()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_8ves(args)
+	self.octaves = self:clamp(math.floor(self:number(args[1], self.octaves)), 1, 10)
+	self:update_geometry()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_lowc(args)
+	self.low_c = self:clamp(math.floor(self:number(args[1], self.low_c)), 0, 8)
+	self:update_geometry()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_oct(args)
+	self.low_c = self:clamp(self.low_c + math.floor(self:number(args[1], 0)), 0, 8)
+	self:update_geometry()
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_toggle(args)
+	self.toggle_mode = self:number(args[1], 0) ~= 0
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_norm(args)
+	self.normal_velocity = self:clamp(math.floor(self:number(args[1], 0)), 0, 127)
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_send(args)
+	self.send = args[1] or "empty"
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_receive(args)
+	self:replace_receiver(args[1])
+end
+
+-- ─────────────────────────────────────
+function keyboard:_receiver(selector, atoms)
+	local method = self["in_1_" .. selector]
+	if not method then
+		return
+	end
+	if selector == "float" then
+		method(self, atoms[1])
+	else
+		method(self, atoms)
+	end
+end
+
+-- ─────────────────────────────────────
+function keyboard:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:initialize()
+end
+
+-- ─────────────────────────────────────
 function keyboard:mouse_down(x, y)
 	local note, velocity = self:note_at(x, y)
 	if not note then
@@ -175,6 +330,7 @@ function keyboard:mouse_down(x, y)
 	self:repaint()
 end
 
+-- ─────────────────────────────────────
 function keyboard:mouse_drag(x, y)
 	if self.toggle_mode then
 		return
@@ -191,6 +347,7 @@ function keyboard:mouse_drag(x, y)
 	self:repaint()
 end
 
+-- ─────────────────────────────────────
 function keyboard:mouse_up(_, _)
 	if not self.toggle_mode and self.active_note then
 		self:set_note(self.active_note, 0, true)
@@ -199,126 +356,14 @@ function keyboard:mouse_up(_, _)
 	end
 end
 
-function keyboard:in_2_float(value)
-	self.input_velocity = clamp(math.floor(number(value, 0)), 0, 127)
-end
-
-function keyboard:in_1_float(value)
-	self:set_note(value, self.input_velocity, true)
-	self:repaint()
-end
-
-function keyboard:in_1_list(args)
-	if args[2] ~= nil then
-		self.input_velocity = args[2]
-	end
-	self:in_1_float(args[1])
-end
-
-function keyboard:in_1_set(args)
-	self:set_note(args[1], args[2], false)
-	self:repaint()
-end
-
-function keyboard:in_1_on(args)
-	for _, note in ipairs(args) do
-		self:set_note(note, 127, true)
-	end
-	self:repaint()
-end
-
-function keyboard:in_1_off(args)
-	for _, note in ipairs(args) do
-		self:set_note(note, 0, true)
-	end
-	self:repaint()
-end
-
-function keyboard:in_1_flush()
-	for note, velocity in pairs(self.notes) do
-		if velocity > 0 then
-			self:set_note(note, 0, true)
-		end
-	end
-	self:repaint()
-end
-
-function keyboard:in_1_play(args)
-	self:in_1_flush()
-	self:in_1_on(args)
-end
-
-function keyboard:in_1_show(args)
-	for note in pairs(self.notes) do
-		self.notes[note] = 0
-	end
-	for _, note in ipairs(args) do
-		self:set_note(note, 127, false)
-	end
-	self:repaint()
-end
-
-function keyboard:update_geometry()
-	self.first_c = self.low_c * 12 + 12
-	self:set_size(self.key_w * 7 * self.octaves, self.key_h)
-	self:repaint()
-end
-
-function keyboard:in_1_width(args)
-	self.key_w = math.max(7, math.floor(number(args[1], self.key_w)))
-	self:update_geometry()
-end
-
-function keyboard:in_1_height(args)
-	self.key_h = math.max(10, math.floor(number(args[1], self.key_h)))
-	self:update_geometry()
-end
-
-function keyboard:in_1_8ves(args)
-	self.octaves = clamp(math.floor(number(args[1], self.octaves)), 1, 10)
-	self:update_geometry()
-end
-
-function keyboard:in_1_lowc(args)
-	self.low_c = clamp(math.floor(number(args[1], self.low_c)), 0, 8)
-	self:update_geometry()
-end
-
-function keyboard:in_1_oct(args)
-	self.low_c = clamp(self.low_c + math.floor(number(args[1], 0)), 0, 8)
-	self:update_geometry()
-end
-
-function keyboard:in_1_toggle(args)
-	self.toggle_mode = number(args[1], 0) ~= 0
-end
-
-function keyboard:in_1_norm(args)
-	self.normal_velocity = clamp(math.floor(number(args[1], 0)), 0, 127)
-end
-
-function keyboard:in_1_send(args)
-	self.send = args[1] or "empty"
-end
-
-function keyboard:in_1_receive(args)
-	self:replace_receiver(args[1])
-end
-
-function keyboard:_receiver(selector, atoms)
-	local method = self["in_1_" .. selector]
-	if not method then
-		return
-	end
-	if selector == "float" then
-		method(self, atoms[1])
-	else
-		method(self, atoms)
-	end
-end
-
+-- ─────────────────────────────────────
 function keyboard:paint(g)
-	g:set_color(255, 255, 255)
+	local background = pd.bg_color()
+	local foreground = pd.fg_color()
+	local selection = pd.sel_color()
+	local middle_c = { theme.mix(background, pd.gop_color(), 0.4) }
+
+	g:set_color(table.unpack(background))
 	g:fill_all()
 
 	for octave = 0, self.octaves - 1 do
@@ -326,14 +371,14 @@ function keyboard:paint(g)
 		for white = 0, 6 do
 			local note = self.first_c + octave * 12 + WHITE_SEMITONES[white + 1]
 			if (self.notes[note] or 0) > 0 then
-				g:set_color(196, 0, 0)
+				g:set_color(table.unpack(selection))
 			elseif note == 60 then
-				g:set_color(122, 222, 255)
+				g:set_color(table.unpack(middle_c))
 			else
-				g:set_color(255, 255, 255)
+				g:set_color(table.unpack(background))
 			end
 			g:fill_rect(base + white * self.key_w, 0, self.key_w, self.key_h)
-			g:set_color(0, 0, 0)
+			g:set_color(table.unpack(foreground))
 			g:stroke_rect(base + white * self.key_w, 0, self.key_w, self.key_h, 1)
 		end
 	end
@@ -345,15 +390,10 @@ function keyboard:paint(g)
 		for _, offset in ipairs(BLACK_OFFSETS) do
 			local note = self.first_c + octave * 12 + WHITE_SEMITONES[offset + 1] + 1
 			local x = base + (offset + 1) * self.key_w - black_width / 2
-			g:set_color((self.notes[note] or 0) > 0 and 255 or 0, 0, 0)
+			g:set_color(table.unpack((self.notes[note] or 0) > 0 and selection or foreground))
 			g:fill_rect(x, 0, black_width, black_height)
-			g:set_color(0, 0, 0)
+			g:set_color(table.unpack(foreground))
 			g:stroke_rect(x, 0, black_width, black_height, 1)
 		end
 	end
-end
-
-function keyboard:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:initialize()
 end

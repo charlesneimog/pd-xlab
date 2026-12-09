@@ -62,7 +62,7 @@ function row:draw_object(g)
 	local x, y = 1, 3
 	local w, h = self.box_width, self.box_height
 
-	g:set_color(0, 0, 0)
+	g:set_color(table.unpack(pd.fg_color()))
 
 	-- Native Pd draws object borders using a closed path.
 	local border = Path(x, y)
@@ -83,16 +83,18 @@ end
 -- ─────────────────────────────────────
 function row:draw_bang(g)
 	local x, y, s = self.bang_x, 3, self.bang_size
+	local foreground = pd.fg_color()
 
-	-- Native IEM GUI background: #FCFCFC.
-	g:set_color(252, 252, 252)
+	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_rect(x, y, s, s)
 
-	g:set_color(0, 0, 0)
+	g:set_color(table.unpack(foreground))
 	g:stroke_rect(x, y, s, s, 1)
 
 	if self.banged then
+		g:set_color(table.unpack(pd.sel_color()))
 		g:fill_ellipse(x + 1, y + 1, s - 2, s - 2)
+		g:set_color(table.unpack(foreground))
 	end
 
 	g:stroke_ellipse(x + 1, y + 1, s - 2, s - 2, 1)
@@ -102,15 +104,6 @@ function row:draw_bang(g)
 	self:draw_ports(g, 1, x, y + s - 2, s)
 
 	g:draw_text("Help Patch", self.help_x, y + 3, 0, self.font_size)
-end
-
--- ─────────────────────────────────────
-function row:paint(g)
-	self:draw_object(g)
-	self:draw_bang(g)
-
-	g:set_color(0, 0, 0)
-	g:draw_text(self.description, self.description_x, 6, 0, self.font_size)
 end
 
 -- ─────────────────────────────────────
@@ -166,4 +159,13 @@ function row:finalize()
 	if self.clock then
 		self.clock:destruct()
 	end
+end
+
+-- ─────────────────────────────────────
+function row:paint(g)
+	self:draw_object(g)
+	self:draw_bang(g)
+
+	g:set_color(table.unpack(pd.fg_color()))
+	g:draw_text(self.description, self.description_x, 6, 0, self.font_size)
 end

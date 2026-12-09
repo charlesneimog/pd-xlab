@@ -1,8 +1,5 @@
 local graph = pd.Class:new():register("x.graph")
-
-local function clamp(x, lo, hi)
-	return math.max(lo, math.min(hi, x))
-end
+local theme = require("xlab_theme")
 
 -- ─────────────────────────────────────
 function graph:initialize(_, args)
@@ -25,6 +22,11 @@ function graph:initialize(_, args)
 end
 
 -- ─────────────────────────────────────
+function graph:clamp(x, lo, hi)
+	return math.max(lo, math.min(hi, x))
+end
+
+-- ─────────────────────────────────────
 function graph:area()
 	local w, h = self:get_size()
 	local p = self.padding
@@ -34,8 +36,8 @@ end
 -- ─────────────────────────────────────
 function graph:to_point(x, y)
 	local px, py, w, h = self:area()
-	return clamp((x - px) / w, 0, 1),
-		clamp(1 - (y - py) / h, 0, 1)
+	return self:clamp((x - px) / w, 0, 1),
+		self:clamp(1 - (y - py) / h, 0, 1)
 end
 
 -- ─────────────────────────────────────
@@ -84,6 +86,12 @@ function graph:in_1_clear()
 	self.selected = nil
 	self:repaint()
 	self:in_1_bang()
+end
+
+-- ─────────────────────────────────────
+function graph:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:repaint()
 end
 
 -- ─────────────────────────────────────
@@ -156,7 +164,7 @@ function graph:mouse_drag(x, y)
 	if i < #self.points then hi = self.points[i + 1].x - gap end
 
 	if lo <= hi then
-		p.x = clamp(nx, lo, hi)
+		p.x = self:clamp(nx, lo, hi)
 	end
 	p.y = ny
 
@@ -173,20 +181,23 @@ end
 -- ─────────────────────────────────────
 function graph:paint(g)
 	local x, y, w, h = self:area()
+	local background = pd.bg_color()
+	local foreground = pd.fg_color()
+	local selection = pd.sel_color()
 
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(background))
 	g:fill_all()
 
-	g:set_color(225, 225, 225)
+	g:set_color(theme.mix(background, foreground, 0.14))
 	for i = 1, 3 do
 		g:draw_line(x, y + i * h / 4, x + w, y + i * h / 4)
 		g:draw_line(x + i * w / 4, y, x + i * w / 4, y + h)
 	end
 
-	g:set_color(140, 140, 140)
+	g:set_color(theme.mix(background, foreground, 0.55))
 	g:stroke_rect(x, y, w, h, 1)
 
-	g:set_color(101, 79, 240)
+	g:set_color(table.unpack(foreground))
 	for i = 2, #self.points do
 		local x1, y1 = self:to_pixel(self.points[i - 1])
 		local x2, y2 = self:to_pixel(self.points[i])
@@ -195,18 +206,7 @@ function graph:paint(g)
 
 	for i, p in ipairs(self.points) do
 		local sx, sy = self:to_pixel(p)
-
-		if i == self.selected then
-			g:set_color(42, 27, 153)
-		else
-			g:set_color(101, 79, 240)
-		end
+		g:set_color(table.unpack(i == self.selected and selection or foreground))
 		g:fill_ellipse(sx - 3, sy - 3, 6, 6)
 	end
-end
-
--- ─────────────────────────────────────
-function graph:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:repaint()
 end

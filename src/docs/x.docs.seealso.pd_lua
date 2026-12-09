@@ -1,5 +1,6 @@
 local seealso = pd.Class:new():register("x.docs.seealso")
 local doc = require("xlab_doc")
+local theme = require("xlab_theme")
 
 -- ─────────────────────────────────────
 function seealso:initialize(_, args)
@@ -46,25 +47,10 @@ function seealso:initialize(_, args)
 end
 
 -- ─────────────────────────────────────
-function seealso:paint(g)
-	local w, h = self:get_size()
-
-	g:set_color(255, 255, 255)
-	g:fill_rect(0, 0, w, h)
-
-	g:set_color(85, 85, 85)
-	g:draw_text("See also:", 2, 2, 45, 8)
-
-	g:set_color(0, 0, 0)
-
-	for _, button in ipairs(self.buttons) do
-		local x = button.x
-		local bw = button.w - 4
-
-		g:stroke_rect(x, 1, bw, 12, 0.1)
-		g:fill_rect(x, 1, 5, 2)
-		g:draw_text(button.name, x + 3, 2, bw - 6, 8)
-	end
+function seealso:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:initialize(nil, self:get_args())
+	self:repaint()
 end
 
 -- ─────────────────────────────────────
@@ -81,8 +67,25 @@ function seealso:mouse_down(x, y)
 end
 
 -- ─────────────────────────────────────
-function seealso:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:initialize(nil, self:get_args())
-	self:repaint()
+function seealso:paint(g)
+	local w, h = self:get_size()
+	local background = pd.bg_color()
+	local foreground = pd.fg_color()
+
+	g:set_color(table.unpack(background))
+	g:fill_rect(0, 0, w, h)
+
+	g:set_color(theme.mix(background, foreground, 0.75))
+	g:draw_text("See also:", 2, 2, 45, 8)
+
+	g:set_color(table.unpack(foreground))
+
+	for _, button in ipairs(self.buttons) do
+		local x = button.x
+		local bw = button.w - 4
+
+		g:stroke_rect(x, 1, bw, 12, 0.1)
+		g:fill_rect(x, 1, 5, 2)
+		g:draw_text(button.name, x + 3, 2, bw - 6, 8)
+	end
 end

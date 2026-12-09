@@ -1,6 +1,6 @@
 local keyboard = pd.Class:new():register("x.gui.keyboard")
 
--- ──────────────────────────────────────────
+-- ─────────────────────────────────────
 function keyboard:initialize(name, args)
 	self.inlets = 2
 	self.outlets = 1
@@ -50,7 +50,7 @@ function keyboard:initialize(name, args)
 	return true
 end
 
--- ──────────────────────────────────────────
+-- ─────────────────────────────────────
 function keyboard:get_note_name(midi)
 	local names = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }
 	local name = names[(midi % 12) + 1]
@@ -58,29 +58,7 @@ function keyboard:get_note_name(midi)
 	return name .. oct
 end
 
--- ──────────────────────────────────────────
-function keyboard:mouse_down(x, y)
-	self.active_key = self:hit_test(x, y, true)
-	self:repaint()
-end
-
-function keyboard:mouse_up(x, y)
-	if self.active_key then
-		local key = self.keys[self.active_key]
-		self.keys[self.active_key].pressed = false
-		self.active_key = nil
-		key.velocity = 0
-		self:outlet(1, "list", { key.midi, key.velocity })
-	end
-	self:repaint()
-end
-
-function keyboard:mouse_drag(x, y)
-	self.active_key = self:hit_test(x, y, true)
-	self:repaint()
-end
-
--- ──────────────────────────────────────────
+-- ─────────────────────────────────────
 function keyboard:in_1_list(args)
 	local midi, vel = args[1], args[2]
 	for _, key in pairs(self.keys) do
@@ -93,7 +71,7 @@ function keyboard:in_1_list(args)
 	self:repaint()
 end
 
--- ──────────────────────────────────────────
+-- ─────────────────────────────────────
 function keyboard:hit_test(x, y, on_press)
 	local w = self.key_w
 	local h = self.key_h
@@ -141,15 +119,48 @@ function keyboard:hit_test(x, y, on_press)
 	return nil
 end
 
--- ──────────────────────────────────────────
+-- ─────────────────────────────────────
+function keyboard:in_1_reload()
+	self:dofilex(self._scriptname)
+	self:initialize()
+end
+
+-- ─────────────────────────────────────
+function keyboard:mouse_down(x, y)
+	self.active_key = self:hit_test(x, y, true)
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:mouse_up(x, y)
+	if self.active_key then
+		local key = self.keys[self.active_key]
+		self.keys[self.active_key].pressed = false
+		self.active_key = nil
+		key.velocity = 0
+		self:outlet(1, "list", { key.midi, key.velocity })
+	end
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function keyboard:mouse_drag(x, y)
+	self.active_key = self:hit_test(x, y, true)
+	self:repaint()
+end
+
+-- ─────────────────────────────────────
 function keyboard:paint(g)
 	local w = self.key_w
 	local h = self.key_h
 	local bw = w * 0.6
 	local bh = h * 0.6
+	local background = pd.bg_color()
+	local foreground = pd.fg_color()
+	local selection = pd.sel_color()
 
 	-- fundo
-	g:set_color(255, 255, 255)
+	g:set_color(table.unpack(background))
 	g:fill_all()
 
 	-- brancas
@@ -158,13 +169,9 @@ function keyboard:paint(g)
 		for i = 0, 6 do
 			local id = "w" .. (octave * 7 + i)
 			local key = self.keys[id]
-			if key.pressed then
-				g:set_color(255, 0, 0)
-			else
-				g:set_color(255, 255, 255)
-			end
+			g:set_color(table.unpack(key.pressed and selection or background))
 			g:fill_rect(base + i * w, 0, w, h)
-			g:set_color(0, 0, 0)
+			g:set_color(table.unpack(foreground))
 			g:stroke_rect(base + i * w, 0, w, h, 1)
 		end
 	end
@@ -176,20 +183,10 @@ function keyboard:paint(g)
 			local id = "b" .. (octave * 5 + j - 1)
 			local key = self.keys[id]
 			local bx = base + (off + 1) * w - bw / 2
-			if key.pressed then
-				g:set_color(255, 0, 0)
-			else
-				g:set_color(0, 0, 0)
-			end
+			g:set_color(table.unpack(key.pressed and selection or foreground))
 			g:fill_rect(bx, 0, bw, bh)
-			g:set_color(0, 0, 0)
+			g:set_color(table.unpack(foreground))
 			g:stroke_rect(bx, 0, bw, bh, 1)
 		end
 	end
-end
-
--- ──────────────────────────────────────────
-function keyboard:in_1_reload()
-	self:dofilex(self._scriptname)
-	self:initialize()
 end
