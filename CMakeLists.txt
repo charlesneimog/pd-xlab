@@ -325,16 +325,14 @@ pd_add_external(x.message-delay "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.mes
 # │             DDDD Package             │
 # ╰──────────────────────────────────────╯
 include(FetchContent)
+# Share the generated Lua module with bhack's package target.
+set(DDDD_DOWNLOAD_DIR "${CMAKE_CURRENT_BINARY_DIR}/dddd")
+file(MAKE_DIRECTORY "${DDDD_DOWNLOAD_DIR}")
 FetchContent_Declare(
     dddd
-    GIT_REPOSITORY https://github.com/charlesneimog/pd-dddd
-    GIT_TAG main)
+    SOURCE_DIR "${DDDD_DOWNLOAD_DIR}"
+    DOWNLOAD_COMMAND "")
 FetchContent_MakeAvailable(dddd)
-FetchContent_GetProperties(dddd)
-
-set(DDDD_PATH ${dddd_SOURCE_DIR})
-set(DDDD_LUA ${DDDD_PATH}/dddd.lua)
-message(STATUS "dddd file: ${DDDD_LUA}")
 
 # ╭──────────────────────────────────────╮
 # │         Externals Libraries          │
@@ -403,6 +401,17 @@ set(AUDIO_FILES
 # ╰──────────────────────────────────────╯
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
+if(dddd_SOURCE_DIR STREQUAL DDDD_DOWNLOAD_DIR AND NOT FETCHCONTENT_FULLY_DISCONNECTED)
+    set(DDDD_LUA "${dddd_SOURCE_DIR}/dddd.lua")
+    add_custom_target(
+        fetch_dddd
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/resources/fetch_dddd.py" "${DDDD_LUA}"
+        BYPRODUCTS "${DDDD_LUA}"
+        COMMENT "Refreshing dddd.lua from pd-dddd main"
+        VERBATIM)
+    add_dependencies(bhack fetch_dddd)
+endif()
+
 add_custom_target(
     edit_files
     COMMAND ${CMAKE_COMMAND} -E make_directory "${PD_OUTPUT_PATH}"
@@ -412,7 +421,6 @@ pd_add_datafile(edit_files "${PATCH_FILES};${AUDIO_FILES}")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/experiments")
-set(DDDD_LUA ${DDDD_PATH}/dddd.lua)
 
 foreach(OBJ dddd.new dddd.save)
     set(FILE "${CMAKE_CURRENT_BINARY_DIR}/${OBJ}.pd_lua")
