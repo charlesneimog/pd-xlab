@@ -58,32 +58,37 @@ static bool update_theme() {
 #endif
 
 // ─────────────────────────────────────
-static void xlab_add_path(t_canvas *canvas, const std::string &path) {
-    if (!canvas || path.empty()) {
+static void xlab_add_path(const std::string &path) {
+    if (path.empty()) {
+        return;
+    }
+
+    t_pd *pd = gensym("pd")->s_thing;
+
+    if (!pd) {
         return;
     }
 
     t_atom args[2];
-    SETSYMBOL(&args[0], gensym("-path"));
-    SETSYMBOL(&args[1], gensym(path.c_str()));
+    SETSYMBOL(&args[0], gensym(path.c_str()));
+    SETFLOAT(&args[1], -1);
 
-    // Equivalent to sending: declare -path <path>
-    pd_typedmess(reinterpret_cast<t_pd *>(canvas), gensym("declare"), 2, args);
+    pd_typedmess(pd, gensym("add-to-path"), -1, args);
 }
 
 // ─────────────────────────────────────
-static void xlab_add_paths(t_canvas *canvas) {
+static void xlab_add_paths() {
     const char *external_dir = class_gethelpdir(xlab_class);
     if (!external_dir || !external_dir[0]) {
         logpost(nullptr, 2, "[xlab] could not determine its installation directory");
         return;
     }
 
-    std::string xlab_lib_path = external_dir;
-    xlab_add_path(canvas, xlab_lib_path);
-    xlab_add_path(canvas, xlab_lib_path + "/sf");
-    xlab_add_path(canvas, xlab_lib_path + "/lua/pd-upic");
-    xlab_add_path(canvas, xlab_lib_path + "/lua/pd-orchidea");
+    std::string path = external_dir;
+    xlab_add_path(path);
+    xlab_add_path(path + "/sf");
+    xlab_add_path(path + "/lua/pd-upic");
+    xlab_add_path(path + "/lua/pd-orchidea");
 }
 
 // ─────────────────────────────────────
@@ -95,7 +100,7 @@ static void *xlab_new() {
         return x;
     }
 
-    xlab_add_paths(canvas);
+    xlab_add_paths();
 
     return x;
 }
@@ -109,6 +114,8 @@ static void xlab_load_dependency(t_canvas *canvas, const char *library) {
                 "[xlab] %s could not be loaded; some objects or "
                 "abstractions will not work",
                 library);
+    } else {
+        logpost(nullptr, 2, "[xlab] %s loaded!", library);
     }
 }
 
@@ -131,9 +138,12 @@ extern "C" void xlab_setup() {
     xlab_class = class_new(gensym("xlab"), reinterpret_cast<t_newmethod>(xlab_new), nullptr,
                            sizeof(xlab), CLASS_DEFAULT, A_NULL);
 
+    // xlab_add_paths();
+
     t_canvas *canvas = canvas_getcurrent();
     xlab_load_dependency(canvas, "lua");
     xlab_load_dependency(canvas, "py4pd");
     xlab_load_dependency(canvas, "x.autofit");
+    xlab_load_dependency(canvas, "x.luaconf");
     post("[xlab] version %d.%d.%d built on %s %s", 0, 2, 1, __DATE__, __TIME__);
 }
