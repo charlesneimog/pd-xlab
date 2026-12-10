@@ -73,7 +73,7 @@ static void xlab_add_path(const std::string &path) {
     SETSYMBOL(&args[0], gensym(path.c_str()));
     SETFLOAT(&args[1], -1);
 
-    pd_typedmess(pd, gensym("add-to-path"), -1, args);
+    pd_typedmess(pd, gensym("add-to-path"), 2, args);
 }
 
 // ─────────────────────────────────────
@@ -83,7 +83,6 @@ static void xlab_add_paths() {
         logpost(nullptr, 2, "[xlab] could not determine its installation directory");
         return;
     }
-
     std::string path = external_dir;
     xlab_add_path(path);
     xlab_add_path(path + "/sf");
@@ -94,13 +93,7 @@ static void xlab_add_paths() {
 // ─────────────────────────────────────
 static void *xlab_new() {
     auto *x = reinterpret_cast<xlab *>(pd_new(xlab_class));
-    t_canvas *canvas = canvas_getcurrent();
-    if (!canvas) {
-        pd_error(x, "[xlab] could not find the current canvas");
-        return x;
-    }
-
-    xlab_add_paths();
+    // xlab_add_paths();
 #ifdef __linux__
     update_theme();
 #endif
@@ -139,14 +132,14 @@ extern "C" void xlab_setup() {
     xlab_class = class_new(gensym("xlab"), reinterpret_cast<t_newmethod>(xlab_new), nullptr,
                            sizeof(xlab), CLASS_DEFAULT, A_NULL);
 
-    // xlab_add_paths();
+    xlab_add_paths();
 
     t_canvas *canvas = canvas_getcurrent();
     xlab_load_dependency(canvas, "lua");
     xlab_load_dependency(canvas, "py4pd");
     xlab_load_dependency(canvas, "x.autofit");
     xlab_load_dependency(canvas, "x.luaconf");
-    post("[xlab] version %d.%d.%d built on %s %s", 0, 2, 1, __DATE__, __TIME__);
+    post("[xlab] version %d.%d.%d built on %s %s", 0, 2, 2, __DATE__, __TIME__);
 
 #ifdef __linux__
     update_theme();
