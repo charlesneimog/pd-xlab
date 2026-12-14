@@ -309,6 +309,8 @@ if(LINUX)
 endif()
 
 # Collections maintained as part of xlab.
+add_subdirectory(src/spat)
+
 if(NOT APPLE)
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/mutable" "${CMAKE_BINARY_DIR}/mutable")
 
@@ -425,6 +427,7 @@ add_custom_target(
     COMMENT "Preparing xlab package files")
 
 pd_add_datafile(edit_files "${PATCH_FILES};${AUDIO_FILES}")
+pd_add_datafile(edit_files "${XLAB_SPAT_DATAFILES}")
 pd_add_datafile(edit_files "${BUNDLED_HELP_PATCHES};${BUNDLED_HELP_DATA}")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json;${CMAKE_CURRENT_SOURCE_DIR}/src/docs/categories.json")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
@@ -448,6 +451,7 @@ add_dependencies(
     upic
     orchidea
     bhack
+    xlab_spat
     # single
     x.pitchshift.stretch_tilde
     x.play.file_tilde

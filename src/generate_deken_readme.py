@@ -69,9 +69,10 @@ HELP_ONLY = {"x.cut", "x.transposer~", "x.gain~"}
 # Measure the first set_size() from the actual initialize() method.
 # This is not a Pd session: clocks, receives, and audio are never started.
 # The only files the measured GUI code can read are its documentation JSON
-# and the two explicitly allowed documentation modules.
+# and the explicitly allowed Lua modules.
 LUA_PROBE = r"""
-local filename, name, docs, argument_text = arg[1], arg[2], arg[3], arg[4]
+local filename, name, src, argument_text = arg[1], arg[2], arg[3], arg[4]
+local docs = src .. "/docs"
 local args = assert(load("return " .. argument_text, "arguments", "t", {}))()
 local classes = {}
 local STOP = {}
@@ -105,15 +106,21 @@ env.io = {
     end,
 }
 
+local module_paths = {
+    dkjson = docs .. "/dkjson.lua",
+    xlab_doc = docs .. "/xlab_doc.lua",
+    xlab_theme = src .. "/gui/xlab_theme.lua",
+}
 local modules = {}
 env.require = function(module)
     if modules[module] then return modules[module] end
     if module == "debug" then return env.debug end
     if module == "bhack" or module == "dddd" then return {} end
-    if module ~= "xlab_doc" and module ~= "dkjson" then
+    local path = module_paths[module]
+    if not path then
         error("unsupported measurement dependency: " .. module)
     end
-    local result = assert(loadfile(docs .. "/" .. module .. ".lua", "t", env))()
+    local result = assert(loadfile(path, "t", env))()
     modules[module] = result or true
     return modules[module]
 end
@@ -217,11 +224,11 @@ def object_text(name, args):
     return " ".join(pd_atom(value) for value in [name, *args])
 
 
-def lua_size(lua, probe_file, source, name, args, docs, timeout):
+def lua_size(lua, probe_file, source, name, args, src, timeout):
     # JSON string literals with UTF-8 are also valid Lua string literals.
     arguments = "{" + ",".join(json.dumps(a, ensure_ascii=False) for a in args) + "}"
     result = subprocess.run(
-        [lua, str(probe_file), str(source), name, str(docs), arguments],
+        [lua, str(probe_file), str(source), name, str(src), arguments],
         capture_output=True, text=True, timeout=timeout,
     )
     match = re.search(r"^XLAB_SIZE\s+(\d+)\s+(\d+)\s*$", result.stdout, re.M)
@@ -230,7 +237,7 @@ def lua_size(lua, probe_file, source, name, args, docs, timeout):
     return int(match[1]), int(match[2])
 
 
-def measure(name, metadata, args, lua_sources, lua, probe_file, docs, timeout):
+def measure(name, metadata, args, lua_sources, lua, probe_file, src, timeout):
     settings = metadata.get("readme", {})
     item = lua_sources.get(name)
     if item and re.search(r":set_size\s*\(|:paint\s*\(|doc\.initialize\s*\(", item[1]):
@@ -238,7 +245,7 @@ def measure(name, metadata, args, lua_sources, lua, probe_file, docs, timeout):
             return settings["width"], settings["height"]
         if lua is None:
             raise ValueError("Install Lua or pass --lua to measure Pd-Lua GUIs")
-        width, height = lua_size(lua, probe_file, item[0], name, args, docs, timeout)
+        width, height = lua_size(lua, probe_file, item[0], name, args, src, timeout)
     else:
         width = max(3, len(" ".join(map(str, [name, *args])))) * CHAR_WIDTH + 4
         height = 18
@@ -348,7 +355,7 @@ def inspect_object(name, data, lua_sources, lua, probe_file, root, libdir,
 
     try:
         size = measure(name, data, args, lua_sources, lua, probe_file,
-                       root / "src" / "docs", timeout)
+                       root / "src", timeout)
     except (ValueError, OSError, subprocess.TimeoutExpired) as error:
         reason = f"Cannot measure GUI: {error}"
         size = (max(22, len(name) * CHAR_WIDTH + 4), 18)
@@ -437,7 +444,8 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     libdir = (args.lib_dir or root / "build" / "xlab").resolve()
-    docs = root / "src" / "docs"
+    src = root / "src"
+    docs = src / "docs"
     objects = json.loads((docs / "objects.json").read_text(encoding="utf-8"))
     categories = json.loads((docs / "categories.json").read_text(encoding="utf-8"))
     lua_sources = registered_lua(root)
@@ -466,7 +474,7 @@ def main():
         probe_file.write_text(LUA_PROBE, encoding="utf-8")
         try:
             header_size = lua_size(lua, probe_file, header_source[0],
-                                   "x.docs.readme", [HEADER_WIDTH], docs, args.timeout)
+                                   "x.docs.readme", [HEADER_WIDTH], src, args.timeout)
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             parser.error(f"Cannot measure x.docs.readme: {error}")
         if pd:
