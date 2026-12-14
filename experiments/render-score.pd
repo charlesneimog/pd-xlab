@@ -362,8 +362,8 @@
 #X msg 224 113 chordnoteheads TriangleLeft Diamond PTECH tongue-ram TriangleLeft;
 #X msg 144 219 stop;
 #N canvas 0 0 120 143 /*patcherized*/ 0;
-#X obj 32 103 l.orchidea;
-#X msg 30 60 setpath /home/neimog/Nextcloud/Music-Resources/Samples/Orchidea;
+#X obj 19 103 l.orchidea;
+#X msg 19 60 setpath /home/neimog/Nextcloud/Music-Resources/Samples/Orchidea;
 #X obj 19 23 loadbang;
 #X connect 1 0 0 0;
 #X connect 2 0 1 0;

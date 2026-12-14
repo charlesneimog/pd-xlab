@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="100" viewBox="0 0 320 100">
+  <rect id="system" x="10" y="10" width="300" height="80" stroke="#000000" fill="none">
+    <desc>duration 1000, onset 0,</desc>
+  </rect>
+  <rect id="parent" x="30" y="20" width="145" height="55" fill="#2a9d8f"/>
+  <circle id="child" cx="55" cy="48" r="6" fill="#f4a261"/>
+  <path id="gesture" d="M 80 65 L 116 35 L 150 50" fill="none" stroke="#ffffff"/>
+  <rect id="answer" x="210" y="40" width="60" height="16" fill="#457b9d"/>
+</svg>

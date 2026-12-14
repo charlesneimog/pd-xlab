@@ -391,10 +391,17 @@ endif()
 # ╰──────────────────────────────────────╯
 file(GLOB_RECURSE PATCH_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.pd_lua"
      "${CMAKE_CURRENT_SOURCE_DIR}/src/*.lua" "${CMAKE_CURRENT_SOURCE_DIR}/src/*.pd")
+file(GLOB BUNDLED_HELP_PATCHES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/libraries/bhack/helps/*-help.pd"
+     "${CMAKE_CURRENT_SOURCE_DIR}/libraries/upic/helps/*-help.pd")
+set(BUNDLED_HELP_DATA
+    "${CMAKE_CURRENT_SOURCE_DIR}/libraries/bhack/helps/bhack-help-score.musicxml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/libraries/upic/helps/upic-help-score.svg")
 set(AUDIO_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/bird.wav"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/piano-phrase.wav"
-    "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/piano.wav" "${CMAKE_CURRENT_SOURCE_DIR}/resources/score.musicxml")
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/viola.wav"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/piano.wav"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/score.musicxml")
 
 # ╭──────────────────────────────────────╮
 # │             xlab library             │
@@ -418,7 +425,8 @@ add_custom_target(
     COMMENT "Preparing xlab package files")
 
 pd_add_datafile(edit_files "${PATCH_FILES};${AUDIO_FILES}")
-pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json")
+pd_add_datafile(edit_files "${BUNDLED_HELP_PATCHES};${BUNDLED_HELP_DATA}")
+pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json;${CMAKE_CURRENT_SOURCE_DIR}/src/docs/categories.json")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/experiments")
 

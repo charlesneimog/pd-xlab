@@ -7,6 +7,7 @@ local DEFAULT_RANGE_DB = 70
 local TWO_PI = 2 * math.pi
 local HIT_RADIUS = 6
 
+-- ─────────────────────────────────────
 local MODES = {
 	rect = true,
 	partial = true,
@@ -24,10 +25,42 @@ local MODES = {
 	draw = true,
 	scrub = true,
 }
-local SELECTION_MODES = { rect = true, partial = true, point = true, lasso = true, time = true, frequency = true }
-local EDIT_MODES =
-	{ move = true, frequency_shift = true, time_shift = true, transpose = true, stretch = true, amplitude = true }
-local NOTE_NAMES = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }
+
+-- ─────────────────────────────────────
+local SELECTION_MODES = {
+	rect = true,
+	partial = true,
+	point = true,
+	lasso = true,
+	time = true,
+	frequency = true,
+}
+
+-- ─────────────────────────────────────
+local EDIT_MODES = {
+	move = true,
+	frequency_shift = true,
+	time_shift = true,
+	transpose = true,
+	stretch = true,
+	amplitude = true,
+}
+
+-- ─────────────────────────────────────
+local NOTE_NAMES = {
+	"C",
+	"C#",
+	"D",
+	"D#",
+	"E",
+	"F",
+	"F#",
+	"G",
+	"G#",
+	"A",
+	"A#",
+	"B",
+}
 
 -- ─────────────────────────────────────
 function loris:initialize(_, args)
@@ -53,14 +86,17 @@ function loris:initialize(_, args)
 	self:in_1_begin()
 	self.current = nil
 	self:set_size(math.max(tonumber(args[1]) or 600, 150), math.max(tonumber(args[2]) or 300, 100))
+
+	pd.post(string.format("BG RGB: %d, %d, %d", table.unpack(pd.bg_color())))
+	pd.post(string.format("FG RGB: %d, %d, %d", table.unpack(pd.fg_color())))
+	pd.post(string.format("SE RGB: %d, %d, %d", table.unpack(pd.sel_color())))
+
 	return true
 end
 
 -- ╭─────────────────────────────────────╮
 -- │        Data and undo history        │
 -- ╰─────────────────────────────────────╯
-
--- ─────────────────────────────────────
 function loris:in_1_begin()
 	self.partials, self.selected = {}, {}
 	self.undo_stack, self.redo_stack = {}, {}
@@ -316,6 +352,17 @@ function loris:in_1_select_below(atoms)
 		self:select_tracks(function(_, b)
 			return b.max_frequency < v
 		end)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_select_between(atoms)
+	if self.current then
+		return self:fail("Finish receiving partials before selecting by frequency")
+	end
+	local selection = self:partials_between(atoms, "select_between")
+	if selection then
+		self:set_selection(selection)
 	end
 end
 
@@ -719,16 +766,20 @@ function loris:in_1_remove()
 end
 
 -- ─────────────────────────────────────
-function loris:in_1_remove_partials()
+function loris:in_1_remove_partials(atoms)
 	if self.current then
 		return self:fail("Finish receiving partials before editing")
 	end
-	if not next(self.selected) then
+	local selection = self.selected
+	if atoms and #atoms > 0 then
+		selection = self:partials_between(atoms, "remove_partials")
+	end
+	if not selection or not next(selection) then
 		return
 	end
 	local out = {}
 	for i, track in ipairs(self.partials) do
-		if not self.selected[i] then
+		if not selection[i] then
 			out[#out + 1] = track
 		end
 	end
@@ -1479,14 +1530,31 @@ function loris:set_selection(selection, operation)
 end
 
 -- ─────────────────────────────────────
-function loris:select_tracks(predicate)
+function loris:matching_tracks(predicate)
 	local chosen = {}
 	for i, track in ipairs(self.partials) do
 		if #track.breakpoints > 0 and predicate(track, self.bounds_cache[i], i) then
 			chosen[i] = self:full_ranges(track)
 		end
 	end
-	self:set_selection(chosen)
+	return chosen
+end
+
+-- ─────────────────────────────────────
+function loris:select_tracks(predicate)
+	self:set_selection(self:matching_tracks(predicate))
+end
+
+-- ─────────────────────────────────────
+function loris:partials_between(atoms, name)
+	local low_hz, high_hz = self:interval(atoms, name)
+	if not low_hz then
+		return nil
+	end
+	self:in_1_cancel()
+	return self:matching_tracks(function(_, bounds)
+		return bounds.min_frequency >= low_hz and bounds.max_frequency <= high_hz
+	end)
 end
 
 -- ─────────────────────────────────────
@@ -2405,8 +2473,6 @@ end
 -- ╭─────────────────────────────────────╮
 -- │           Paint callbacks           │
 -- ╰─────────────────────────────────────╯
-
--- ─────────────────────────────────────
 function loris:paint(g)
 	local v = self:plot_view()
 	v.background = pd.bg_color()
@@ -2425,7 +2491,7 @@ end
 function loris:paint_layer_2(g)
 	local v = self:plot_view()
 	v.background = pd.bg_color()
-	v.trace_color = pd.sel_color()
+	v.trace_color = pd.gop_color()
 	g:set_color(table.unpack(v.background))
 	g:fill_rect(1, 1, 1, 1)
 	for i, ranges in pairs(self.selected) do
@@ -2439,7 +2505,7 @@ end
 -- ─────────────────────────────────────
 function loris:paint_layer_3(g)
 	local background = pd.bg_color()
-	local selection = pd.sel_color()
+	local selection = pd.fg_color()
 	g:set_color(table.unpack(background))
 	g:fill_rect(2, 2, 1, 1)
 	local v = self:plot_view()

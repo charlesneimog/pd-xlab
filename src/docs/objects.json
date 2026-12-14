@@ -5070,6 +5070,22 @@
                 ],
                 "description": "Selects complete partials whose maximum frequency is strictly below the threshold."
             },
+            "select_between": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "low_hz",
+                        "type": "float",
+                        "description": "Lower bound in Hz."
+                    },
+                    {
+                        "name": "high_hz",
+                        "type": "float",
+                        "description": "Upper bound in Hz."
+                    }
+                ],
+                "description": "Selects complete partials whose entire frequency range lies within the inclusive bounds."
+            },
             "select_time": {
                 "inlet": 1,
                 "arguments": [
@@ -5354,8 +5370,19 @@
             },
             "remove_partials": {
                 "inlet": 1,
-                "arguments": [],
-                "description": "Removes every partial containing at least one selected breakpoint."
+                "arguments": [
+                    {
+                        "name": "low_hz",
+                        "type": "float",
+                        "description": "Optional lower bound in Hz."
+                    },
+                    {
+                        "name": "high_hz",
+                        "type": "float",
+                        "description": "Optional upper bound in Hz."
+                    }
+                ],
+                "description": "With two bounds, removes every partial whose entire frequency range lies within the inclusive bounds. With no arguments, removes every partial containing at least one selected breakpoint."
             },
             "copy": {
                 "inlet": 1,
@@ -13103,21 +13130,1190 @@
             "x.grain~"
         ]
     },
-    "u.svg.read": {
-        "category": "cac",
-        "description": "Loads a UPIC score from an SVG file and plays its timed events as dddd messages.",
+    "bhack": {
+        "category": "bhack",
+        "description": "Reports the bundled bhack library version.",
         "status": "experimental",
         "arguments": [],
         "inlets": [
             {
                 "type": "message",
-                "description": "File loading and playback controls."
+                "description": "Version query."
+            }
+        ],
+        "outlets": [],
+        "methods": {
+            "version": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Prints the bhack version to the Pd console."
+            }
+        },
+        "technical_notes": [
+            "Creating the object also prints the version."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.define",
+            "bhack.print",
+            "bhack.rhythmtree",
+            "bhack.voice"
+        ]
+    },
+    "bhack.arithmser": {
+        "category": "bhack",
+        "description": "Generates a list of evenly spaced numbers.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "first",
+                "type": "float",
+                "default": 0,
+                "optional": true,
+                "description": "Starting value."
+            },
+            {
+                "name": "last",
+                "type": "float",
+                "default": 10,
+                "optional": true,
+                "description": "Inclusive limit."
+            },
+            {
+                "name": "step",
+                "type": "float",
+                "default": 1,
+                "optional": true,
+                "description": "Nonzero increment. Use a negative step to count down."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "bang/float",
+                "description": "Bang generates the sequence. A float sets the first value."
+            },
+            {
+                "type": "float",
+                "description": "Sets the last value."
+            },
+            {
+                "type": "float",
+                "description": "Sets the step."
             }
         ],
         "outlets": [
             {
                 "type": "dddd",
-                "description": "One dddd value for each SVG event when playback reaches its onset."
+                "description": "Arithmetic sequence."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Generates the sequence with the current bounds and step."
+            }
+        },
+        "technical_notes": [
+            "Supply all three creation arguments to override the defaults."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.repeat",
+            "bhack.op",
+            "bhack.iterate"
+        ]
+    },
+    "bhack.bpf": {
+        "category": "bhack",
+        "description": "Displays a breakpoint function from normalized coordinate pairs.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Ordered list of (x y) pairs. Use ascending x values and coordinates from 0 to 1."
+            }
+        ],
+        "outlets": [],
+        "methods": {},
+        "technical_notes": [
+            "The initial curve runs from (0 0) to (1 1). Moving the pointer over the display shows its normalized coordinates and marks the interpolated point on the curve."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.define",
+            "bhack.list",
+            "bhack.collect"
+        ],
+        "readme": {
+            "args": [],
+            "width": 200,
+            "height": 200
+        }
+    },
+    "bhack.chord": {
+        "category": "bhack",
+        "description": "Displays and outputs one chord.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "-size",
+                "type": "flag",
+                "optional": true,
+                "description": "Optional flag followed by width and height in pixels. Place it before -clef and the pitches."
+            },
+            {
+                "name": "-clef",
+                "type": "flag",
+                "optional": true,
+                "description": "Optional flag followed by a clef key. The default clef is g."
+            },
+            {
+                "name": "pitches",
+                "type": "list",
+                "optional": true,
+                "description": "Optional initial pitches written as note names."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/symbol/dddd",
+                "description": "Pitch, list of pitches, or chord data. Updates the preview and outputs the chord."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Chord record with its notes."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the current chord."
+            },
+            "clef": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "key",
+                        "type": "symbol",
+                        "description": "Clef key."
+                    }
+                ],
+                "description": "Changes the preview clef. Common keys include g for treble, f for bass, c for alto, and gf for grand staff."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.note",
+            "bhack.chord-seq",
+            "bhack.voice",
+            "bhack.ntom"
+        ],
+        "readme": {
+            "args": [
+                "C4",
+                "E4",
+                "G4"
+            ],
+            "width": 88,
+            "height": 52
+        }
+    },
+    "bhack.chord-seq": {
+        "category": "bhack",
+        "description": "Displays and plays a sequence of chords.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "width",
+                "type": "float",
+                "default": 200,
+                "optional": true,
+                "description": "Display width in pixels."
+            },
+            {
+                "name": "height",
+                "type": "float",
+                "default": 80,
+                "optional": true,
+                "description": "Display height in pixels."
+            },
+            {
+                "name": "staff_size",
+                "type": "float",
+                "default": 4,
+                "optional": true,
+                "description": "Staff line spacing in pixels."
+            },
+            {
+                "name": "staff_gap",
+                "type": "float",
+                "default": 8,
+                "optional": true,
+                "description": "Gap between staves in staff spaces."
+            },
+            {
+                "name": "clef",
+                "type": "symbol",
+                "default": "g",
+                "optional": true,
+                "description": "Clef key, such as g, f, c, percussion, or gf."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd/float",
+                "description": "Updates the chord sequence from a list or dddd. Send 1 to play or 0 to stop."
+            },
+            {
+                "type": "dddd",
+                "description": "Optional list of onset times in milliseconds, one per chord."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "list",
+                "description": "MIDI pitch and velocity pairs. Velocity 0 releases the note."
+            },
+            {
+                "type": "bang",
+                "description": "Signals the end of playback."
+            },
+            {
+                "type": "dddd",
+                "description": "Current chord sequence, sent when it changes or on bang."
+            }
+        ],
+        "methods": {
+            "bpm": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "tempo",
+                        "type": "float",
+                        "default": 120,
+                        "description": "Positive tempo in BPM."
+                    }
+                ],
+                "description": "Sets the quarter-note tempo."
+            },
+            "size": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "width",
+                        "type": "float",
+                        "description": "Width in pixels."
+                    },
+                    {
+                        "name": "height",
+                        "type": "float",
+                        "description": "Height in pixels."
+                    }
+                ],
+                "description": "Resizes the score display."
+            },
+            "staffsize": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "size",
+                        "type": "float",
+                        "description": "Positive spacing in pixels."
+                    }
+                ],
+                "description": "Sets the staff line spacing."
+            },
+            "staffgap": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "gap",
+                        "type": "float",
+                        "description": "Nonnegative gap in staff spaces."
+                    }
+                ],
+                "description": "Sets the gap between staves."
+            },
+            "clef": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "key",
+                        "type": "symbol",
+                        "description": "Clef key such as g, f, c, or gf."
+                    }
+                ],
+                "description": "Changes the clef."
+            },
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the current chord sequence from outlet 3."
+            },
+            "play": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Starts playback from the beginning."
+            },
+            "stop": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Stops playback and releases sounding notes."
+            },
+            "clear": {
+                "inlet": 2,
+                "arguments": [],
+                "description": "Removes explicit onsets and returns to tempo-based playback."
+            },
+            "save": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "filename",
+                        "type": "symbol",
+                        "description": "Destination file."
+                    }
+                ],
+                "description": "Writes the current notation view as SVG."
+            }
+        },
+        "technical_notes": [
+            "The onset list is matched to the chord list by index. Each onset must be finite and nonnegative. Playback orders chords by their onset times."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.chord",
+            "bhack.voice",
+            "bhack.quantize",
+            "bhack.retrograde"
+        ],
+        "readme": {
+            "args": [],
+            "width": 200,
+            "height": 80
+        }
+    },
+    "bhack.collect": {
+        "category": "bhack",
+        "description": "Collects values into a dddd list.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "bang/dddd",
+                "description": "Bang outputs the collection. Accepts begin and end notifications from bhack.iterate."
+            },
+            {
+                "type": "float/symbol/dddd",
+                "description": "Appends a scalar or one complete dddd value. For a plain Pd list, appends its first atom."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "List of collected values in arrival order."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the values collected so far."
+            },
+            "clear": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Empties the collection."
+            }
+        },
+        "technical_notes": [
+            "Connect both outlets of bhack.iterate to the corresponding inlets of bhack.collect. The begin notification clears the collection and end outputs it."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.iterate",
+            "bhack.list",
+            "bhack.join"
+        ]
+    },
+    "bhack.copy": {
+        "category": "bhack",
+        "description": "Makes an independent copy of a dddd value.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "anything",
+                "description": "Value to copy. Accepts Pd scalars and lists as well as dddd data."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Copied data with the original type tag, when present."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Copies the last input again."
+            }
+        },
+        "technical_notes": [
+            "Copies tables recursively, including values inside nested lists and records."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.define",
+            "bhack.equal",
+            "bhack.set"
+        ]
+    },
+    "bhack.define": {
+        "category": "bhack",
+        "description": "Converts Pd numbers and lists to dddd.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "name",
+                "type": "symbol",
+                "optional": true,
+                "description": "Optional name used to store the most recent value for Lua callers."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/float",
+                "description": "Pd number or list. Use parentheses or brackets for nested lists."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Converted value. Pd lists are tagged as list."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "Named values are available to Lua callers through bhack.get_global_var(name)."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.topd",
+            "bhack.list",
+            "bhack.print"
+        ]
+    },
+    "bhack.depth": {
+        "category": "bhack",
+        "description": "Reports the maximum nesting depth of a dddd value.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Value to measure."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float",
+                "description": "Depth. A scalar has depth 0 and a flat list has depth 1."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.length",
+            "bhack.flat",
+            "bhack.type"
+        ]
+    },
+    "bhack.equal": {
+        "category": "bhack",
+        "description": "Tests two values for structural equality.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "anything",
+                "description": "First value. Triggers the comparison once a second value is stored."
+            },
+            {
+                "type": "anything",
+                "description": "Stores the second value."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float",
+                "description": "1 when the types and contents match, otherwise 0."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Compares the last left input with the stored right input."
+            }
+        },
+        "technical_notes": [
+            "Compares nested values by key and also checks the dddd type or inferred data type."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.type",
+            "bhack.copy",
+            "bhack.str.=="
+        ]
+    },
+    "bhack.filter": {
+        "category": "bhack",
+        "description": "Outputs the value of one field as dddd.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "field",
+                "type": "symbol/float",
+                "description": "Field name or numeric key to look up."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Record or list containing the requested field."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Value at the specified key when present."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.get",
+            "bhack.getkey",
+            "bhack.set",
+            "bhack.printkeys"
+        ],
+        "readme": {
+            "args": [
+                "pitch"
+            ]
+        }
+    },
+    "bhack.flat": {
+        "category": "bhack",
+        "description": "Removes one level of nesting from a dddd list.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "List whose immediate sublists should be expanded."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "List with each immediate sublist replaced by its elements."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.depth",
+            "bhack.join",
+            "bhack.topd"
+        ]
+    },
+    "bhack.ftom": {
+        "category": "bhack",
+        "description": "Converts frequencies in Hz to MIDI pitches.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Positive frequency or flat list of positive frequencies in Hz."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Fractional MIDI pitch or flat list of pitches."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "440 Hz corresponds to MIDI pitch 69."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.mtof",
+            "bhack.mton",
+            "bhack.ntom"
+        ]
+    },
+    "bhack.get": {
+        "category": "bhack",
+        "description": "Outputs the values of one or more dddd fields.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "fields",
+                "type": "list",
+                "description": "One or more field names or numeric keys, in outlet order."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Record or list to inspect."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float/symbol/dddd",
+                "description": "One outlet per field. Numbers and booleans are floats, strings are symbols, and tables are dddd.",
+                "repeat": true
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "Outputs right to left. Missing fields are skipped. Booleans appear as 1 or 0."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.filter",
+            "bhack.getkey",
+            "bhack.set",
+            "bhack.printkeys"
+        ],
+        "readme": {
+            "args": [
+                "pitch",
+                "type"
+            ]
+        }
+    },
+    "bhack.getkey": {
+        "category": "bhack",
+        "description": "Looks up selected keys in a dddd record.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "keys",
+                "type": "list",
+                "description": "Field names or numeric keys to read."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Record or list to inspect."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float/symbol/dddd",
+                "description": "One outlet per key. Scalars use Pd messages and nested lists use dddd.",
+                "repeat": true
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "Outputs right to left and skips missing keys. The current implementation raises an error for flat table fields. bhack.get handles table values at any depth."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.get",
+            "bhack.filter",
+            "bhack.printkeys"
+        ],
+        "readme": {
+            "args": [
+                "pitch",
+                "type"
+            ]
+        }
+    },
+    "bhack.insert": {
+        "category": "bhack",
+        "description": "Inserts items before a position in a list.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "index",
+                "type": "float",
+                "default": 1,
+                "optional": true,
+                "description": "Initial insertion position."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "List to insert into. Triggers output once the items are stored."
+            },
+            {
+                "type": "anything",
+                "description": "Stores a list of items to insert, or one value as a single item."
+            },
+            {
+                "type": "float",
+                "description": "Sets the insertion index."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "List with the new items inserted."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Applies the current settings to the last list."
+            }
+        },
+        "technical_notes": [
+            "Indices start at 1. Negative indices count from the end and length + 1 appends after the final item."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.remove",
+            "bhack.join",
+            "bhack.slice"
+        ]
+    },
+    "bhack.interp": {
+        "category": "bhack",
+        "description": "Interpolates pitches between matching data structures.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "amount",
+                "type": "float",
+                "default": 0.5,
+                "min": 0,
+                "max": 1,
+                "optional": true,
+                "description": "Blend from the source at 0 to the target at 1."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "float/symbol/list/dddd",
+                "description": "Source pitch, list, note, chord, or voice. Triggers the interpolation once a target is stored."
+            },
+            {
+                "type": "float/symbol/list/dddd",
+                "description": "Stores the target with matching structure."
+            },
+            {
+                "type": "float",
+                "description": "Stores the interpolation amount from 0 to 1."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float/symbol/dddd",
+                "description": "Interpolated MIDI pitch, note name, or structured result."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Recomputes from the previous source and the current target and amount."
+            }
+        },
+        "technical_notes": [
+            "Interpolation uses semitones. At 1 the output is a copy of the target."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.transpose",
+            "bhack.invert",
+            "bhack.mton"
+        ]
+    },
+    "bhack.invert": {
+        "category": "bhack",
+        "description": "Reflects pitches around an inversion axis.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "axis",
+                "type": "float/symbol",
+                "optional": true,
+                "description": "MIDI pitch or note name. By default the first pitch in each input sets the axis."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "float/symbol/list/dddd",
+                "description": "Pitch, nested pitch list, note, chord, or voice."
+            },
+            {
+                "type": "float/symbol",
+                "description": "Sets the axis as a MIDI pitch or note name."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float/symbol/dddd",
+                "description": "Inverted MIDI pitch, note name, or structured result."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Inverts the previous input using the current axis."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.transpose",
+            "bhack.retrograde",
+            "bhack.interp"
+        ]
+    },
+    "bhack.iterate": {
+        "category": "bhack",
+        "description": "Outputs the elements of a dddd list or musical structure.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "List, chord, chord sequence, or voice to traverse."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "A list containing begin before iteration and end after iteration."
+            },
+            {
+                "type": "dddd",
+                "description": "One top-level element at a time, in order. Chords yield notes and voices yield chords."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "Connect outlet 1 to the left inlet of bhack.collect and route outlet 2 through any processing before its right inlet."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.collect",
+            "bhack.nth",
+            "bhack.length"
+        ]
+    },
+    "bhack.join": {
+        "category": "bhack",
+        "description": "Concatenates lists from multiple inlets.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "inlet_count",
+                "type": "float",
+                "default": 2,
+                "min": 2,
+                "optional": true,
+                "description": "Number of list inlets."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "First list. Outputs the result when all inlets have a list."
+            },
+            {
+                "type": "list/dddd",
+                "description": "Stores one list in each additional inlet.",
+                "repeat": true
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "One list containing each inlet's items in inlet order."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Recomputes using the stored input lists."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.zip",
+            "bhack.insert",
+            "bhack.list"
+        ]
+    },
+    "bhack.length": {
+        "category": "bhack",
+        "description": "Counts the top-level elements of a dddd list.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "List to count."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float",
+                "description": "Number of top-level elements. Each sublist counts as one element."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.depth",
+            "bhack.nth",
+            "bhack.iterate"
+        ]
+    },
+    "bhack.list": {
+        "category": "bhack",
+        "description": "Builds a dddd list with one element per inlet.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "inlet_count",
+                "type": "float",
+                "min": 1,
+                "description": "Number of inlets. Use a positive integer."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "float/dddd",
+                "description": "Stores the first element and outputs the list."
+            },
+            {
+                "type": "float/dddd",
+                "description": "Stores one element in each additional inlet.",
+                "repeat": true
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "List of values in inlet order. A dddd list received at an inlet is kept as one nested element."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "Set the right inlets before triggering the left inlet."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.define",
+            "bhack.collect",
+            "bhack.join"
+        ],
+        "readme": {
+            "args": [
+                2
+            ]
+        }
+    },
+    "bhack.load": {
+        "category": "bhack",
+        "description": "Loads data from a file written by bhack.save.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "filename",
+                "type": "symbol",
+                "optional": true,
+                "description": "File to load on bang. Relative paths use the patch directory."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "bang/symbol/message",
+                "description": "Bang reloads the stored path. A filename symbol reads it immediately."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Decoded data with the stored type tag when available."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Reads the current filename."
+            },
+            "read": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "filename",
+                        "type": "symbol",
+                        "description": "File to read."
+                    }
+                ],
+                "description": "Reads a file and stores its path on success."
+            },
+            "file": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "filename",
+                        "type": "symbol",
+                        "description": "File to select."
+                    }
+                ],
+                "description": "Sets the path for the next bang."
+            }
+        },
+        "technical_notes": [
+            "Reads the current bhack binary format and the older version 1 format."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.save",
+            "bhack.print",
+            "bhack.musicxml"
+        ]
+    },
+    "bhack.mtof": {
+        "category": "bhack",
+        "description": "Converts MIDI pitches to frequencies in Hz.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "float/list/dddd",
+                "description": "MIDI pitch or nested list of MIDI pitches."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float/dddd",
+                "description": "Frequency in Hz as a float for one pitch or dddd for a list."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Converts the last input again."
+            }
+        },
+        "technical_notes": [
+            "Uses A4 = 440 Hz and supports fractional MIDI pitch values."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.ftom",
+            "bhack.mton",
+            "bhack.ntom"
+        ]
+    },
+    "bhack.mton": {
+        "category": "bhack",
+        "description": "Spells MIDI pitches as note names.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "temperament",
+                "type": "symbol",
+                "default": "12edo",
+                "values": [
+                    "12edo",
+                    "24edo",
+                    "96edo"
+                ],
+                "optional": true,
+                "description": "Equal divisions per octave used to spell pitches."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "float/list/dddd",
+                "description": "MIDI pitch, list of pitches, or nested dddd of numeric pitches."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Note name or data with the original shape and pitches replaced by note names."
+            }
+        ],
+        "methods": {
+            "keysig": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "symbol/float",
+                        "description": "Use on, off, 1, or 0."
+                    }
+                ],
+                "description": "Enables or disables spelling with the fewest compatible accidentals. The default is off."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.ntom",
+            "bhack.mtof",
+            "bhack.note"
+        ]
+    },
+    "bhack.musicxml": {
+        "category": "bhack",
+        "description": "Imports a MusicXML file as a bhack voice.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "filename",
+                "type": "symbol",
+                "optional": true,
+                "description": "Optional file to read on bang."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "symbol/bang/message",
+                "description": "Read a path, reload the current file, or request separate score components."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd/message",
+                "description": "Imported voice or two tagged score components on getdata."
             }
         ],
         "methods": {
@@ -13126,65 +14322,1599 @@
                 "arguments": [
                     {
                         "name": "filename",
-                        "type": "symbol"
+                        "type": "symbol",
+                        "description": "Path to a .musicxml or .xml file."
                     }
                 ],
-                "description": "Loads an SVG score. Each score system needs onset and duration values in its description."
+                "description": "Reads the file and outputs a voice."
             },
-            "play": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Reads the creation path or reloads the last file successfully read."
+            },
+            "getdata": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs chord-seq followed by tree, both carrying dddd values. Route by the selector to split them."
+            }
+        },
+        "technical_notes": [
+            "Imports single-part, single-staff partwise or timewise scores with a single rhythm at a time. Relative paths start at the patch directory.",
+            "The voice includes the original MusicXML in its source_musicxml field.",
+            "The x.xml2scofo object uses the imported voice to write an OpenScofo score."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.voice",
+            "bhack.voicebuilder",
+            "bhack.rhythmtree"
+        ]
+    },
+    "bhack.note": {
+        "category": "bhack",
+        "description": "Displays and outputs one musical note.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "-size",
+                "type": "flag",
+                "optional": true,
+                "description": "Optional flag followed by width and height in pixels. Place it before -clef and the pitch."
+            },
+            {
+                "name": "-clef",
+                "type": "flag",
+                "optional": true,
+                "description": "Optional flag followed by a clef key. The default clef is g."
+            },
+            {
+                "name": "pitch",
+                "type": "symbol",
+                "optional": true,
+                "description": "Initial note name, such as C4."
+            },
+            {
+                "name": "notehead",
+                "type": "symbol",
+                "optional": true,
+                "description": "Optional notehead name such as X."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "symbol/list/dddd",
+                "description": "Note name, note name and notehead pair, or dddd note record. Updates and outputs the note."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Note record with its written pitch and optional notation fields."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the current note."
+            },
+            "clef": {
                 "inlet": 1,
                 "arguments": [
                     {
-                        "name": "onset",
-                        "type": "float",
-                        "default": 0,
-                        "unit": "ms",
-                        "optional": true
+                        "name": "key",
+                        "type": "symbol",
+                        "description": "Clef key."
                     }
                 ],
-                "description": "Starts playback from the requested time in milliseconds."
-            },
-            "pause": {
-                "inlet": 1,
-                "arguments": [],
-                "description": "Stops the playback clock."
+                "description": "Changes the preview clef. Common keys include g for treble, f for bass, c for alto, and gf for grand staff."
             }
         },
         "technical_notes": [],
         "references": [],
         "seealso": [
-            "u.attr.filter",
-            "u.attr.get",
-            "u.children.get",
-            "u.path.play"
+            "bhack.chord",
+            "bhack.mton",
+            "bhack.ntom",
+            "bhack.get"
+        ],
+        "readme": {
+            "args": [
+                "C4"
+            ],
+            "width": 60,
+            "height": 52
+        }
+    },
+    "bhack.nth": {
+        "category": "bhack",
+        "description": "Extracts one element of a dddd list by index.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "index",
+                "type": "float",
+                "min": 1,
+                "description": "Initial index. The first item is at 1."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "List to index."
+            },
+            {
+                "type": "float",
+                "description": "Stores the index for the next input."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Element at the selected index."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.nth-random",
+            "bhack.slice",
+            "bhack.length"
+        ],
+        "readme": {
+            "args": [
+                1
+            ]
+        }
+    },
+    "bhack.nth-random": {
+        "category": "bhack",
+        "description": "Chooses one random element from a list.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "Nonempty list to sample."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Randomly chosen element."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.nth",
+            "bhack.shuffle",
+            "bhack.iterate"
+        ]
+    },
+    "bhack.ntom": {
+        "category": "bhack",
+        "description": "Converts written note names to MIDI pitch values.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "symbol/list/dddd",
+                "description": "Note name such as C4, list of names, or a dddd note, chord, or nested list."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float/dddd",
+                "description": "MIDI pitch as a float, or a dddd list of pitches for structured input."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "Recognizes accidentals and bhack microtonal modifiers, including ^, v, +, and -."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.mton",
+            "bhack.mtof",
+            "bhack.note"
+        ]
+    },
+    "bhack.op": {
+        "category": "bhack",
+        "description": "Applies arithmetic to numbers and nested lists.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "operator",
+                "type": "symbol",
+                "values": [
+                    "+",
+                    "-",
+                    "*",
+                    "/"
+                ],
+                "description": "Arithmetic operator."
+            },
+            {
+                "name": "operand",
+                "type": "list",
+                "optional": true,
+                "description": "Optional initial right-hand operand as a list."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Left operand. Triggers calculation."
+            },
+            {
+                "type": "float/dddd",
+                "description": "Stores the right operand."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Arithmetic result."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "Corresponding nested lists must have matching lengths. Scalars can be applied across a sublist. Division by zero gives zero."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.arithmser",
+            "bhack.interp",
+            "bhack.transpose"
+        ],
+        "readme": {
+            "args": [
+                "+"
+            ]
+        }
+    },
+    "bhack.print": {
+        "category": "bhack",
+        "description": "Prints dddd scalars or list items to the Pd console.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Scalar or nested list to print."
+            }
+        ],
+        "outlets": [],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.printkeys",
+            "bhack.topd",
+            "bhack.define"
+        ]
+    },
+    "bhack.printkeys": {
+        "category": "bhack",
+        "description": "Prints top-level dddd keys to the Pd console.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Record or list whose keys should be printed."
+            }
+        ],
+        "outlets": [],
+        "methods": {},
+        "technical_notes": [
+            "The order of printed keys can vary."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.get",
+            "bhack.getkey",
+            "bhack.print"
+        ]
+    },
+    "bhack.quantize": {
+        "category": "bhack",
+        "description": "Converts millisecond durations or onsets to a rhythm tree.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "bpm",
+                "type": "float",
+                "default": 120,
+                "optional": true,
+                "description": "Positive quarter-note tempo."
+            },
+            {
+                "name": "grid_denominator",
+                "type": "float",
+                "optional": true,
+                "description": "Subdivision of a whole note. Defaults to the larger of 16 and the meter denominator. Use a multiple of the meter denominator up to 1024."
+            },
+            {
+                "name": "numerator",
+                "type": "float",
+                "default": 4,
+                "min": 1,
+                "optional": true,
+                "description": "Meter numerator."
+            },
+            {
+                "name": "denominator",
+                "type": "float",
+                "default": 4,
+                "max": 1024,
+                "optional": true,
+                "description": "Power-of-two meter denominator."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "float/list/dddd",
+                "description": "Duration or list of durations in milliseconds. Also accepts a dddd record with durations, onsets, and optional end_ms."
+            },
+            {
+                "type": "float/list/dddd",
+                "description": "Stores onset times for the next duration input. An empty dddd list clears the stored onsets."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Quantized rhythm tree with the tempo, rests, and ties."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Quantizes the last input again."
+            },
+            "onsets": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "times",
+                        "type": "list",
+                        "description": "Strictly increasing, nonnegative millisecond onsets."
+                    }
+                ],
+                "description": "Quantizes from onset times alone, taking the difference between adjacent onsets as the duration."
+            }
+        },
+        "technical_notes": [
+            "Negative durations represent rests. Gaps and the remainder of a final measure become rests, and notes crossing bar lines are tied.",
+            "With onsets alone, the last event repeats the previous interval, or lasts one grid step for a single onset. A record with end_ms can specify the last endpoint."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.rhythmtree",
+            "bhack.voice",
+            "bhack.voicebuilder"
+        ]
+    },
+    "bhack.remove": {
+        "category": "bhack",
+        "description": "Removes selected positions from a list.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "indices",
+                "type": "list",
+                "optional": true,
+                "description": "One or more indices to remove. The default removes the first item."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "List to process."
+            },
+            {
+                "type": "float/list/dddd",
+                "description": "Stores a replacement index or list of indices."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "List containing the remaining items in order."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Applies the current indices to the last input list."
+            }
+        },
+        "technical_notes": [
+            "Indices refer to positions in the original list. The first is 1 and the last is -1 when counting from the end."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.insert",
+            "bhack.slice",
+            "bhack.nth"
+        ]
+    },
+    "bhack.repeat": {
+        "category": "bhack",
+        "description": "Repeats an item or list.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "count",
+                "type": "float",
+                "default": 2,
+                "min": 0,
+                "optional": true,
+                "description": "Number of repetitions."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "anything",
+                "description": "Value or list to repeat."
+            },
+            {
+                "type": "float",
+                "description": "Sets the nonnegative integer repeat count."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Repeated items as one list. Each repetition of a list contributes its top-level elements."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Repeats the last input using the current count."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.arithmser",
+            "bhack.join",
+            "bhack.list"
+        ]
+    },
+    "bhack.retrograde": {
+        "category": "bhack",
+        "description": "Reverses a musical sequence and its rhythm.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "List, chord sequence, rhythm tree, or voice."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Reversed material. Voice and tree output preserve durations and reorient ties."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Reverses the last input again."
+            }
+        },
+        "technical_notes": [
+            "Voice and tree input also reverse slur and hairpin positions and exchange crescendos with diminuendos."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.reverse",
+            "bhack.invert",
+            "bhack.transpose",
+            "bhack.rhythmtree"
+        ]
+    },
+    "bhack.reverse": {
+        "category": "bhack",
+        "description": "Reverses the top-level items of a list.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "List to reverse."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "List in reverse order with sublists intact."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Reverses the last input list again."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.retrograde",
+            "bhack.rotate",
+            "bhack.shuffle"
+        ]
+    },
+    "bhack.rhythmtree": {
+        "category": "bhack",
+        "description": "Builds and edits a meter-aware rhythm tree.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "numerator",
+                "type": "float",
+                "default": 4,
+                "min": 1,
+                "optional": true,
+                "description": "Default meter numerator."
+            },
+            {
+                "name": "denominator",
+                "type": "float",
+                "default": 4,
+                "max": 1024,
+                "optional": true,
+                "description": "Default meter denominator. Use a power of two."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd/message",
+                "description": "Rhythm weights, one or more measures, or a rhythm tree. Replaces the current tree."
+            },
+            {
+                "type": "list/dddd",
+                "description": "Sets the meter as numerator and denominator for new measures."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Rhythm tree with a meter and weights for each measure."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the current tree. Before the first input, builds one measure with one equal weight per beat."
+            },
+            "meter": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "numerator",
+                        "type": "float",
+                        "description": "Beats per measure."
+                    },
+                    {
+                        "name": "denominator",
+                        "type": "float",
+                        "description": "Beat unit as a power of two."
+                    }
+                ],
+                "description": "Sets the default meter."
+            },
+            "append": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "weights",
+                        "type": "list",
+                        "description": "Weights or explicit measures."
+                    }
+                ],
+                "description": "Adds measures and outputs the updated tree."
+            },
+            "remove": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "index",
+                        "type": "float",
+                        "description": "Measure index. Use 1 for the first or -1 for the last."
+                    }
+                ],
+                "description": "Removes the selected measure and outputs the updated tree."
+            },
+            "clear": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Empties the tree and outputs it."
+            }
+        },
+        "technical_notes": [
+            "Positive weights represent notes and negative weights represent rests. A weight such as 1_ ties forward. Use ((4 4) (1 1 -1 1)) for a measure with an explicit meter."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.quantize",
+            "bhack.voicebuilder",
+            "bhack.voice",
+            "bhack.retrograde"
+        ]
+    },
+    "bhack.rotate": {
+        "category": "bhack",
+        "description": "Rotates a list by a number of positions.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "steps",
+                "type": "float",
+                "default": 1,
+                "optional": true,
+                "description": "Initial integer step count."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "List to rotate."
+            },
+            {
+                "type": "float",
+                "description": "Stores a new step count."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Rotated list. Positive steps move items to the left and negative steps move them to the right."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Rotates the last list with the current step count."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.reverse",
+            "bhack.shuffle",
+            "bhack.slice"
+        ]
+    },
+    "bhack.save": {
+        "category": "bhack",
+        "description": "Saves a value to a bhack binary data file.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "filename",
+                "type": "symbol",
+                "optional": true,
+                "description": "Initial destination. Relative paths use the patch directory."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "anything",
+                "description": "Value to save. Accepts Pd scalars and lists as well as dddd data."
+            },
+            {
+                "type": "symbol",
+                "description": "Stores the destination filename."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "bang",
+                "description": "Signals a successful write."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Writes the last successfully saved value to the current path again."
+            },
+            "file": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "filename",
+                        "type": "symbol",
+                        "description": "Destination file."
+                    }
+                ],
+                "description": "Sets the destination path."
+            }
+        },
+        "technical_notes": [
+            "The binary format preserves nested tables, scalar values, and a dddd type tag when present. Use bhack.load to read the file."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.load",
+            "bhack.define",
+            "bhack.copy"
+        ]
+    },
+    "bhack.set": {
+        "category": "bhack",
+        "description": "Sets one or more fields in a dddd table.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "fields",
+                "type": "list",
+                "description": "One or more field names or numeric keys, each with a corresponding additional inlet."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Record or list to update. Set every field value before sending the input."
+            },
+            {
+                "type": "anything",
+                "description": "Stores the value for one field per additional inlet.",
+                "repeat": true
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Updated table with the supplied fields added or replaced."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.get",
+            "bhack.filter",
+            "bhack.copy"
+        ],
+        "readme": {
+            "args": [
+                "pitch"
+            ]
+        }
+    },
+    "bhack.shuffle": {
+        "category": "bhack",
+        "description": "Randomizes the order of a list's top-level items.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "List to shuffle."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Shuffled list with sublists intact."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Shuffles the previous input again."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.nth-random",
+            "bhack.rotate",
+            "bhack.sort"
+        ]
+    },
+    "bhack.slice": {
+        "category": "bhack",
+        "description": "Extracts an inclusive range of list items.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "first",
+                "type": "float",
+                "default": 1,
+                "optional": true,
+                "description": "First included index."
+            },
+            {
+                "name": "last",
+                "type": "float",
+                "default": -1,
+                "optional": true,
+                "description": "Last included index."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "List to slice."
+            },
+            {
+                "type": "float/list/dddd",
+                "description": "Sets the first index, or supplies both indices."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Items in the requested range, in order."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Slices the previous input with the current bounds."
+            }
+        },
+        "technical_notes": [
+            "The first index is 1 and negative indices count back from the end. The range is clipped to the input list."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.nth",
+            "bhack.remove",
+            "bhack.insert"
+        ]
+    },
+    "bhack.sort": {
+        "category": "bhack",
+        "description": "Sorts list values or records by a selected field.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "field",
+                "type": "symbol/float",
+                "optional": true,
+                "description": "Optional field name or numeric index to sort by."
+            },
+            {
+                "name": "order",
+                "type": "symbol",
+                "default": "asc",
+                "values": [
+                    "asc",
+                    "desc"
+                ],
+                "optional": true,
+                "description": "Sort direction. Specify it alone to sort plain values."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "Values to sort, or records containing the selected field."
+            },
+            {
+                "type": "symbol/float/list/dddd",
+                "description": "Sets the field and direction, or changes only the direction with asc or desc."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Sorted list. Items with equal keys retain their input order."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Sorts the last input again using the current settings."
+            }
+        },
+        "technical_notes": [
+            "In ascending order, numbers precede strings and strings precede booleans."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.shuffle",
+            "bhack.reverse",
+            "bhack.get"
+        ]
+    },
+    "bhack.str.==": {
+        "category": "bhack",
+        "description": "Compares a string to a fixed value.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "value",
+                "type": "symbol",
+                "description": "String to match."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "symbol/dddd",
+                "description": "String to compare."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float",
+                "description": "1 for an exact match and 0 otherwise."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.str.sub",
+            "bhack.equal",
+            "bhack.type"
+        ],
+        "readme": {
+            "args": [
+                "C4"
+            ]
+        }
+    },
+    "bhack.str.sub": {
+        "category": "bhack",
+        "description": "Applies Lua pattern substitutions to strings.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "symbol/dddd",
+                "description": "Symbol, dddd string, or flat dddd list of strings."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "symbol/dddd",
+                "description": "Text after all substitution rules, using the same message family as the input."
+            }
+        ],
+        "methods": {
+            "add": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "pattern",
+                        "type": "symbol",
+                        "description": "Lua string pattern."
+                    },
+                    {
+                        "name": "replacement",
+                        "type": "symbol",
+                        "optional": true,
+                        "description": "Replacement text. Omit it to delete matches."
+                    }
+                ],
+                "description": "Appends a rule. Each rule replaces all matches before the next rule runs."
+            },
+            "clear": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Removes all substitution rules."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.str.==",
+            "bhack.topd",
+            "bhack.type"
+        ]
+    },
+    "bhack.topd": {
+        "category": "bhack",
+        "description": "Converts a dddd scalar or flat list to a Pd list.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Scalar or list of depth 1."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "list",
+                "description": "Pd list. Pd may dispatch a single numeric or symbolic atom as a float or symbol."
+            }
+        ],
+        "methods": {},
+        "technical_notes": [
+            "For nested data, use bhack.nth to select an item or bhack.flat to remove a level of nesting."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.define",
+            "bhack.flat",
+            "bhack.nth",
+            "bhack.print"
+        ]
+    },
+    "bhack.transpose": {
+        "category": "bhack",
+        "description": "Shifts pitches by a semitone interval.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "interval",
+                "type": "float",
+                "default": 0,
+                "optional": true,
+                "description": "Semitones. Fractional values are supported."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "float/symbol/list/dddd",
+                "description": "MIDI pitch, note name, pitch list, note, chord, or voice."
+            },
+            {
+                "type": "float",
+                "description": "Stores the semitone interval."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "float/symbol/dddd",
+                "description": "Transposed MIDI pitch, note name, or structured result."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Transposes the last input with the current interval."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.invert",
+            "bhack.interp",
+            "bhack.mton",
+            "bhack.retrograde"
+        ]
+    },
+    "bhack.type": {
+        "category": "bhack",
+        "description": "Reports the type of a Pd or dddd value.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "anything",
+                "description": "Value to classify."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "symbol",
+                "description": "Type tag or inferred type, such as number, string, list, dictionary, note, tree, or voice."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Reports the type of the last input again."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.equal",
+            "bhack.depth",
+            "bhack.printkeys"
+        ]
+    },
+    "bhack.voice": {
+        "category": "bhack",
+        "description": "Displays and plays a notated musical voice.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "width",
+                "type": "float",
+                "default": 250,
+                "optional": true,
+                "description": "Display width in pixels."
+            },
+            {
+                "name": "height",
+                "type": "float",
+                "default": 80,
+                "optional": true,
+                "description": "Display height in pixels."
+            },
+            {
+                "name": "staff_size",
+                "type": "float",
+                "default": 4,
+                "optional": true,
+                "description": "Staff line spacing in pixels."
+            },
+            {
+                "name": "staff_gap",
+                "type": "float",
+                "default": 8,
+                "optional": true,
+                "description": "Gap between staves in staff spaces."
+            },
+            {
+                "name": "clef",
+                "type": "symbol",
+                "default": "g",
+                "optional": true,
+                "description": "Clef key, such as g, f, c, percussion, or gf."
+            },
+            {
+                "name": "-playchords",
+                "type": "flag",
+                "optional": true,
+                "description": "Starts in dddd event playback mode."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd/list/float",
+                "description": "Voice, chord sequence, or rhythm tree. Nonzero floats start playback and 0 stops."
+            },
+            {
+                "type": "dddd/list",
+                "description": "Stores a nested pitch list for the next rhythm tree, or updates the chords from a chord-seq record."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "list/dddd/message",
+                "description": "MIDI pitch and velocity pairs or dddd event records. Also carries getdata and outsvg output."
+            },
+            {
+                "type": "bang",
+                "description": "Signals the end of playback."
+            }
+        ],
+        "methods": {
+            "bpm": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "tempo",
+                        "type": "float",
+                        "default": 120,
+                        "description": "Positive tempo in BPM."
+                    }
+                ],
+                "description": "Sets the quarter-note tempo."
+            },
+            "size": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "width",
+                        "type": "float",
+                        "description": "Width in pixels."
+                    },
+                    {
+                        "name": "height",
+                        "type": "float",
+                        "description": "Height in pixels."
+                    }
+                ],
+                "description": "Resizes the score display."
+            },
+            "staffsize": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "size",
+                        "type": "float",
+                        "description": "Positive spacing in pixels."
+                    }
+                ],
+                "description": "Sets the staff line spacing."
+            },
+            "staffgap": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "gap",
+                        "type": "float",
+                        "description": "Nonnegative gap in staff spaces."
+                    }
+                ],
+                "description": "Sets the gap between staves."
+            },
+            "clef": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "key",
+                        "type": "symbol",
+                        "description": "Clef key such as g, f, c, or gf."
+                    }
+                ],
+                "description": "Changes the clef."
+            },
+            "fontsize": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "size",
+                        "type": "float",
+                        "description": "Positive value."
+                    }
+                ],
+                "description": "Adjusts vertical padding using the inverse of the supplied value."
+            },
+            "play": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Starts playback at the current position."
+            },
+            "stop": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Stops playback, releases notes, and returns to the start."
+            },
+            "playbarpos": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "position",
+                        "type": "float",
+                        "description": "One-based index among playable events."
+                    }
+                ],
+                "description": "Seeks to a playable position."
+            },
+            "midiplayback": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "float",
+                        "description": "Use 1 for MIDI or 0 for dddd."
+                    }
+                ],
+                "description": "Selects MIDI note messages or dddd event records."
+            },
+            "slur": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "start",
+                        "type": "float",
+                        "description": "One-based start position."
+                    },
+                    {
+                        "name": "end",
+                        "type": "float",
+                        "description": "End position."
+                    },
+                    {
+                        "name": "placement",
+                        "type": "symbol",
+                        "optional": true,
+                        "description": "Placement above or below the staff."
+                    }
+                ],
+                "description": "Adds one slur between pitched events."
+            },
+            "slurs": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "ranges",
+                        "type": "list",
+                        "optional": true,
+                        "description": "Ranges such as (1 4 above)."
+                    }
+                ],
+                "description": "Replaces the slurs. Send the selector alone to clear them."
+            },
+            "cres": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "start",
+                        "type": "float",
+                        "description": "One-based start position."
+                    },
+                    {
+                        "name": "end",
+                        "type": "float",
+                        "description": "End position."
+                    },
+                    {
+                        "name": "placement",
+                        "type": "symbol",
+                        "optional": true,
+                        "description": "Placement above or below the staff."
+                    }
+                ],
+                "description": "Adds a crescendo hairpin. Also accepts cresc and crescendo."
+            },
+            "dim": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "start",
+                        "type": "float",
+                        "description": "One-based start position."
+                    },
+                    {
+                        "name": "end",
+                        "type": "float",
+                        "description": "End position."
+                    },
+                    {
+                        "name": "placement",
+                        "type": "symbol",
+                        "optional": true,
+                        "description": "Placement above or below the staff."
+                    }
+                ],
+                "description": "Adds a diminuendo hairpin. Also accepts diminuendo and diminuent."
+            },
+            "hairpins": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "ranges",
+                        "type": "list",
+                        "optional": true,
+                        "description": "Ranges such as (cres 1 3) (dim 3 4 below)."
+                    }
+                ],
+                "description": "Replaces the hairpins. Send the selector alone to clear them."
+            },
+            "getdata": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs chord-seq followed by tree, both carrying dddd values."
+            },
+            "outsvg": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Outputs the SVG of the current notation view as dddd."
+            },
+            "export": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "filename",
+                        "type": "symbol",
+                        "description": "Destination path."
+                    }
+                ],
+                "description": "Exports the whole score. The filename extension selects .txt, .xml, .musicxml, or .svg."
+            },
+            "save": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "filename",
+                        "type": "symbol",
+                        "description": "Destination file."
+                    }
+                ],
+                "description": "Writes the current notation view as .svg, or the score as .musicxml."
+            }
+        },
+        "technical_notes": [
+            "Slur and hairpin positions count rests and tied continuations. Hairpins accept fractional event positions, so 2.5 is halfway through event 2.",
+            "Event records include articulation and the is_slurred, is_tied, and is_tremolo flags."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.voicebuilder",
+            "bhack.musicxml",
+            "bhack.rhythmtree",
+            "bhack.chord-seq"
+        ],
+        "readme": {
+            "args": [],
+            "width": 250,
+            "height": 80
+        }
+    },
+    "bhack.voicebuilder": {
+        "category": "bhack",
+        "description": "Combines rhythm, pitches, and notation into a bhack voice.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "-noteheads",
+                "type": "flag",
+                "optional": true,
+                "description": "Adds a dddd inlet for noteheads."
+            },
+            {
+                "name": "-articulations",
+                "type": "flag",
+                "optional": true,
+                "description": "Adds a dddd inlet for articulations."
+            },
+            {
+                "name": "-dynamics",
+                "type": "flag",
+                "optional": true,
+                "description": "Adds a dddd inlet for dynamics."
+            },
+            {
+                "name": "-stems",
+                "type": "flag",
+                "optional": true,
+                "description": "Adds a dddd inlet for stem glyphs. Also accepts -stem."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "dddd",
+                "description": "Rhythm tree. Builds and outputs the voice."
+            },
+            {
+                "type": "dddd",
+                "description": "Stores a nested list of pitches, one sublist per chord."
+            },
+            {
+                "type": "dddd",
+                "description": "Optional notation values per chord. Each creation flag adds its inlet in flag order.",
+                "repeat": true
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "Voice material for bhack.voice."
+            }
+        ],
+        "methods": {
+            "bpm": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "tempo",
+                        "type": "float",
+                        "default": 120,
+                        "description": "Quarter-note tempo in BPM."
+                    }
+                ],
+                "description": "Sets the tempo included in the next voice."
+            },
+            "clef": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "key",
+                        "type": "symbol",
+                        "description": "Clef key such as g, f, or c."
+                    }
+                ],
+                "description": "Sets the clef included in the next voice."
+            },
+            "render_tree": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "float",
+                        "description": "Use 1 to enable it or 0 to disable it."
+                    }
+                ],
+                "description": "Sets the rhythm rendering flag in the voice material."
+            }
+        },
+        "technical_notes": [
+            "Send pitches and any optional notation data before sending the rhythm tree."
+        ],
+        "references": [],
+        "seealso": [
+            "bhack.voice",
+            "bhack.rhythmtree",
+            "bhack.chord-seq",
+            "bhack.musicxml"
+        ]
+    },
+    "bhack.zip": {
+        "category": "bhack",
+        "description": "Groups items at corresponding positions across lists.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "inlet_count",
+                "type": "float",
+                "default": 2,
+                "min": 2,
+                "optional": true,
+                "description": "Number of list inlets."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "list/dddd",
+                "description": "First list. Outputs the result when all inlets have a list."
+            },
+            {
+                "type": "list/dddd",
+                "description": "Stores one list in each additional inlet.",
+                "repeat": true
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "A list of groups with one item per inlet. Stops at the length of the shortest input."
+            }
+        ],
+        "methods": {
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Recomputes using the stored input lists."
+            }
+        },
+        "technical_notes": [],
+        "references": [],
+        "seealso": [
+            "bhack.join",
+            "bhack.list",
+            "bhack.nth"
         ]
     },
     "u.attr.filter": {
-        "category": "cac",
-        "description": "Passes UPIC objects whose specified attribute matches a value.",
+        "category": "upic",
+        "description": "Passes SVG events with a matching attribute value.",
         "status": "experimental",
         "arguments": [
             {
                 "name": "attribute",
                 "type": "symbol",
-                "description": "Attribute to match, such as fill, stroke, or id."
+                "description": "Field to test, for example name, fill, stroke, or id."
             },
             {
                 "name": "value",
                 "type": "float/symbol",
-                "description": "Value to match exactly."
+                "description": "Exact value to match."
             }
         ],
         "inlets": [
             {
                 "type": "dddd",
-                "description": "UPIC object to test."
+                "description": "UPIC event to test."
             }
         ],
         "outlets": [
             {
                 "type": "dddd",
-                "description": "Matching UPIC object."
+                "description": "The event when its top-level field or SVG attribute matches."
             }
         ],
         "methods": {},
@@ -13192,96 +15922,106 @@
         "references": [],
         "seealso": [
             "u.svg.read",
-            "u.attr.get"
+            "u.attr.get",
+            "u.object.dump"
         ],
         "readme": {
             "args": [
-                "stroke",
-                "#ff0000"
+                "name",
+                "rect"
             ]
         }
     },
     "u.attr.get": {
-        "category": "cac",
-        "description": "Extracts the requested attribute values from a UPIC object.",
+        "category": "upic",
+        "description": "Extracts attribute values from a UPIC event.",
         "status": "experimental",
         "arguments": [
             {
                 "name": "attributes",
-                "type": "symbols",
-                "description": "One or more attribute names, such as stroke or duration."
+                "type": "list",
+                "description": "One or more attribute names, such as fill, duration, or relx."
             }
         ],
         "inlets": [
             {
                 "type": "dddd",
-                "description": "UPIC object to inspect."
+                "description": "UPIC event to inspect."
             }
         ],
         "outlets": [
             {
                 "type": "list/dddd",
-                "description": "One outlet per requested attribute. Scalar values use the corresponding outlet and table values are sent as dddd through the first outlet."
+                "description": "One outlet per attribute. Scalar values use the corresponding outlet as one-item lists. Table values use outlet 1 as dddd.",
+                "repeat": true
             }
         ],
         "methods": {},
-        "technical_notes": [],
+        "technical_notes": [
+            "Looks up keys in the event's attr table. Scalar attributes are visited from right to left.",
+            "The childs attribute sends each child to outlet 1. u.children.get offers a dedicated child-event outlet."
+        ],
         "references": [],
         "seealso": [
-            "u.svg.read",
             "u.attr.filter",
-            "u.object.dump"
+            "u.object.dump",
+            "u.children.get"
         ],
         "readme": {
             "args": [
-                "stroke"
+                "duration"
             ]
         }
     },
     "u.children.get": {
-        "category": "cac",
-        "description": "Extracts the immediate child events of a UPIC object.",
+        "category": "upic",
+        "description": "Outputs the immediate children of a UPIC event.",
         "status": "experimental",
         "arguments": [],
         "inlets": [
             {
                 "type": "dddd",
-                "description": "Parent UPIC object."
+                "description": "Parent event from a UPIC score."
             }
         ],
         "outlets": [
             {
                 "type": "dddd",
-                "description": "One dddd message per child, in the stored order."
+                "description": "One dddd message per child, in stored order."
             }
         ],
         "methods": {},
-        "technical_notes": [],
+        "technical_notes": [
+            "Outputs the children immediately. Parents without children produce no output."
+        ],
         "references": [],
         "seealso": [
             "u.children.play",
-            "u.svg.read"
+            "u.svg.read",
+            "u.attr.get"
         ]
     },
     "u.children.play": {
-        "category": "cac",
-        "description": "Emits the child events of a UPIC object at their scheduled onset times.",
+        "category": "upic",
+        "description": "Schedules the immediate children of a UPIC event.",
         "status": "experimental",
         "arguments": [],
         "inlets": [
             {
                 "type": "dddd",
-                "description": "Parent UPIC object whose children are played."
+                "description": "Parent event from a UPIC score."
             }
         ],
         "outlets": [
             {
                 "type": "dddd",
-                "description": "Each child as a dddd message when its onset is reached."
+                "description": "One message per child at its recorded onset in milliseconds."
             }
         ],
         "methods": {},
-        "technical_notes": [],
+        "technical_notes": [
+            "Each input restarts the child clock from zero. Circle and ellipse parents use their children's startonset values."
+        ],
         "references": [],
         "seealso": [
             "u.children.get",
@@ -13290,27 +16030,28 @@
         ]
     },
     "u.object.dump": {
-        "category": "cac",
-        "description": "Prints a UPIC object's fields and nested tables to the Pd console.",
+        "category": "upic",
+        "description": "Lists the keys and nested tables of a UPIC event.",
         "status": "experimental",
         "arguments": [
             {
                 "name": "depth",
                 "type": "float",
                 "default": 1,
-                "description": "Maximum nesting depth to print below the top-level fields."
+                "optional": true,
+                "description": "Maximum number of nested table levels to print."
             }
         ],
         "inlets": [
             {
                 "type": "dddd",
-                "description": "UPIC object to inspect."
+                "description": "UPIC event whose keys should be printed to the Pd console."
             }
         ],
         "outlets": [
             {
                 "type": "anything",
-                "description": "Unused outlet."
+                "description": "Reserved outlet."
             }
         ],
         "methods": {},
@@ -13318,54 +16059,122 @@
         "references": [],
         "seealso": [
             "u.object.print",
-            "u.attr.get"
+            "u.attr.get",
+            "u.svg.read"
         ]
     },
     "u.object.print": {
-        "category": "cac",
-        "description": "Prints a UPIC object's scalar fields and list values to the Pd console.",
+        "category": "upic",
+        "description": "Prints a UPIC event's scalar fields and array entries.",
         "status": "experimental",
         "arguments": [],
         "inlets": [
             {
                 "type": "dddd",
-                "description": "UPIC object to print."
+                "description": "UPIC event to print in the Pd console."
             }
         ],
         "outlets": [],
         "methods": {},
-        "technical_notes": [],
+        "technical_notes": [
+            "For nested tables, follows indexed entries. Use u.object.dump to inspect named attributes inside, such as attr.fill."
+        ],
         "references": [],
         "seealso": [
             "u.object.dump",
-            "u.attr.get"
+            "u.attr.get",
+            "u.svg.read"
         ]
     },
     "u.path.play": {
-        "category": "cac",
-        "description": "Plays the points of a UPIC path as timed dddd events based on their horizontal positions.",
+        "category": "upic",
+        "description": "Schedules the points of a UPIC path using their x positions.",
         "status": "experimental",
         "arguments": [],
         "inlets": [
             {
                 "type": "dddd",
-                "description": "UPIC path from an SVG score."
+                "description": "One path event from a UPIC score."
             }
         ],
         "outlets": [
             {
                 "type": "dddd",
-                "description": "Timed point data with the point's coordinates and the path's attributes."
+                "description": "Point event with the path attributes and onset, x, y, relx, and rely for that point."
             }
         ],
         "methods": {},
         "technical_notes": [
-            "The first point starts at 0 ms. Subsequent playback times are relative to that point."
+            "The first point starts at 0 ms. Later delays come from the difference in horizontal position scaled by the containing system's duration and width.",
+            "Playback rounds to milliseconds and emits the first point at each resulting time."
         ],
         "references": [],
         "seealso": [
             "u.svg.read",
+            "u.attr.filter",
+            "u.attr.get",
             "u.children.play"
+        ]
+    },
+    "u.svg.read": {
+        "category": "upic",
+        "description": "Loads an SVG score and outputs its timed UPIC events.",
+        "status": "experimental",
+        "arguments": [],
+        "inlets": [
+            {
+                "type": "message",
+                "description": "File reading and playback controls."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "dddd",
+                "description": "One dddd message per top-level SVG event at its scheduled time."
+            }
+        ],
+        "methods": {
+            "read": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "filename",
+                        "type": "symbol",
+                        "description": "Path to an SVG score."
+                    }
+                ],
+                "description": "Loads the file for playback. A relative path can refer to a file beside the patch."
+            },
+            "play": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "onset",
+                        "type": "float",
+                        "default": 0,
+                        "optional": true,
+                        "description": "Starting time in milliseconds."
+                    }
+                ],
+                "description": "Starts playback at the supplied time, rounded to milliseconds."
+            },
+            "pause": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Stops the playback clock."
+            }
+        },
+        "technical_notes": [
+            "Mark each system with a rectangle whose stroke is #000000 and whose fill is none. Give it a desc element with duration and onset in milliseconds, for example duration 1000, onset 0.",
+            "Rectangles, circles, ellipses, and paths inside the system become events. Horizontal position controls timing and enclosed shapes can be dispatched with u.children.get or u.children.play.",
+            "Paths support lines, cubic and quadratic curves, and closepath using M, L, H, V, C, S, Q, T, Z and their lowercase forms."
+        ],
+        "references": [],
+        "seealso": [
+            "u.attr.filter",
+            "u.attr.get",
+            "u.children.play",
+            "u.path.play"
         ]
     },
     "x.musicxml": {

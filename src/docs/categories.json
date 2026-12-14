@@ -5,6 +5,10 @@
     "audio-analysis": {
         "description": "Measure audio level and loudness, and classify signal windows as silent or active."
     },
+    "bhack": {
+        "title": "bhack",
+        "description": "Work with nested dddd lists and records, transform musical material, and build, display, or play notated scores."
+    },
     "documentation": {
         "description": "Display object descriptions, status, inlets, outlets, arguments, methods, references, and technical notes in Pd help patches."
     },
@@ -52,6 +56,10 @@
     },
     "synthesis": {
         "description": "Generate sound through physical modeling, resonators, sampled instruments, and procedural sound synthesis."
+    },
+    "upic": {
+        "title": "UPIC",
+        "description": "Read SVG scores in Pure Data and extract, filter, inspect, or play their timed shapes and paths."
     },
     "utilities": {
         "description": "Support Pd patch workflows with CPU monitoring, file selection, gain control, sample editing, envelope and impulse generation, scheduled messages, and patch sizing."

@@ -123,6 +123,8 @@ end
 function keyboard:in_1_reload()
 	self:dofilex(self._scriptname)
 	self:initialize()
+	self:repaint()
+	pd.post("Ok")
 end
 
 -- ─────────────────────────────────────
@@ -151,6 +153,7 @@ end
 
 -- ─────────────────────────────────────
 function keyboard:paint(g)
+	pd.post("paint")
 	local w = self.key_w
 	local h = self.key_h
 	local bw = w * 0.6
@@ -164,25 +167,31 @@ function keyboard:paint(g)
 	g:fill_all()
 
 	-- brancas
-	for octave = 0, self.octaves - 1 do
-		local base = octave * 7 * w
-		for i = 0, 6 do
-			local id = "w" .. (octave * 7 + i)
-			local key = self.keys[id]
-			g:set_color(table.unpack(key.pressed and selection or background))
-			g:fill_rect(base + i * w, 0, w, h)
-			g:set_color(table.unpack(foreground))
-			g:stroke_rect(base + i * w, 0, w, h, 1)
-		end
+	local n = self.octaves * 7
+
+	-- White keys
+	for i = 0, n - 1 do
+		local key = self.keys["w" .. i]
+
+		g:set_color(table.unpack(key.pressed and selection or background))
+		g:fill_rect(i * w, 0, w, h)
 	end
 
-	-- pretas
+	-- Shared borders
+	g:set_color(table.unpack(foreground))
+	for i = 1, n - 1 do
+		g:draw_line(i * w, 0, i * w, h, 1)
+	end
+
+	-- Black keys
 	for octave = 0, self.octaves - 1 do
 		local base = octave * 7 * w
+
 		for j, off in ipairs(self.black_key_offsets) do
 			local id = "b" .. (octave * 5 + j - 1)
 			local key = self.keys[id]
 			local bx = base + (off + 1) * w - bw / 2
+
 			g:set_color(table.unpack(key.pressed and selection or foreground))
 			g:fill_rect(bx, 0, bw, bh)
 			g:set_color(table.unpack(foreground))

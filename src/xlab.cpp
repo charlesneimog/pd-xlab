@@ -19,7 +19,121 @@ struct xlab {
 // linux theme
 
 #ifdef __linux__
-static bool update_theme() {
+static void update_console_theme(bool dark) {
+    pdgui_vmess("set", "si", "::xlab_dark", (int)dark);
+
+    pdgui_vmess("eval", "r", R"tcl({
+        if {[winfo exists .pdwindow]} {
+
+            if {$::xlab_dark} {
+                set bg      "#1e1e2e"
+                set fg      "#cdd6f4"
+                set surface "#313244"
+                set overlay "#6c7086"
+                set blue    "#89b4fa"
+                set red     "#f38ba8"
+            } else {
+                set bg      "#eff1f5"
+                set fg      "#4c4f69"
+                set surface "#ccd0da"
+                set overlay "#7c7f93"
+                set blue    "#1e66f5"
+                set red     "#d20f39"
+            }
+
+            # Hide console menu bar
+            .pdwindow configure -menu {} -background $bg
+
+            # Console text
+            .pdwindow.text.internal configure \
+                -background $bg \
+                -foreground $fg \
+                -selectbackground $blue \
+                -selectforeground $bg \
+                -insertbackground $fg
+
+            # Log colors
+            set t .pdwindow.text.internal
+
+            $t tag configure log0 -foreground $red -background $surface
+            $t tag configure log1 -foreground $red
+            $t tag configure log2 -foreground $fg
+            $t tag configure log3 -foreground $blue
+
+            for {set i 4} {$i <= 24} {incr i} {
+                $t tag configure log$i -foreground $overlay
+            }
+
+            # Header background
+            foreach w {
+                .pdwindow.header
+                .pdwindow.header.pad1
+                .pdwindow.header.ioframe
+            } {
+                $w configure -background $surface
+            }
+
+            # Header labels
+            foreach w {
+                .pdwindow.header.loglabel
+                .pdwindow.header.ioframe.iostate
+            } {
+                $w configure \
+                    -background $surface \
+                    -foreground $fg
+            }
+
+            # Audio I/O error indicator
+            set dio .pdwindow.header.ioframe.dio
+
+            if {[$dio cget -foreground] eq "red"} {
+                $dio configure -background $surface
+            } else {
+                $dio configure \
+                    -background $surface \
+                    -foreground $surface
+            }
+
+            # DSP checkbox
+            .pdwindow.header.dsp configure \
+                -background $surface \
+                -foreground $fg \
+                -activebackground $surface \
+                -activeforeground $blue \
+                -selectcolor $bg
+
+            # Log selector
+            .pdwindow.header.logmenu configure \
+                -background $surface \
+                -foreground $fg \
+                -activebackground $blue \
+                -activeforeground $bg \
+                -highlightbackground $surface
+
+            .pdwindow.header.logmenu.menu configure \
+                -background $surface \
+                -foreground $fg \
+                -activebackground $blue \
+                -activeforeground $bg
+
+            # Scrollbar
+            .pdwindow.scroll configure \
+                -background $surface \
+                -activebackground $overlay \
+                -troughcolor $bg \
+                -highlightbackground $bg \
+                -borderwidth 0
+        }
+    })tcl");
+}
+
+// ─────────────────────────────────────
+static void update_theme() {
+    const char *username = std::getenv("USER");
+    if (strcmp(username, "neimog") != 0) {
+        return;
+    }
+
     FILE *fp = popen("gdbus call --session "
                      "--dest org.freedesktop.portal.Desktop "
                      "--object-path /org/freedesktop/portal/desktop "
@@ -28,24 +142,25 @@ static bool update_theme() {
                      "r");
 
     if (!fp) {
-        return false;
+        return;
     }
 
     char buf[128] = {};
     fgets(buf, sizeof(buf), fp);
 
     if (pclose(fp) != 0) {
-        return false;
+        return;
     }
 
     bool dark = strstr(buf, "uint32 1") != nullptr;
 
     t_atom colors[4];
 
-    SETSYMBOL(colors + 0, gensym(dark ? "#dddddd" : "#000000"));
-    SETSYMBOL(colors + 1, gensym(dark ? "#242424" : "#ffffff"));
-    SETSYMBOL(colors + 2, gensym(dark ? "#6699ff" : "#0000ff"));
-    SETSYMBOL(colors + 3, gensym(dark ? "#ff6666" : "#ff0000"));
+    // Catppuccin Mocha (dark) / Latte (light)
+    SETSYMBOL(colors + 0, gensym(dark ? "#cdd6f4" : "#4c4f69")); // Text
+    SETSYMBOL(colors + 1, gensym(dark ? "#1e1e2e" : "#eff1f5")); // Base
+    SETSYMBOL(colors + 2, gensym(dark ? "#89b4fa" : "#1e66f5")); // Blue
+    SETSYMBOL(colors + 3, gensym(dark ? "#f38ba8" : "#d20f39")); // Red
 
     t_pd *receiver = gensym("pd")->s_thing;
 
@@ -53,7 +168,21 @@ static bool update_theme() {
         pd_typedmess(receiver, gensym("colors"), 4, colors);
     }
 
-    return dark;
+    // Hide the menu bar in all patch windows
+    // pdgui_vmess("eval", "r",
+    //             "{"
+    //             "    if {![info exists ::xlab_hide_menubar]} {"
+    //             "        set ::xlab_hide_menubar 1;"
+    //             "        bind PatchWindow <<Loading>> {+%W configure -menu {}};"
+    //             "    };"
+    //             "    foreach w [winfo children .] {"
+    //             "        if {[winfo class $w] eq \"PatchWindow\"} {"
+    //             "            $w configure -menu {};"
+    //             "        };"
+    //             "    };"
+    //             "}");
+
+    update_console_theme(dark);
 }
 #endif
 
@@ -74,6 +203,11 @@ static void xlab_add_path(const std::string &path) {
     SETFLOAT(&args[1], -1);
 
     pd_typedmess(pd, gensym("add-to-path"), 2, args);
+}
+
+// ─────────────────────────────────────
+static int xlab_is_plugdata(void) {
+    return gensym("#plugdata_print")->s_thing != NULL;
 }
 
 // ─────────────────────────────────────
@@ -135,13 +269,16 @@ extern "C" void xlab_setup() {
     xlab_add_paths();
 
     t_canvas *canvas = canvas_getcurrent();
-    xlab_load_dependency(canvas, "lua");
+
+    if (!xlab_is_plugdata()) {
+        xlab_load_dependency(canvas, "lua");
+#ifdef __linux__
+        update_theme();
+#endif
+    }
+
     xlab_load_dependency(canvas, "py4pd");
     xlab_load_dependency(canvas, "x.autofit");
     xlab_load_dependency(canvas, "x.luaconf");
     post("[xlab] version %d.%d.%d built on %s %s", 0, 2, 2, __DATE__, __TIME__);
-
-#ifdef __linux__
-    update_theme();
-#endif
 }

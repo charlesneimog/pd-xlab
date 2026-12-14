@@ -382,7 +382,8 @@ function editor:paint(g)
 		g:set_color(table.unpack(selection))
 		g:draw_line(x, y, x, y + self.line - 2)
 	end
-	g:stroke_rect(0, 0, w, h, 1)
+
+	-- g:stroke_rect(0, 0, w, h, 1)
 
 	g:set_color(table.unpack(self:validate() and selection or pd.gop_color()))
 	g:fill_rect(w - 5, 2, 3, 3)

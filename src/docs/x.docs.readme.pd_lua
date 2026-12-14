@@ -1,5 +1,6 @@
 local readme = pd.Class:new():register("x.docs.readme")
 local theme = require("xlab_theme")
+local horizontal_padding = 12
 
 -- ─────────────────────────────────────
 function readme:initialize(_, args)
@@ -45,7 +46,7 @@ end
 
 -- ─────────────────────────────────────
 function readme:add_text(text, size, color, gap)
-	local limit = math.max(1, math.floor((self.width - 24) / (size * 0.68)))
+	local limit = math.max(1, math.floor((self.width - 2 * horizontal_padding) / (size * 0.68)))
 	local line = ""
 
 	for token in text:gmatch("%S+") do
@@ -81,6 +82,7 @@ end
 -- ─────────────────────────────────────
 function readme:paint(g)
 	local w, h = self:get_size()
+	local text_width = w - 2 * horizontal_padding
 	local background = pd.bg_color()
 	local foreground = pd.fg_color()
 	local colors = {
@@ -94,7 +96,7 @@ function readme:paint(g)
 
 	for _, line in ipairs(self.lines) do
 		g:set_color(table.unpack(colors[line.color]))
-		g:draw_text(line.text, 12, line.y, 0, line.size)
+		g:draw_text(line.text, horizontal_padding, line.y, text_width, line.size)
 	end
 
 	g:set_color(table.unpack(colors.accent))
