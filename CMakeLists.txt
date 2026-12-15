@@ -257,8 +257,8 @@ target_include_directories(loris PRIVATE ${CMAKE_BINARY_DIR}/fftw-3.3.10/api)
 # freeze
 pd_add_external(x.pitchshift.formant~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.pitchshift.formant~.c")
 pd_add_external(x.loris.freeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.loris.freeze~.cpp" LINK_LIBRARIES loris)
+pd_add_external(x.vb.freeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.vb.freeze~.c" LINK_LIBRARIES fftw3f)
 pd_add_external(x.depth~ "${CMAKE_CURRENT_SOURCE_DIR}/src/space/x.depth~.c")
-# Loris exposes std::auto_ptr in its Analyzer header (removed in C++17).
 set_target_properties(
     x.loris.freeze_tilde
     PROPERTIES CXX_STANDARD 14
@@ -395,9 +395,8 @@ file(GLOB_RECURSE PATCH_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src
      "${CMAKE_CURRENT_SOURCE_DIR}/src/*.lua" "${CMAKE_CURRENT_SOURCE_DIR}/src/*.pd")
 file(GLOB BUNDLED_HELP_PATCHES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/libraries/bhack/helps/*-help.pd"
      "${CMAKE_CURRENT_SOURCE_DIR}/libraries/upic/helps/*-help.pd")
-set(BUNDLED_HELP_DATA
-    "${CMAKE_CURRENT_SOURCE_DIR}/libraries/bhack/helps/bhack-help-score.musicxml"
-    "${CMAKE_CURRENT_SOURCE_DIR}/libraries/upic/helps/upic-help-score.svg")
+set(BUNDLED_HELP_DATA "${CMAKE_CURRENT_SOURCE_DIR}/libraries/bhack/helps/bhack-help-score.musicxml"
+                      "${CMAKE_CURRENT_SOURCE_DIR}/libraries/upic/helps/upic-help-score.svg")
 set(AUDIO_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/bird.wav"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/audios/piano-phrase.wav"
@@ -429,7 +428,8 @@ add_custom_target(
 pd_add_datafile(edit_files "${PATCH_FILES};${AUDIO_FILES}")
 pd_add_datafile(edit_files "${XLAB_SPAT_DATAFILES}")
 pd_add_datafile(edit_files "${BUNDLED_HELP_PATCHES};${BUNDLED_HELP_DATA}")
-pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json;${CMAKE_CURRENT_SOURCE_DIR}/src/docs/categories.json")
+pd_add_datafile(
+    edit_files "${CMAKE_CURRENT_SOURCE_DIR}/src/docs/objects.json;${CMAKE_CURRENT_SOURCE_DIR}/src/docs/categories.json")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/README.deken.pd")
 pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/experiments")
 
