@@ -363,7 +363,7 @@ extern "C" void setup_x0x2eloris0x2eanalyzer(void) {
         class_new(gensym("x.loris.analyzer"), (t_newmethod)loris_anal_new,
                   (t_method)loris_anal_free, sizeof(t_loris_anal), CLASS_DEFAULT, A_GIMME, 0);
 
-    class_addmethod(loris_anal_class, (t_method)loris_anal_anal, gensym("anal"), A_GIMME, 0);
+    class_addmethod(loris_anal_class, (t_method)loris_anal_anal, gensym("analyzer"), A_GIMME, 0);
     class_addmethod(loris_anal_class, (t_method)loris_anal_configure, gensym("configure"), A_FLOAT,
                     0);
     class_addmethod(loris_anal_class, (t_method)loris_anal_resolution, gensym("resolution"),

@@ -16,28 +16,14 @@
                 "name": "fft_size",
                 "type": "float",
                 "default": 2048,
-                "values": [
-                    256,
-                    512,
-                    1024,
-                    2048,
-                    4096,
-                    8192,
-                    16384,
-                    32768
-                ],
+                "values": [256, 512, 1024, 2048, 4096, 8192, 16384, 32768],
                 "description": "FFT size in samples. Must be a power of two between 256 and 32768. Larger FFT sizes increase frequency resolution and processing latency. Invalid values fall back to 2048."
             },
             {
                 "name": "overlap",
                 "type": "float",
                 "default": 4,
-                "values": [
-                    4,
-                    8,
-                    16,
-                    32
-                ],
+                "values": [4, 8, 16, 32],
                 "description": "Number of overlapping analysis frames. The hop size is the FFT size divided by the overlap. Larger values increase the frequency of spectral processing and CPU usage. Invalid values fall back to 4."
             }
         ],
@@ -281,23 +267,13 @@
             {
                 "name": "notes",
                 "type": "list",
-                "default": [
-                    60,
-                    61,
-                    62
-                ],
+                "default": [60, 61, 62],
                 "description": "One MIDI pitch or a list of pitches."
             },
             {
                 "name": "tuning",
                 "type": "list",
-                "default": [
-                    60,
-                    64.98,
-                    69.96,
-                    62.94,
-                    67.92
-                ],
+                "default": [60, 64.98, 69.96, 62.94, 67.92],
                 "description": "Tuning pitches in MIDI units."
             }
         ],
@@ -357,11 +333,7 @@
             {
                 "name": "chord",
                 "type": "list",
-                "default": [
-                    "1/1",
-                    "3/2",
-                    "5/4"
-                ],
+                "default": ["1/1", "3/2", "5/4"],
                 "description": "Chord ratios, which may be nested."
             }
         ],
@@ -418,18 +390,9 @@
                 "name": "sets",
                 "type": "list",
                 "default": [
-                    [
-                        1,
-                        3
-                    ],
-                    [
-                        1,
-                        5
-                    ],
-                    [
-                        3,
-                        5
-                    ]
+                    [1, 3],
+                    [1, 5],
+                    [3, 5]
                 ],
                 "description": "One factor list or a list of factor lists."
             }
@@ -486,12 +449,7 @@
             {
                 "name": "sets",
                 "type": "list",
-                "default": [
-                    1,
-                    3,
-                    5,
-                    7
-                ],
+                "default": [1, 3, 5, 7],
                 "description": "A factor list or a list of factor lists."
             }
         ],
@@ -608,11 +566,7 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [
-                    11,
-                    19,
-                    97
-                ],
+                "default": [11, 19, 97],
                 "description": "Identities in matrix order."
             }
         ],
@@ -672,14 +626,7 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [
-                    1,
-                    3,
-                    5,
-                    7,
-                    9,
-                    11
-                ],
+                "default": [1, 3, 5, 7, 9, 11],
                 "description": "Exactly six identities."
             }
         ],
@@ -735,11 +682,7 @@
             {
                 "name": "vertex",
                 "type": "list",
-                "default": [
-                    1,
-                    3,
-                    9
-                ],
+                "default": [1, 3, 9],
                 "description": "Three factors of the reference vertex."
             },
             {
@@ -804,14 +747,7 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [
-                    1,
-                    3,
-                    5,
-                    7,
-                    9,
-                    11
-                ],
+                "default": [1, 3, 5, 7, 9, 11],
                 "description": "Exactly six identities."
             }
         ],
@@ -871,14 +807,7 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [
-                    1,
-                    3,
-                    5,
-                    7,
-                    9,
-                    11
-                ],
+                "default": [1, 3, 5, 7, 9, 11],
                 "description": "Exactly six identities."
             }
         ],
@@ -938,12 +867,7 @@
             {
                 "name": "notes",
                 "type": "list",
-                "default": [
-                    60,
-                    65.3,
-                    72.03,
-                    50.49
-                ],
+                "default": [60, 65.3, 72.03, 50.49],
                 "description": "Candidate MIDI pitches."
             },
             {
@@ -1025,12 +949,7 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [
-                    5,
-                    7,
-                    13,
-                    17
-                ],
+                "default": [5, 7, 13, 17],
                 "description": "Exactly four identities."
             }
         ],
@@ -1086,40 +1005,19 @@
             {
                 "name": "vertex",
                 "type": "list",
-                "default": [
-                    3,
-                    13
-                ],
+                "default": [3, 13],
                 "description": "Two factors of the reference vertex."
             },
             {
                 "name": "hexany",
                 "type": "list",
                 "default": [
-                    [
-                        3,
-                        5
-                    ],
-                    [
-                        3,
-                        13
-                    ],
-                    [
-                        5,
-                        13
-                    ],
-                    [
-                        3,
-                        21
-                    ],
-                    [
-                        5,
-                        21
-                    ],
-                    [
-                        13,
-                        21
-                    ]
+                    [3, 5],
+                    [3, 13],
+                    [5, 13],
+                    [3, 21],
+                    [5, 21],
+                    [13, 21]
                 ],
                 "description": "Candidate hexany vertices."
             }
@@ -1180,12 +1078,7 @@
             {
                 "name": "identities",
                 "type": "list",
-                "default": [
-                    1,
-                    3,
-                    5,
-                    7
-                ],
+                "default": [1, 3, 5, 7],
                 "description": "Exactly four identities."
             }
         ],
@@ -1251,13 +1144,7 @@
             {
                 "name": "exponents",
                 "type": "list",
-                "default": [
-                    2,
-                    3,
-                    7,
-                    11,
-                    12
-                ],
+                "default": [2, 3, 7, 11, 12],
                 "description": "Integer powers."
             }
         ],
@@ -1481,19 +1368,13 @@
             {
                 "name": "left",
                 "type": "list",
-                "default": [
-                    60,
-                    65.3
-                ],
+                "default": [60, 65.3],
                 "description": "First list of MIDI pitches."
             },
             {
                 "name": "right",
                 "type": "list",
-                "default": [
-                    72.03,
-                    50.49
-                ],
+                "default": [72.03, 50.49],
                 "description": "Second list of MIDI pitches."
             },
             {
@@ -1567,19 +1448,13 @@
             {
                 "name": "left",
                 "type": "list",
-                "default": [
-                    60,
-                    65.3
-                ],
+                "default": [60, 65.3],
                 "description": "First list of MIDI pitches."
             },
             {
                 "name": "right",
                 "type": "list",
-                "default": [
-                    72.03,
-                    50.49
-                ],
+                "default": [72.03, 50.49],
                 "description": "Second list of MIDI pitches."
             },
             {
@@ -1913,12 +1788,7 @@
             {
                 "name": "ratios",
                 "type": "list",
-                "default": [
-                    1,
-                    "4/3",
-                    "16/9",
-                    2
-                ],
+                "default": [1, "4/3", "16/9", 2],
                 "description": "Scale ratios in order."
             }
         ],
@@ -1978,11 +1848,7 @@
             {
                 "name": "values",
                 "type": "list",
-                "default": [
-                    9,
-                    18,
-                    172
-                ],
+                "default": [9, 18, 172],
                 "description": "One integer or a list of integers."
             }
         ],
@@ -2042,32 +1908,19 @@
             {
                 "name": "notes",
                 "type": "list",
-                "default": [
-                    60,
-                    61,
-                    62
-                ],
+                "default": [60, 61, 62],
                 "description": "Input MIDI pitches."
             },
             {
                 "name": "tuning",
                 "type": "list",
-                "default": [
-                    60,
-                    64.98,
-                    69.96,
-                    62.94,
-                    67.92
-                ],
+                "default": [60, 64.98, 69.96, 62.94, 67.92],
                 "description": "Tuning candidates in MIDI units."
             },
             {
                 "name": "range",
                 "type": "list",
-                "default": [
-                    0.3,
-                    5
-                ],
+                "default": [0.3, 5],
                 "description": "Minimum and maximum absolute distance in semitones."
             }
         ],
@@ -2131,11 +1984,7 @@
             {
                 "name": "notes",
                 "type": "list",
-                "default": [
-                    48,
-                    72,
-                    60
-                ],
+                "default": [48, 72, 60],
                 "description": "MIDI pitches to fold."
             },
             {
@@ -2216,11 +2065,7 @@
             {
                 "name": "ratios",
                 "type": "list",
-                "default": [
-                    "1/3",
-                    1,
-                    "5/3"
-                ],
+                "default": ["1/3", 1, "5/3"],
                 "description": "Ratios to fold, which may be nested."
             },
             {
@@ -2286,11 +2131,7 @@
             {
                 "name": "ratios",
                 "type": "list",
-                "default": [
-                    "1/1",
-                    "11/8",
-                    "7/4"
-                ],
+                "default": ["1/1", "11/8", "7/4"],
                 "description": "Ratios relative to the fundamental."
             },
             {
@@ -2822,10 +2663,7 @@
                 "type": "float",
                 "default": 1,
                 "description": "1 for union or 2 for intersection.",
-                "values": [
-                    "1 = union",
-                    "2 = intersection"
-                ]
+                "values": ["1 = union", "2 = intersection"]
             }
         ],
         "inlets": [
@@ -2841,10 +2679,7 @@
             {
                 "type": "float/symbol",
                 "description": "Stores the combination mode.",
-                "values": [
-                    "1 or union",
-                    "2 or intersection"
-                ]
+                "values": ["1 or union", "2 or intersection"]
             }
         ],
         "outlets": [
@@ -2908,10 +2743,7 @@
                 "type": "float",
                 "default": 1,
                 "description": "1 for union or 2 for intersection.",
-                "values": [
-                    "1 = union",
-                    "2 = intersection"
-                ]
+                "values": ["1 = union", "2 = intersection"]
             }
         ],
         "inlets": [
@@ -2926,10 +2758,7 @@
             {
                 "type": "float/symbol",
                 "description": "Stores the combination mode.",
-                "values": [
-                    "1 or union",
-                    "2 or intersection"
-                ]
+                "values": ["1 or union", "2 or intersection"]
             }
         ],
         "outlets": [
@@ -3162,10 +2991,7 @@
                     {
                         "name": "dsp",
                         "type": "float",
-                        "values": [
-                            "0 = DSP off",
-                            "1 = DSP on"
-                        ]
+                        "values": ["0 = DSP off", "1 = DSP on"]
                     },
                     {
                         "name": "duration_multiplier",
@@ -3218,18 +3044,13 @@
                     {
                         "name": "record",
                         "type": "float",
-                        "values": [
-                            "0 = stop",
-                            "1 = record"
-                        ]
+                        "values": ["0 = stop", "1 = record"]
                     }
                 ],
                 "description": "Creates or selects the named array and starts recording with 1 or stops with 0."
             }
         },
-        "technical_notes": [
-            "The abstraction uses x.array.dynamic and x.record.infinite~."
-        ],
+        "technical_notes": ["The abstraction uses x.array.dynamic and x.record.infinite~."],
         "references": [],
         "seealso": [
             "x.record.infinite~",
@@ -3264,9 +3085,7 @@
             }
         ],
         "methods": {},
-        "technical_notes": [
-            "Chooses a Tukey, Hann, or rectangular envelope for each grain."
-        ],
+        "technical_notes": ["Chooses a Tukey, Hann, or rectangular envelope for each grain."],
         "references": [],
         "seealso": [
             "x.gui.granulator",
@@ -3306,10 +3125,7 @@
             {
                 "type": "float/message",
                 "description": "Starts or stops grain generation and changes grain settings.",
-                "values": [
-                    "0 = stop",
-                    "1 = start when stopped"
-                ]
+                "values": ["0 = stop", "1 = start when stopped"]
             }
         ],
         "outlets": [
@@ -3325,10 +3141,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = stop",
-                            "1 = start when stopped"
-                        ]
+                        "values": ["0 = stop", "1 = start when stopped"]
                     }
                 ],
                 "description": "Send 1 to start when stopped. A float received while running stops the generator."
@@ -3491,10 +3304,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = hide",
-                            "1 = show (any nonzero value)"
-                        ]
+                        "values": ["0 = hide", "1 = show (any nonzero value)"]
                     }
                 ],
                 "description": "Shows or hides vertex labels."
@@ -3505,10 +3315,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = hide",
-                            "1 = show (any nonzero value)"
-                        ]
+                        "values": ["0 = hide", "1 = show (any nonzero value)"]
                     }
                 ],
                 "description": "Shows or hides graph edges."
@@ -3599,9 +3406,7 @@
                 "description": "Reloads the object script during patch development."
             }
         },
-        "technical_notes": [
-            "Ratio strings are converted to cents. Numeric entries are treated as cents."
-        ],
+        "technical_notes": ["Ratio strings are converted to cents. Numeric entries are treated as cents."],
         "references": [],
         "seealso": [
             "x.ji.rtom",
@@ -3654,9 +3459,7 @@
                 "description": "Reloads the object script during patch development."
             }
         },
-        "technical_notes": [
-            "The initial array size is 100."
-        ],
+        "technical_notes": ["The initial array size is 100."],
         "references": [],
         "seealso": [
             "x.gui.plot",
@@ -3709,9 +3512,7 @@
                 "description": "Reloads the object script during patch development."
             }
         },
-        "technical_notes": [
-            "Supply both dimensions to override the default size."
-        ],
+        "technical_notes": ["Supply both dimensions to override the default size."],
         "references": [],
         "seealso": [
             "x.gui.onnx-plot",
@@ -3814,10 +3615,7 @@
             "Click to add a point and drag points to move them. Clicks and drags output the current point list."
         ],
         "references": [],
-        "seealso": [
-            "x.gui.plot",
-            "x.gui.dslider"
-        ]
+        "seealso": ["x.gui.plot", "x.gui.dslider"]
     },
     "x.gui.onnx-plot": {
         "category": "gui",
@@ -3932,9 +3730,7 @@
                 "description": "Reloads the object script during patch development."
             }
         },
-        "technical_notes": [
-            "The keyboard starts at MIDI note 48."
-        ],
+        "technical_notes": ["The keyboard starts at MIDI note 48."],
         "references": [],
         "seealso": [
             "x.keyboard",
@@ -3993,10 +3789,7 @@
                 "type": "float",
                 "description": "Enables toggle mode.",
                 "default": 0,
-                "values": [
-                    "0 = off",
-                    "1 = on (any nonzero value)"
-                ]
+                "values": ["0 = off", "1 = on (any nonzero value)"]
             },
             {
                 "name": "velocity",
@@ -4175,10 +3968,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Sets toggle mode."
@@ -4289,9 +4079,7 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": [
-            "The display measures elapsed os.clock CPU time and keeps 25 readings."
-        ],
+        "technical_notes": ["The display measures elapsed os.clock CPU time and keeps 25 readings."],
         "references": [],
         "seealso": [
             "x.message-delay",
@@ -4414,9 +4202,7 @@
                 "description": "Restores unity gain for all channels."
             }
         },
-        "technical_notes": [
-            "The input channel count determines the number of channels during DSP."
-        ],
+        "technical_notes": ["The input channel count determines the number of channels during DSP."],
         "references": [],
         "seealso": [
             "x.lufs~",
@@ -4663,11 +4449,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "dddd.load",
-            "dddd.save",
-            "dddd.editor"
-        ]
+        "seealso": ["dddd.load", "dddd.save", "dddd.editor"]
     },
     "dddd.load": {
         "category": "loris",
@@ -4874,14 +4656,14 @@
         "arguments": [],
         "inlets": [
             {
-                "type": "dddd",
-                "description": "Partial analysis in the format produced by x.loris2dddd."
+                "type": "dddd/message",
+                "description": "A PartialList from x.loris2dddd or x.loris.partials, or playback controls."
             }
         ],
         "outlets": [
             {
                 "type": "message",
-                "description": "A begin message, a partial message and any points for each partial, then a finish message."
+                "description": "A begin message, a partial message and any points for each partial, then a finish message. Also forwards playback controls."
             }
         ],
         "methods": {
@@ -4902,15 +4684,11 @@
             }
         },
         "technical_notes": [
-            "Each breakpoint is sent as time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth."
+            "Each breakpoint is sent as time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth.",
+            "Connect the outlet of x.loris.partials through this object to x.loris.synth~ for playback with a synchronized playhead."
         ],
         "references": [],
-        "seealso": [
-            "x.loris2dddd",
-            "x.loris.analyzer",
-            "x.loris.synth~",
-            "x.loris.partials"
-        ]
+        "seealso": ["x.loris2dddd", "x.loris.analyzer", "x.loris.synth~", "x.loris.partials"]
     },
     "x.loris.partials": {
         "category": "loris",
@@ -4942,8 +4720,8 @@
         ],
         "outlets": [
             {
-                "type": "bang/dddd/message",
-                "description": "Bangs when an analysis loads. Outputs selected or edited partials as dddd and cursor, seek, play, and stop messages."
+                "type": "dddd",
+                "description": "Outputs complete or selected PartialLists and optional cursor records."
             }
         ],
         "methods": {
@@ -4976,7 +4754,7 @@
             "finish": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Completes the analysis, updates its bounds and display, and outputs a bang."
+                "description": "Completes the analysis, updates its bounds and display, and outputs the full PartialList as dddd."
             },
             "dddd": {
                 "inlet": 1,
@@ -4986,7 +4764,27 @@
                         "type": "dddd"
                     }
                 ],
-                "description": "Loads a dddd PartialList or a table whose partials field contains the PartialList. Copies the input data."
+                "description": "Copies a dddd PartialList or a table whose partials field contains the PartialList, then outputs the full analysis for playback."
+            },
+            "save": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "file",
+                        "type": "symbol"
+                    }
+                ],
+                "description": "Saves the complete analysis, playback speed, and current playback position in a dddd file. Relative paths resolve from the patch directory."
+            },
+            "load": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "file",
+                        "type": "symbol"
+                    }
+                ],
+                "description": "Loads a dddd analysis file and prepares it for playback. Files saved by this object also restore playback speed and position. Relative paths resolve from the patch directory."
             },
             "bang": {
                 "inlet": 1,
@@ -5121,11 +4919,7 @@
                         "name": "mode",
                         "type": "float/symbol",
                         "default": "auto",
-                        "values": [
-                            "0 = hide",
-                            "1 = show",
-                            "auto = show when spaced apart"
-                        ]
+                        "values": ["0 = hide", "1 = show", "auto = show when spaced apart"]
                     }
                 ],
                 "description": "Controls breakpoint markers: 0 hides them, 1 shows them, and auto displays them when sufficiently separated on screen. Isolated selected points remain visible."
@@ -5199,10 +4993,7 @@
                         "name": "enabled",
                         "type": "float",
                         "default": 1,
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Shows or hides the status strip."
@@ -5819,10 +5610,7 @@
                         "name": "enabled",
                         "type": "float",
                         "default": 0,
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Enables or disables drawing amplitude modulation based on per-event mouse displacement."
@@ -5833,6 +5621,7 @@
                     {
                         "name": "time",
                         "type": "float/symbol",
+                        "unit": "s",
                         "range": "0 or more seconds, or off"
                     }
                 ],
@@ -5858,7 +5647,7 @@
                         "optional": true
                     }
                 ],
-                "description": "Inspects the nearest breakpoint or segment at the optional time and frequency coordinates. Without arguments, outputs the current cursor information."
+                "description": "Outputs a dddd cursor record for the nearest breakpoint or segment at the optional time and frequency coordinates. Without arguments, uses the current cursor."
             },
             "cursor_output": {
                 "inlet": 1,
@@ -5867,28 +5656,69 @@
                         "name": "enabled",
                         "type": "float",
                         "default": 0,
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
-                "description": "Enables or disables automatic cursor messages on mouse movement."
+                "description": "Enables or disables automatic dddd cursor output on mouse movement."
+            },
+            "prepare": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Resends the complete analysis to the connected synth for rendering. Use after connecting or clearing a synth."
             },
             "play": {
                 "inlet": 1,
-                "arguments": [],
-                "description": "Outputs the complete analysis, then emits a play message containing the playback start time."
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float",
+                        "unit": "s",
+                        "min": 0,
+                        "range": "Clamped to the end of the analysis.",
+                        "optional": true
+                    }
+                ],
+                "description": "Plays from the current position and resumes after pause. Supply a time to play the complete analysis from that position. After reaching the end, play starts from the beginning of the analysis or auditioned selection."
             },
             "play_selection": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Outputs selected breakpoint runs, then emits a play message containing the playback start time."
+                "description": "Auditions the selected breakpoint runs from the analysis already sent to the connected synth."
+            },
+            "pause": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Pauses playback at the current position. Send play to resume."
             },
             "stop": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Emits a stop message for an external synthesizer."
+                "description": "Stops playback and rewinds to the start of the full analysis."
+            },
+            "seek": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float",
+                        "unit": "s",
+                        "min": 0,
+                        "range": "Clamped to the end of the analysis."
+                    }
+                ],
+                "description": "Moves to the given time in the full analysis. In scrub mode, click or drag in the plot to seek."
+            },
+            "speed": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "multiplier",
+                        "type": "float",
+                        "range": "Any finite multiplier greater than 0, subject to render buffer capacity.",
+                        "default": 1
+                    }
+                ],
+                "description": "Sets playback speed while preserving the partial frequencies. Use 0.5 for half speed. Slower playback zooms the time axis and follows the playhead when no manual time zoom is set."
             }
         },
         "technical_notes": [
@@ -5900,15 +5730,15 @@
             "The default rectangular mouse mode selects individual breakpoints when dragging and complete partials when clicking. Use mode partial or rect_scope partials for complete-track region selection.",
             "Rule-based selectors search the entire analysis. New selections replace the previous selection by default, or combine with it according to selection_mode. select_all, deselect, and select_invert directly replace the selection.",
             "Selection output represents each contiguous selected breakpoint run as a separate partial, retaining its original label and absolute times.",
-            "The default automatic edit output is the complete modified PartialList. Set edit_output to selection or none to change this behavior.",
+            "The default automatic edit output is the complete modified PartialList. Set edit_output to selection or none to change the outlet data. The connected synth continues to receive the full edited analysis.",
             "Zoom and isolation are independent, nondestructive display operations. Structural edits clear isolation.",
             "Selected runs are edited atomically. Operations that produce invalid values or violate breakpoint time ordering are rejected.",
             "The amplitude selectors use time-weighted RMS amplitude in dB relative to linear amplitude 1. Energy ranking integrates squared amplitude.",
             "Harmonicity uses mean frequency and a tolerance in cents. Vibrato detection is a heuristic based on upward crossings of mean pitch.",
             "By default, pitch and time transformations recompute phase by integrating frequency. This is an approximation and does not guarantee phase-perfect resynthesis.",
             "Undo and redo use bounded copy-on-write edit history. The default limit is 32 states; begin, dddd, and reload reset the history.",
-            "The object is a graphical editor, not a DSP synthesizer. Route dddd data and play, stop, and seek messages to an external Loris synthesis/playback object, and send playback time back through playhead.",
-            "The cursor message contains time and frequency; when a trajectory is hit, it also includes amplitude in dB, phase, bandwidth, partial label, and breakpoint index."
+            "Connect the outlet directly to x.dddd2loris and then x.loris.synth~. Loads and edits prepare the synth in advance. The plot shows Synthesizing… while audio renders. The playhead follows the synth in analysis seconds, including during slow playback.",
+            "Each cursor record has time and frequency fields. When the cursor hits a trajectory, the record also contains amplitude_db, phase, bandwidth, label, and breakpoint."
         ],
         "references": [],
         "seealso": [
@@ -6114,10 +5944,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "x.filelist",
-            "x.docs.object"
-        ]
+        "seealso": ["x.filelist", "x.docs.object"]
     },
     "x.docs.inlets": {
         "category": "documentation",
@@ -6293,9 +6120,7 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": [
-            "An optional width in pixels may precede the object name."
-        ],
+        "technical_notes": ["An optional width in pixels may precede the object name."],
         "references": [],
         "seealso": [
             "x.docs.technical",
@@ -6403,10 +6228,7 @@
             "To supply the display details directly, follow the object name with the inlet count, outlet count, relative help directory, and description text."
         ],
         "references": [],
-        "seealso": [
-            "x.docs.header",
-            "x.docs.seealso"
-        ]
+        "seealso": ["x.docs.header", "x.docs.seealso"]
     },
     "x.docs.readme": {
         "category": "documentation",
@@ -6426,10 +6248,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "x.docs.header",
-            "x.docs.object"
-        ]
+        "seealso": ["x.docs.header", "x.docs.object"]
     },
     "x.docs.seealso": {
         "category": "documentation",
@@ -6445,18 +6264,11 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": [
-            "If more than four related objects are available, four are selected at random."
-        ],
+        "technical_notes": ["If more than four related objects are available, four are selected at random."],
         "references": [],
-        "seealso": [
-            "x.docs.header",
-            "x.docs.object"
-        ],
+        "seealso": ["x.docs.header", "x.docs.object"],
         "readme": {
-            "args": [
-                "x.array.sum"
-            ]
+            "args": ["x.array.sum"]
         }
     },
     "xlab": {
@@ -6467,9 +6279,7 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": [
-            "Use declare -lib xlab in a Pd patch to load the library."
-        ],
+        "technical_notes": ["Use declare -lib xlab in a Pd patch to load the library."],
         "references": []
     },
     "x.entropy": {
@@ -6568,10 +6378,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = raw distance",
-                            "1 = normalized distance (any nonzero value)"
-                        ]
+                        "values": ["0 = raw distance", "1 = normalized distance (any nonzero value)"]
                     }
                 ],
                 "description": "Sets the normalization flag used by the legacy array path. List comparisons always divide by the square root of the list length."
@@ -6582,9 +6389,7 @@
                 "description": "Registered legacy array handler. The current constructor provides no way to set its two array names."
             }
         },
-        "technical_notes": [
-            "Both lists must contain the same number of values."
-        ],
+        "technical_notes": ["Both lists must contain the same number of values."],
         "references": [],
         "seealso": [
             "x.euclidean~",
@@ -6645,10 +6450,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = raw distance",
-                            "1 = normalized distance (any nonzero value)"
-                        ]
+                        "values": ["0 = raw distance", "1 = normalized distance (any nonzero value)"]
                     }
                 ],
                 "description": "Sets the normalization flag used by the legacy array path. List comparisons always divide by the square root of the list length."
@@ -6798,9 +6600,7 @@
             }
         },
         "technical_notes": [],
-        "references": [
-            "Joel Matthys, original Pd external."
-        ],
+        "references": ["Joel Matthys, original Pd external."],
         "seealso": [
             "x.divergence.renyi",
             "x.euclidean",
@@ -6857,10 +6657,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Enables or disables sum normalization."
@@ -6882,10 +6679,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Enables or disables the exponential output transform."
@@ -6939,10 +6733,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Enables or disables sum normalization."
@@ -6964,10 +6755,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Enables or disables the exponential output transform."
@@ -6978,9 +6766,7 @@
                 "description": "Registered array-mode handler. Use the control-rate object to request divergence between named arrays."
             }
         },
-        "technical_notes": [
-            "Enabling normalization modifies the incoming DSP buffers in place."
-        ],
+        "technical_notes": ["Enabling normalization modifies the incoming DSP buffers in place."],
         "references": [],
         "seealso": [
             "x.divergence.kl",
@@ -7037,10 +6823,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Enables or disables sum normalization."
@@ -7063,10 +6846,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Stores the exponential flag. The current calculations ignore it."
@@ -7121,10 +6901,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Enables or disables sum normalization."
@@ -7147,10 +6924,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Stores the exponential flag. The current calculations ignore it."
@@ -7277,10 +7051,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = cancel and release (any nonpositive value)",
-                            "1 = capture (any positive value)"
-                        ]
+                        "values": ["0 = cancel and release (any nonpositive value)", "1 = capture (any positive value)"]
                     }
                 ],
                 "description": "A positive value starts a new capture and render. Zero or a negative value cancels capture and releases the freeze."
@@ -7299,9 +7070,7 @@
             }
         },
         "technical_notes": [],
-        "references": [
-            "Loris sound modeling library."
-        ],
+        "references": ["Loris sound modeling library."],
         "seealso": [
             "x.pitchshift.formant~",
             "x.transposer~",
@@ -7373,14 +7142,7 @@
                     {
                         "name": "property",
                         "type": "symbol",
-                        "values": [
-                            "relaxtime",
-                            "floor",
-                            "threshold",
-                            "silencethreshold",
-                            "method",
-                            "whtype"
-                        ]
+                        "values": ["relaxtime", "floor", "threshold", "silencethreshold", "method", "whtype"]
                     },
                     {
                         "name": "value",
@@ -7395,9 +7157,7 @@
             "Detection methods 1 through 7 select power, magnitude sum, complex, rectified complex, phase, weighted phase, or modified Kullback–Leibler deviation. Whitening type 0 disables whitening and 1 enables adaptive maximum whitening.",
             "Offline analysis uses the current detector settings and independent analysis state. The output times mark the starts of non-overlapping FFT frames in milliseconds."
         ],
-        "references": [
-            "Dan Stowell, OnsetsDS."
-        ],
+        "references": ["Dan Stowell, OnsetsDS."],
         "seealso": [
             "x.rhythm",
             "x.yin~",
@@ -7561,7 +7321,7 @@
             }
         ],
         "methods": {
-            "anal": {
+            "analyzer": {
                 "inlet": 1,
                 "arguments": [
                     {
@@ -7688,10 +7448,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Toggles phase correction."
@@ -7735,9 +7492,7 @@
         "technical_notes": [
             "Analysis runs on a worker thread. The outlet emits begin, partial <label>, points, and finish in that order. Each points message contains up to 64 records of time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth."
         ],
-        "references": [
-            "Loris sound modeling library."
-        ],
+        "references": ["Loris sound modeling library."],
         "seealso": [
             "x.loris.synth~",
             "x.loris2dddd",
@@ -7854,9 +7609,7 @@
                 "description": "Sets the Loris frequency resolution."
             }
         },
-        "technical_notes": [
-            "Processing runs asynchronously and writes the result into the destination array."
-        ],
+        "technical_notes": ["Processing runs asynchronously and writes the result into the destination array."],
         "references": [],
         "seealso": [
             "x.loris.morph",
@@ -7983,9 +7736,7 @@
                 "description": "Sets the Loris frequency resolution."
             }
         },
-        "technical_notes": [
-            "Processing runs asynchronously and writes the result into the destination array."
-        ],
+        "technical_notes": ["Processing runs asynchronously and writes the result into the destination array."],
         "references": [],
         "seealso": [
             "x.loris.dilate",
@@ -8049,7 +7800,7 @@
             "finish": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Ends the stream and renders the collected partials in the background. Playback starts automatically when the render is ready."
+                "description": "Ends the stream and renders the collected partials in the background. Standalone streams start automatically when ready. Analyses from x.loris.partials wait for play."
             },
             "bang": {
                 "inlet": 1,
@@ -8058,13 +7809,52 @@
             },
             "play": {
                 "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float",
+                        "unit": "s",
+                        "min": 0,
+                        "range": "Clamped to the end of the analysis.",
+                        "optional": true
+                    }
+                ],
+                "description": "Plays from the cued time or resumes after pause. With a time argument, plays the full analysis from that time. During preparation, starts as soon as audio is ready."
+            },
+            "pause": {
+                "inlet": 1,
                 "arguments": [],
-                "description": "Plays the rendered audio from the beginning. During rendering, enables automatic playback when the render is ready."
+                "description": "Pauses playback and keeps the current position for the next play."
             },
             "stop": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Stops playback and disables automatic playback of the current render."
+                "description": "Stops playback, cancels any pending start, and rewinds to the beginning."
+            },
+            "seek": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "seconds",
+                        "type": "float",
+                        "unit": "s",
+                        "min": 0,
+                        "range": "Clamped to the end of the analysis."
+                    }
+                ],
+                "description": "Moves to the given position in the full analysis, in analysis seconds."
+            },
+            "speed": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "multiplier",
+                        "type": "float",
+                        "range": "Any finite multiplier greater than 0, subject to render buffer capacity.",
+                        "default": 1
+                    }
+                ],
+                "description": "Sets the playback speed. Use 0.5 for half speed, 1 for the original speed, or 2 for double speed. Rendering updates in the background and preserves the partial frequencies and current analysis position."
             },
             "clear": {
                 "inlet": 1,
@@ -8087,11 +7877,10 @@
         },
         "technical_notes": [
             "Connect x.loris.analyzer or x.dddd2loris to the message inlet. To send partials manually, send begin, then partial followed by its points messages for each partial, and finally finish.",
-            "Rendering uses the current Pd sample rate. Only one render can run at a time."
+            "For a synchronized playhead, connect the outlet of x.loris.partials through x.dddd2loris to this object's inlet.",
+            "Rendering uses the current Pd sample rate. If several analysis or speed changes arrive during a render, the synth renders the latest request next."
         ],
-        "references": [
-            "Loris sound modeling library."
-        ],
+        "references": ["Loris sound modeling library."],
         "seealso": [
             "x.loris2dddd",
             "x.loris.partials",
@@ -8162,10 +7951,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = fold bins",
-                            "1 = clip bins (any nonzero value)"
-                        ]
+                        "values": ["0 = fold bins", "1 = clip bins (any nonzero value)"]
                     }
                 ],
                 "description": "Enables clipping of out-of-range bins. Zero uses spectral folding."
@@ -8254,10 +8040,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = closed",
-                            "1 = open (any nonzero value)"
-                        ]
+                        "values": ["0 = closed", "1 = open (any nonzero value)"]
                     }
                 ],
                 "description": "Sets the excitation gate."
@@ -8372,9 +8155,7 @@
             }
         },
         "technical_notes": [],
-        "references": [
-            "Mutable Instruments Elements firmware."
-        ],
+        "references": ["Mutable Instruments Elements firmware."],
         "seealso": [
             "x.rings~",
             "x.resonance~",
@@ -8528,10 +8309,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Toggles internal excitation."
@@ -8542,10 +8320,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Enables internal note handling."
@@ -8556,10 +8331,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Enables internal strum detection."
@@ -8594,10 +8366,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = process",
-                            "1 = bypass (any nonzero value)"
-                        ]
+                        "values": ["0 = process", "1 = bypass (any nonzero value)"]
                     }
                 ],
                 "description": "Toggles bypass."
@@ -8608,19 +8377,14 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Toggles the alternate synthesis mode."
             }
         },
         "technical_notes": [],
-        "references": [
-            "Mutable Instruments Rings firmware."
-        ],
+        "references": ["Mutable Instruments Rings firmware."],
         "seealso": [
             "x.resonance~",
             "x.elements~",
@@ -8656,11 +8420,7 @@
                 "type": "float",
                 "default": 1,
                 "description": "Initial number of voices.",
-                "values": [
-                    1,
-                    2,
-                    4
-                ],
+                "values": [1, 2, 4],
                 "optional": true
             }
         ],
@@ -8727,10 +8487,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Toggles automatic strumming."
@@ -8741,10 +8498,7 @@
                     {
                         "name": "value",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Toggles the internal exciter."
@@ -8985,10 +8739,7 @@
                         "name": "name",
                         "type": "symbol",
                         "default": "householder",
-                        "values": [
-                            "householder",
-                            "hadamard"
-                        ]
+                        "values": ["householder", "hadamard"]
                     }
                 ],
                 "description": "Selects the feedback matrix."
@@ -9150,9 +8901,7 @@
             "Parameter names can also be sent directly as selectors.",
             "Starts with the Dark Plate preset, DryOut at 0, and mix at 1. Supported sample rates span 8000 to 192000 Hz."
         ],
-        "references": [
-            "CloudSeedCore."
-        ],
+        "references": ["CloudSeedCore."],
         "seealso": [
             "x.rev.supermassive~",
             "x.rev.fdn~",
@@ -9225,9 +8974,7 @@
             }
         },
         "technical_notes": [],
-        "references": [
-            "Nathan Wolek, nw.gverb~."
-        ],
+        "references": ["Nathan Wolek, nw.gverb~."],
         "seealso": [
             "x.rev.zita~",
             "x.rev.fdn~",
@@ -9615,9 +9362,7 @@
             }
         },
         "technical_notes": [],
-        "references": [
-            "Fons Adriaensen, zita-rev1."
-        ],
+        "references": ["Fons Adriaensen, zita-rev1."],
         "seealso": [
             "x.rev.fdn~",
             "x.rev.supermassive~",
@@ -9741,32 +9486,14 @@
                     {
                         "name": "index",
                         "type": "float",
-                        "values": [
-                            0,
-                            1,
-                            2,
-                            11,
-                            12,
-                            13,
-                            14,
-                            15,
-                            16,
-                            17,
-                            18,
-                            19,
-                            20,
-                            21,
-                            22
-                        ]
+                        "values": [0, 1, 2, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
                     }
                 ],
                 "description": "Selects an early reflection preset by index. Unrecognized indices select preset 0."
             }
         },
         "technical_notes": [],
-        "references": [
-            "Dragonfly Reverb."
-        ],
+        "references": ["Dragonfly Reverb."],
         "seealso": [
             "x.rev.supermassive~",
             "x.rev.cloudseed~",
@@ -9792,19 +9519,13 @@
                 "type": "float",
                 "default": 2,
                 "description": "Main channel count, 1 or 2.",
-                "values": [
-                    1,
-                    2
-                ]
+                "values": [1, 2]
             },
             {
                 "name": "sidechain_channels",
                 "type": "float",
                 "description": "Sidechain channel count, 1 or 2. Defaults to the main channel count.",
-                "values": [
-                    1,
-                    2
-                ]
+                "values": [1, 2]
             }
         ],
         "inlets": [
@@ -10017,9 +9738,7 @@
                 "description": "Sets the amount of masking correction."
             }
         },
-        "technical_notes": [
-            "Supports up to 64 input channels."
-        ],
+        "technical_notes": ["Supports up to 64 input channels."],
         "references": []
     },
     "x.pitchshift.stretch~": {
@@ -10072,9 +9791,7 @@
             }
         },
         "technical_notes": [],
-        "references": [
-            "Signalsmith Stretch."
-        ],
+        "references": ["Signalsmith Stretch."],
         "seealso": [
             "x.transposer~",
             "x.pitchshift.formant~",
@@ -10117,10 +9834,7 @@
                 "type": "float",
                 "optional": true,
                 "default": 0,
-                "values": [
-                    "0 = show XY view only",
-                    "1 = show XY and YZ views"
-                ],
+                "values": ["0 = show XY view only", "1 = show XY and YZ views"],
                 "description": "Adds the YZ view to the right of the XY view."
             },
             {
@@ -10209,10 +9923,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = show XY view only",
-                            "1 = show XY and YZ views"
-                        ]
+                        "values": ["0 = show XY view only", "1 = show XY and YZ views"]
                     }
                 ],
                 "description": "Toggles the YZ view for dragging sources vertically. Any value other than 1 hides the YZ view."
@@ -10318,12 +10029,7 @@
                 "name": "channels",
                 "type": "float",
                 "description": "Number of output channels. Use 2 for binaural output (-b), or the speaker count of the selected AllRAD layout (-a).",
-                "values": [
-                    "2 = stereo",
-                    "4 = quad",
-                    "6 = 5.1",
-                    "8 = 7.1"
-                ]
+                "values": ["2 = stereo", "4 = quad", "6 = 5.1", "8 = 7.1"]
             },
             {
                 "name": "-m",
@@ -10396,12 +10102,7 @@
                     {
                         "name": "processor",
                         "type": "symbol",
-                        "values": [
-                            "encoder",
-                            "decoder",
-                            "binaural",
-                            "speakers"
-                        ]
+                        "values": ["encoder", "decoder", "binaural", "speakers"]
                     },
                     {
                         "name": "settings",
@@ -10498,10 +10199,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Enables or disables looping."
@@ -10517,10 +10215,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = stop and reset",
-                            "1 = play from the beginning (any nonzero value)"
-                        ]
+                        "values": ["0 = stop and reset", "1 = play from the beginning (any nonzero value)"]
                     }
                 ],
                 "description": "Starts playback from the beginning with a nonzero value. Zero stops playback and resets the position."
@@ -10898,12 +10593,7 @@
                 "name": "waveform",
                 "type": "symbol",
                 "description": "Optional waveform flag. With no recognized flag, plays a decaying bipolar click.",
-                "values": [
-                    "-osc",
-                    "-rect",
-                    "-triangle",
-                    "-noise"
-                ]
+                "values": ["-osc", "-rect", "-triangle", "-noise"]
             }
         ],
         "inlets": [
@@ -10930,12 +10620,7 @@
                     {
                         "name": "name",
                         "type": "symbol",
-                        "values": [
-                            "-osc",
-                            "-rect",
-                            "-triangle",
-                            "-noise"
-                        ]
+                        "values": ["-osc", "-rect", "-triangle", "-noise"]
                     }
                 ],
                 "description": "Selects sine (-osc), rectangular (-rect), triangular (-triangle), or noise (-noise). An unrecognized symbol restores the default click."
@@ -11284,10 +10969,7 @@
                         "name": "enabled",
                         "type": "float",
                         "default": 0,
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Updates the noise profile while enabled."
@@ -11414,10 +11096,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = stop",
-                            "1 = record"
-                        ]
+                        "values": ["0 = stop", "1 = record"]
                     }
                 ],
                 "description": "Starts recording with 1 or stops with 0."
@@ -11438,10 +11117,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Enables fades at the start and end."
@@ -11540,9 +11216,7 @@
         "technical_notes": [
             "Reports one zero-based channel index and its level per list. Uses ITU-R BS.1770 K-weighting and a 400 ms moving window, with a floor of -100 LUFS."
         ],
-        "references": [
-            "ITU-R BS.1770, Algorithms to measure audio programme loudness and true-peak audio level."
-        ],
+        "references": ["ITU-R BS.1770, Algorithms to measure audio programme loudness and true-peak audio level."],
         "seealso": [
             "x.meter~",
             "x.gain~",
@@ -11652,9 +11326,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "x.samp2ms"
-        ]
+        "seealso": ["x.samp2ms"]
     },
     "x.samp2ms": {
         "category": "utilities",
@@ -11678,9 +11350,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "x.ms2samp"
-        ]
+        "seealso": ["x.ms2samp"]
     },
     "x.silence-detector~": {
         "category": "audio-analysis",
@@ -11719,10 +11389,7 @@
             {
                 "type": "float",
                 "description": "1 for silence or 0 for activity after each analysis window.",
-                "values": [
-                    "0 = activity",
-                    "1 = silence"
-                ]
+                "values": ["0 = activity", "1 = silence"]
             }
         ],
         "methods": {
@@ -11968,13 +11635,7 @@
                         "name": "name",
                         "type": "symbol",
                         "default": "mylar",
-                        "values": [
-                            "mylar",
-                            "calfskin",
-                            "kevlar",
-                            "paper",
-                            "metal"
-                        ]
+                        "values": ["mylar", "calfskin", "kevlar", "paper", "metal"]
                     }
                 ],
                 "description": "Selects a material preset."
@@ -12011,7 +11672,7 @@
                     {
                         "name": "value",
                         "type": "float",
-                        "default": 2e-08,
+                        "default": 2e-8,
                         "min": 0,
                         "unit": "1/(s·Hz²)"
                     }
@@ -12050,10 +11711,7 @@
                         "name": "enabled",
                         "type": "float",
                         "default": 1,
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Toggles modal gain normalization."
@@ -12330,7 +11988,7 @@
                     {
                         "name": "value",
                         "type": "float",
-                        "default": 8e-05,
+                        "default": 8e-5,
                         "unit": "m²",
                         "description": "The upper bound is exclusive.",
                         "range": "0 or greater and below 0.01"
@@ -12737,9 +12395,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "x.glass~"
-        ]
+        "seealso": ["x.glass~"]
     },
     "x.rain~": {
         "category": "synthesis",
@@ -12932,10 +12588,7 @@
                         "name": "name",
                         "type": "symbol",
                         "default": "hard",
-                        "values": [
-                            "hard",
-                            "water"
-                        ]
+                        "values": ["hard", "water"]
                     }
                 ],
                 "description": "Selects hard impacts or water. Configure cone geometry and load a pinch waveform before selecting water."
@@ -13013,10 +12666,7 @@
                         "name": "name",
                         "type": "symbol",
                         "default": "hybrid",
-                        "values": [
-                            "hybrid",
-                            "paper"
-                        ]
+                        "values": ["hybrid", "paper"]
                     }
                 ],
                 "description": "Send model hybrid for the physical model with added rain texture, or model paper for the physical model alone."
@@ -13237,7 +12887,7 @@
                         "name": "value",
                         "type": "float",
                         "default": 0.05,
-                        "min": 1e-06
+                        "min": 1e-6
                     }
                 ],
                 "description": "Sets the distance between successive noise samples."
@@ -13333,10 +12983,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = resume",
-                            "1 = pause"
-                        ]
+                        "values": ["0 = resume", "1 = pause"]
                     }
                 ],
                 "description": "Pauses with 1 or resumes with 0."
@@ -13682,10 +13329,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Controls distance-dependent propagation delay."
@@ -13711,11 +13355,7 @@
                         "name": "mode",
                         "type": "float",
                         "default": 0,
-                        "values": [
-                            "0 = no looping",
-                            "1 = forward looping",
-                            "2 = alternating forward and reverse"
-                        ]
+                        "values": ["0 = no looping", "1 = forward looping", "2 = alternating forward and reverse"]
                     }
                 ],
                 "description": "Selects no looping (0), forward looping (1), or alternating forward and reverse looping (2)."
@@ -13795,10 +13435,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Toggles console messages."
@@ -14100,10 +13737,7 @@
                     {
                         "name": "enabled",
                         "type": "float",
-                        "values": [
-                            "0 = off",
-                            "1 = on (any nonzero value)"
-                        ]
+                        "values": ["0 = off", "1 = on (any nonzero value)"]
                     }
                 ],
                 "description": "Toggles the sustain pedal."
@@ -14180,9 +13814,7 @@
             }
         },
         "technical_notes": [],
-        "references": [
-            "TinySoundFont."
-        ],
+        "references": ["TinySoundFont."],
         "seealso": [
             "x.muse-sampler~",
             "x.resonance~",
@@ -14206,9 +13838,7 @@
         "inlets": [],
         "outlets": [],
         "methods": {},
-        "technical_notes": [
-            "This is a library loaded by xlab. It installs canvas save hooks."
-        ],
+        "technical_notes": ["This is a library loaded by xlab. It installs canvas save hooks."],
         "references": [],
         "seealso": [
             "x.curve~",
@@ -14268,16 +13898,9 @@
                 "description": "Prints the bhack version to the Pd console."
             }
         },
-        "technical_notes": [
-            "Creating the object also prints the version."
-        ],
+        "technical_notes": ["Creating the object also prints the version."],
         "references": [],
-        "seealso": [
-            "bhack.define",
-            "bhack.print",
-            "bhack.rhythmtree",
-            "bhack.voice"
-        ]
+        "seealso": ["bhack.define", "bhack.print", "bhack.rhythmtree", "bhack.voice"]
     },
     "bhack.arithmser": {
         "category": "bhack",
@@ -14339,15 +13962,9 @@
                 "description": "Generates the sequence with the current bounds and step."
             }
         },
-        "technical_notes": [
-            "Supply all three creation arguments to override the defaults."
-        ],
+        "technical_notes": ["Supply all three creation arguments to override the defaults."],
         "references": [],
-        "seealso": [
-            "bhack.repeat",
-            "bhack.op",
-            "bhack.iterate"
-        ]
+        "seealso": ["bhack.repeat", "bhack.op", "bhack.iterate"]
     },
     "bhack.bpf": {
         "category": "bhack",
@@ -14366,11 +13983,7 @@
             "The initial curve runs from (0 0) to (1 1). Moving the pointer over the display shows its normalized coordinates and marks the interpolated point on the curve."
         ],
         "references": [],
-        "seealso": [
-            "bhack.define",
-            "bhack.list",
-            "bhack.collect"
-        ],
+        "seealso": ["bhack.define", "bhack.list", "bhack.collect"],
         "readme": {
             "args": [],
             "width": 200,
@@ -14433,18 +14046,9 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.note",
-            "bhack.chord-seq",
-            "bhack.voice",
-            "bhack.ntom"
-        ],
+        "seealso": ["bhack.note", "bhack.chord-seq", "bhack.voice", "bhack.ntom"],
         "readme": {
-            "args": [
-                "C4",
-                "E4",
-                "G4"
-            ],
+            "args": ["C4", "E4", "G4"],
             "width": 88,
             "height": 52
         }
@@ -14502,10 +14106,7 @@
             {
                 "type": "list/dddd/float",
                 "description": "Updates the chord sequence from a list or dddd. Send 1 to play or 0 to stop.",
-                "values": [
-                    "0 = stop",
-                    "1 = play"
-                ]
+                "values": ["0 = stop", "1 = play"]
             },
             {
                 "type": "dddd",
@@ -14634,12 +14235,7 @@
             "The onset list is matched to the chord list by index. Each onset must be finite and nonnegative. Playback orders chords by their onset times."
         ],
         "references": [],
-        "seealso": [
-            "bhack.chord",
-            "bhack.voice",
-            "bhack.quantize",
-            "bhack.retrograde"
-        ],
+        "seealso": ["bhack.chord", "bhack.voice", "bhack.quantize", "bhack.retrograde"],
         "readme": {
             "args": [],
             "width": 200,
@@ -14684,11 +14280,7 @@
             "Connect both outlets of bhack.iterate to the corresponding inlets of bhack.collect. The begin notification clears the collection and end outputs it."
         ],
         "references": [],
-        "seealso": [
-            "bhack.iterate",
-            "bhack.list",
-            "bhack.join"
-        ]
+        "seealso": ["bhack.iterate", "bhack.list", "bhack.join"]
     },
     "bhack.copy": {
         "category": "bhack",
@@ -14714,15 +14306,9 @@
                 "description": "Copies the last input again."
             }
         },
-        "technical_notes": [
-            "Copies tables recursively, including values inside nested lists and records."
-        ],
+        "technical_notes": ["Copies tables recursively, including values inside nested lists and records."],
         "references": [],
-        "seealso": [
-            "bhack.define",
-            "bhack.equal",
-            "bhack.set"
-        ]
+        "seealso": ["bhack.define", "bhack.equal", "bhack.set"]
     },
     "bhack.define": {
         "category": "bhack",
@@ -14750,15 +14336,9 @@
             }
         ],
         "methods": {},
-        "technical_notes": [
-            "Named values are available to Lua callers through bhack.get_global_var(name)."
-        ],
+        "technical_notes": ["Named values are available to Lua callers through bhack.get_global_var(name)."],
         "references": [],
-        "seealso": [
-            "bhack.topd",
-            "bhack.list",
-            "bhack.print"
-        ]
+        "seealso": ["bhack.topd", "bhack.list", "bhack.print"]
     },
     "bhack.depth": {
         "category": "bhack",
@@ -14781,11 +14361,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.length",
-            "bhack.flat",
-            "bhack.type"
-        ]
+        "seealso": ["bhack.length", "bhack.flat", "bhack.type"]
     },
     "bhack.equal": {
         "category": "bhack",
@@ -14806,10 +14382,7 @@
             {
                 "type": "float",
                 "description": "1 when the types and contents match, otherwise 0.",
-                "values": [
-                    "0 = different",
-                    "1 = equal"
-                ]
+                "values": ["0 = different", "1 = equal"]
             }
         ],
         "methods": {
@@ -14819,15 +14392,9 @@
                 "description": "Compares the last left input with the stored right input."
             }
         },
-        "technical_notes": [
-            "Compares nested values by key and also checks the dddd type or inferred data type."
-        ],
+        "technical_notes": ["Compares nested values by key and also checks the dddd type or inferred data type."],
         "references": [],
-        "seealso": [
-            "bhack.type",
-            "bhack.copy",
-            "bhack.str.=="
-        ]
+        "seealso": ["bhack.type", "bhack.copy", "bhack.str.=="]
     },
     "bhack.filter": {
         "category": "bhack",
@@ -14856,16 +14423,9 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.get",
-            "bhack.getkey",
-            "bhack.set",
-            "bhack.printkeys"
-        ],
+        "seealso": ["bhack.get", "bhack.getkey", "bhack.set", "bhack.printkeys"],
         "readme": {
-            "args": [
-                "pitch"
-            ]
+            "args": ["pitch"]
         }
     },
     "bhack.flat": {
@@ -14888,11 +14448,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.depth",
-            "bhack.join",
-            "bhack.topd"
-        ]
+        "seealso": ["bhack.depth", "bhack.join", "bhack.topd"]
     },
     "bhack.ftom": {
         "category": "bhack",
@@ -14912,15 +14468,9 @@
             }
         ],
         "methods": {},
-        "technical_notes": [
-            "440 Hz corresponds to MIDI pitch 69."
-        ],
+        "technical_notes": ["440 Hz corresponds to MIDI pitch 69."],
         "references": [],
-        "seealso": [
-            "bhack.mtof",
-            "bhack.mton",
-            "bhack.ntom"
-        ]
+        "seealso": ["bhack.mtof", "bhack.mton", "bhack.ntom"]
     },
     "bhack.get": {
         "category": "bhack",
@@ -14948,21 +14498,11 @@
             }
         ],
         "methods": {},
-        "technical_notes": [
-            "Outputs right to left. Missing fields are skipped. Booleans appear as 1 or 0."
-        ],
+        "technical_notes": ["Outputs right to left. Missing fields are skipped. Booleans appear as 1 or 0."],
         "references": [],
-        "seealso": [
-            "bhack.filter",
-            "bhack.getkey",
-            "bhack.set",
-            "bhack.printkeys"
-        ],
+        "seealso": ["bhack.filter", "bhack.getkey", "bhack.set", "bhack.printkeys"],
         "readme": {
-            "args": [
-                "pitch",
-                "type"
-            ]
+            "args": ["pitch", "type"]
         }
     },
     "bhack.getkey": {
@@ -14995,16 +14535,9 @@
             "Outputs right to left and skips missing keys. The current implementation raises an error for flat table fields. bhack.get handles table values at any depth."
         ],
         "references": [],
-        "seealso": [
-            "bhack.get",
-            "bhack.filter",
-            "bhack.printkeys"
-        ],
+        "seealso": ["bhack.get", "bhack.filter", "bhack.printkeys"],
         "readme": {
-            "args": [
-                "pitch",
-                "type"
-            ]
+            "args": ["pitch", "type"]
         }
     },
     "bhack.insert": {
@@ -15053,11 +14586,7 @@
             "Indices start at 1. Negative indices count from the end and length + 1 appends after the final item."
         ],
         "references": [],
-        "seealso": [
-            "bhack.remove",
-            "bhack.join",
-            "bhack.slice"
-        ]
+        "seealso": ["bhack.remove", "bhack.join", "bhack.slice"]
     },
     "bhack.interp": {
         "category": "bhack",
@@ -15106,15 +14635,9 @@
                 "description": "Recomputes from the previous source and the current target and amount."
             }
         },
-        "technical_notes": [
-            "Interpolation uses semitones. At 1 the output is a copy of the target."
-        ],
+        "technical_notes": ["Interpolation uses semitones. At 1 the output is a copy of the target."],
         "references": [],
-        "seealso": [
-            "bhack.transpose",
-            "bhack.invert",
-            "bhack.mton"
-        ]
+        "seealso": ["bhack.transpose", "bhack.invert", "bhack.mton"]
     },
     "bhack.invert": {
         "category": "bhack",
@@ -15157,11 +14680,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.transpose",
-            "bhack.retrograde",
-            "bhack.interp"
-        ]
+        "seealso": ["bhack.transpose", "bhack.retrograde", "bhack.interp"]
     },
     "bhack.iterate": {
         "category": "bhack",
@@ -15189,11 +14708,7 @@
             "Connect outlet 1 to the left inlet of bhack.collect and route outlet 2 through any processing before its right inlet."
         ],
         "references": [],
-        "seealso": [
-            "bhack.collect",
-            "bhack.nth",
-            "bhack.length"
-        ]
+        "seealso": ["bhack.collect", "bhack.nth", "bhack.length"]
     },
     "bhack.join": {
         "category": "bhack",
@@ -15235,11 +14750,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.zip",
-            "bhack.insert",
-            "bhack.list"
-        ]
+        "seealso": ["bhack.zip", "bhack.insert", "bhack.list"]
     },
     "bhack.length": {
         "category": "bhack",
@@ -15262,11 +14773,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.depth",
-            "bhack.nth",
-            "bhack.iterate"
-        ]
+        "seealso": ["bhack.depth", "bhack.nth", "bhack.iterate"]
     },
     "bhack.list": {
         "category": "bhack",
@@ -15300,19 +14807,11 @@
             }
         ],
         "methods": {},
-        "technical_notes": [
-            "Set the right inlets before triggering the left inlet."
-        ],
+        "technical_notes": ["Set the right inlets before triggering the left inlet."],
         "references": [],
-        "seealso": [
-            "bhack.define",
-            "bhack.collect",
-            "bhack.join"
-        ],
+        "seealso": ["bhack.define", "bhack.collect", "bhack.join"],
         "readme": {
-            "args": [
-                2
-            ]
+            "args": [2]
         }
     },
     "bhack.load": {
@@ -15368,15 +14867,9 @@
                 "description": "Sets the path for the next bang."
             }
         },
-        "technical_notes": [
-            "Reads the current bhack binary format and the older version 1 format."
-        ],
+        "technical_notes": ["Reads the current bhack binary format and the older version 1 format."],
         "references": [],
-        "seealso": [
-            "bhack.save",
-            "bhack.print",
-            "bhack.musicxml"
-        ]
+        "seealso": ["bhack.save", "bhack.print", "bhack.musicxml"]
     },
     "bhack.mtof": {
         "category": "bhack",
@@ -15404,15 +14897,9 @@
                 "description": "Converts the last input again."
             }
         },
-        "technical_notes": [
-            "Uses A4 = 440 Hz and supports fractional MIDI pitch values."
-        ],
+        "technical_notes": ["Uses A4 = 440 Hz and supports fractional MIDI pitch values."],
         "references": [],
-        "seealso": [
-            "bhack.ftom",
-            "bhack.mton",
-            "bhack.ntom"
-        ]
+        "seealso": ["bhack.ftom", "bhack.mton", "bhack.ntom"]
     },
     "bhack.mton": {
         "category": "bhack",
@@ -15423,11 +14910,7 @@
                 "name": "temperament",
                 "type": "symbol",
                 "default": "12edo",
-                "values": [
-                    "12edo",
-                    "24edo",
-                    "96edo"
-                ],
+                "values": ["12edo", "24edo", "96edo"],
                 "optional": true,
                 "description": "Equal divisions per octave used to spell pitches."
             }
@@ -15453,10 +14936,7 @@
                         "name": "enabled",
                         "type": "symbol/float",
                         "description": "Use on, off, 1, or 0.",
-                        "values": [
-                            "0 or off = disabled",
-                            "1 or on = enabled"
-                        ]
+                        "values": ["0 or off = disabled", "1 or on = enabled"]
                     }
                 ],
                 "description": "Enables or disables spelling with the fewest compatible accidentals. The default is off."
@@ -15464,11 +14944,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.ntom",
-            "bhack.mtof",
-            "bhack.note"
-        ]
+        "seealso": ["bhack.ntom", "bhack.mtof", "bhack.note"]
     },
     "bhack.musicxml": {
         "category": "bhack",
@@ -15523,11 +14999,7 @@
             "The x.xml2scofo object uses the imported voice to write an OpenScofo score."
         ],
         "references": [],
-        "seealso": [
-            "bhack.voice",
-            "bhack.voicebuilder",
-            "bhack.rhythmtree"
-        ]
+        "seealso": ["bhack.voice", "bhack.voicebuilder", "bhack.rhythmtree"]
     },
     "bhack.note": {
         "category": "bhack",
@@ -15591,16 +15063,9 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.chord",
-            "bhack.mton",
-            "bhack.ntom",
-            "bhack.get"
-        ],
+        "seealso": ["bhack.chord", "bhack.mton", "bhack.ntom", "bhack.get"],
         "readme": {
-            "args": [
-                "C4"
-            ],
+            "args": ["C4"],
             "width": 60,
             "height": 52
         }
@@ -15637,15 +15102,9 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.nth-random",
-            "bhack.slice",
-            "bhack.length"
-        ],
+        "seealso": ["bhack.nth-random", "bhack.slice", "bhack.length"],
         "readme": {
-            "args": [
-                1
-            ]
+            "args": [1]
         }
     },
     "bhack.nth-random": {
@@ -15668,11 +15127,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.nth",
-            "bhack.shuffle",
-            "bhack.iterate"
-        ]
+        "seealso": ["bhack.nth", "bhack.shuffle", "bhack.iterate"]
     },
     "bhack.ntom": {
         "category": "bhack",
@@ -15693,15 +15148,9 @@
             }
         ],
         "methods": {},
-        "technical_notes": [
-            "Recognizes accidentals and bhack microtonal modifiers, including ^, v, +, and -."
-        ],
+        "technical_notes": ["Recognizes accidentals and bhack microtonal modifiers, including ^, v, +, and -."],
         "references": [],
-        "seealso": [
-            "bhack.mton",
-            "bhack.mtof",
-            "bhack.note"
-        ]
+        "seealso": ["bhack.mton", "bhack.mtof", "bhack.note"]
     },
     "bhack.op": {
         "category": "bhack",
@@ -15711,12 +15160,7 @@
             {
                 "name": "operator",
                 "type": "symbol",
-                "values": [
-                    "+",
-                    "-",
-                    "*",
-                    "/"
-                ],
+                "values": ["+", "-", "*", "/"],
                 "description": "Arithmetic operator."
             },
             {
@@ -15748,15 +15192,9 @@
             "Corresponding nested lists must have matching lengths. Scalars can be applied across a sublist. Division by zero gives zero."
         ],
         "references": [],
-        "seealso": [
-            "bhack.arithmser",
-            "bhack.interp",
-            "bhack.transpose"
-        ],
+        "seealso": ["bhack.arithmser", "bhack.interp", "bhack.transpose"],
         "readme": {
-            "args": [
-                "+"
-            ]
+            "args": ["+"]
         }
     },
     "bhack.print": {
@@ -15774,11 +15212,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.printkeys",
-            "bhack.topd",
-            "bhack.define"
-        ]
+        "seealso": ["bhack.printkeys", "bhack.topd", "bhack.define"]
     },
     "bhack.printkeys": {
         "category": "bhack",
@@ -15793,15 +15227,9 @@
         ],
         "outlets": [],
         "methods": {},
-        "technical_notes": [
-            "The order of printed keys can vary."
-        ],
+        "technical_notes": ["The order of printed keys can vary."],
         "references": [],
-        "seealso": [
-            "bhack.get",
-            "bhack.getkey",
-            "bhack.print"
-        ]
+        "seealso": ["bhack.get", "bhack.getkey", "bhack.print"]
     },
     "bhack.quantize": {
         "category": "bhack",
@@ -15882,11 +15310,7 @@
             "With onsets alone, the last event repeats the previous interval, or lasts one grid step for a single onset. A record with end_ms can specify the last endpoint."
         ],
         "references": [],
-        "seealso": [
-            "bhack.rhythmtree",
-            "bhack.voice",
-            "bhack.voicebuilder"
-        ]
+        "seealso": ["bhack.rhythmtree", "bhack.voice", "bhack.voicebuilder"]
     },
     "bhack.remove": {
         "category": "bhack",
@@ -15928,11 +15352,7 @@
             "Indices refer to positions in the original list. The first is 1 and the last is -1 when counting from the end."
         ],
         "references": [],
-        "seealso": [
-            "bhack.insert",
-            "bhack.slice",
-            "bhack.nth"
-        ]
+        "seealso": ["bhack.insert", "bhack.slice", "bhack.nth"]
     },
     "bhack.repeat": {
         "category": "bhack",
@@ -15974,11 +15394,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.arithmser",
-            "bhack.join",
-            "bhack.list"
-        ]
+        "seealso": ["bhack.arithmser", "bhack.join", "bhack.list"]
     },
     "bhack.retrograde": {
         "category": "bhack",
@@ -16008,12 +15424,7 @@
             "Voice and tree input also reverse slur and hairpin positions and exchange crescendos with diminuendos."
         ],
         "references": [],
-        "seealso": [
-            "bhack.reverse",
-            "bhack.invert",
-            "bhack.transpose",
-            "bhack.rhythmtree"
-        ]
+        "seealso": ["bhack.reverse", "bhack.invert", "bhack.transpose", "bhack.rhythmtree"]
     },
     "bhack.reverse": {
         "category": "bhack",
@@ -16041,11 +15452,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.retrograde",
-            "bhack.rotate",
-            "bhack.shuffle"
-        ]
+        "seealso": ["bhack.retrograde", "bhack.rotate", "bhack.shuffle"]
     },
     "bhack.rhythmtree": {
         "category": "bhack",
@@ -16142,12 +15549,7 @@
             "Positive weights represent notes and negative weights represent rests. A weight such as 1_ ties forward. Use ((4 4) (1 1 -1 1)) for a measure with an explicit meter."
         ],
         "references": [],
-        "seealso": [
-            "bhack.quantize",
-            "bhack.voicebuilder",
-            "bhack.voice",
-            "bhack.retrograde"
-        ]
+        "seealso": ["bhack.quantize", "bhack.voicebuilder", "bhack.voice", "bhack.retrograde"]
     },
     "bhack.rotate": {
         "category": "bhack",
@@ -16189,11 +15591,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.reverse",
-            "bhack.shuffle",
-            "bhack.slice"
-        ]
+        "seealso": ["bhack.reverse", "bhack.shuffle", "bhack.slice"]
     },
     "bhack.save": {
         "category": "bhack",
@@ -16245,11 +15643,7 @@
             "The binary format preserves nested tables, scalar values, and a dddd type tag when present. Use bhack.load to read the file."
         ],
         "references": [],
-        "seealso": [
-            "bhack.load",
-            "bhack.define",
-            "bhack.copy"
-        ]
+        "seealso": ["bhack.load", "bhack.define", "bhack.copy"]
     },
     "bhack.set": {
         "category": "bhack",
@@ -16282,15 +15676,9 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.get",
-            "bhack.filter",
-            "bhack.copy"
-        ],
+        "seealso": ["bhack.get", "bhack.filter", "bhack.copy"],
         "readme": {
-            "args": [
-                "pitch"
-            ]
+            "args": ["pitch"]
         }
     },
     "bhack.shuffle": {
@@ -16319,11 +15707,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.nth-random",
-            "bhack.rotate",
-            "bhack.sort"
-        ]
+        "seealso": ["bhack.nth-random", "bhack.rotate", "bhack.sort"]
     },
     "bhack.slice": {
         "category": "bhack",
@@ -16375,11 +15759,7 @@
             "The first index is 1 and negative indices count back from the end. The range is clipped to the input list."
         ],
         "references": [],
-        "seealso": [
-            "bhack.nth",
-            "bhack.remove",
-            "bhack.insert"
-        ]
+        "seealso": ["bhack.nth", "bhack.remove", "bhack.insert"]
     },
     "bhack.sort": {
         "category": "bhack",
@@ -16397,10 +15777,7 @@
                 "name": "order",
                 "type": "symbol",
                 "default": "asc",
-                "values": [
-                    "asc",
-                    "desc"
-                ],
+                "values": ["asc", "desc"],
                 "optional": true,
                 "description": "Sort direction. Specify it alone to sort plain values."
             }
@@ -16429,15 +15806,9 @@
                 "description": "Sorts the last input again using the current settings."
             }
         },
-        "technical_notes": [
-            "In ascending order, numbers precede strings and strings precede booleans."
-        ],
+        "technical_notes": ["In ascending order, numbers precede strings and strings precede booleans."],
         "references": [],
-        "seealso": [
-            "bhack.shuffle",
-            "bhack.reverse",
-            "bhack.get"
-        ]
+        "seealso": ["bhack.shuffle", "bhack.reverse", "bhack.get"]
     },
     "bhack.str.==": {
         "category": "bhack",
@@ -16460,24 +15831,15 @@
             {
                 "type": "float",
                 "description": "1 for an exact match and 0 otherwise.",
-                "values": [
-                    "0 = different",
-                    "1 = exact match"
-                ]
+                "values": ["0 = different", "1 = exact match"]
             }
         ],
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.str.sub",
-            "bhack.equal",
-            "bhack.type"
-        ],
+        "seealso": ["bhack.str.sub", "bhack.equal", "bhack.type"],
         "readme": {
-            "args": [
-                "C4"
-            ]
+            "args": ["C4"]
         }
     },
     "bhack.str.sub": {
@@ -16523,11 +15885,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.str.==",
-            "bhack.topd",
-            "bhack.type"
-        ]
+        "seealso": ["bhack.str.==", "bhack.topd", "bhack.type"]
     },
     "bhack.topd": {
         "category": "bhack",
@@ -16551,12 +15909,7 @@
             "For nested data, use bhack.nth to select an item or bhack.flat to remove a level of nesting."
         ],
         "references": [],
-        "seealso": [
-            "bhack.define",
-            "bhack.flat",
-            "bhack.nth",
-            "bhack.print"
-        ]
+        "seealso": ["bhack.define", "bhack.flat", "bhack.nth", "bhack.print"]
     },
     "bhack.transpose": {
         "category": "bhack",
@@ -16601,12 +15954,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.invert",
-            "bhack.interp",
-            "bhack.mton",
-            "bhack.retrograde"
-        ]
+        "seealso": ["bhack.invert", "bhack.interp", "bhack.mton", "bhack.retrograde"]
     },
     "bhack.type": {
         "category": "bhack",
@@ -16634,11 +15982,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.equal",
-            "bhack.depth",
-            "bhack.printkeys"
-        ]
+        "seealso": ["bhack.equal", "bhack.depth", "bhack.printkeys"]
     },
     "bhack.voice": {
         "category": "bhack",
@@ -16699,10 +16043,7 @@
             {
                 "type": "dddd/list/float",
                 "description": "Voice, chord sequence, or rhythm tree. Nonzero floats start playback and 0 stops.",
-                "values": [
-                    "0 = stop",
-                    "1 = play (any nonzero value)"
-                ]
+                "values": ["0 = stop", "1 = play (any nonzero value)"]
             },
             {
                 "type": "dddd/list",
@@ -16832,10 +16173,7 @@
                         "name": "enabled",
                         "type": "float",
                         "description": "Use 1 for MIDI or 0 for dddd.",
-                        "values": [
-                            "0 = dddd (any nonpositive value)",
-                            "1 = MIDI (any positive value)"
-                        ]
+                        "values": ["0 = dddd (any nonpositive value)", "1 = MIDI (any positive value)"]
                     }
                 ],
                 "description": "Selects MIDI note messages or dddd event records."
@@ -16974,12 +16312,7 @@
             "Event records include articulation and the is_slurred, is_tied, and is_tremolo flags."
         ],
         "references": [],
-        "seealso": [
-            "bhack.voicebuilder",
-            "bhack.musicxml",
-            "bhack.rhythmtree",
-            "bhack.chord-seq"
-        ],
+        "seealso": ["bhack.voicebuilder", "bhack.musicxml", "bhack.rhythmtree", "bhack.chord-seq"],
         "readme": {
             "args": [],
             "width": 250,
@@ -17070,25 +16403,15 @@
                         "name": "enabled",
                         "type": "float",
                         "description": "Use 1 to enable it or 0 to disable it.",
-                        "values": [
-                            "0 = off",
-                            "1 = on"
-                        ]
+                        "values": ["0 = off", "1 = on"]
                     }
                 ],
                 "description": "Sets the rhythm rendering flag in the voice material."
             }
         },
-        "technical_notes": [
-            "Send pitches and any optional notation data before sending the rhythm tree."
-        ],
+        "technical_notes": ["Send pitches and any optional notation data before sending the rhythm tree."],
         "references": [],
-        "seealso": [
-            "bhack.voice",
-            "bhack.rhythmtree",
-            "bhack.chord-seq",
-            "bhack.musicxml"
-        ]
+        "seealso": ["bhack.voice", "bhack.rhythmtree", "bhack.chord-seq", "bhack.musicxml"]
     },
     "bhack.zip": {
         "category": "bhack",
@@ -17130,11 +16453,7 @@
         },
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "bhack.join",
-            "bhack.list",
-            "bhack.nth"
-        ]
+        "seealso": ["bhack.join", "bhack.list", "bhack.nth"]
     },
     "u.attr.filter": {
         "category": "upic",
@@ -17168,16 +16487,9 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "u.svg.read",
-            "u.attr.get",
-            "u.object.dump"
-        ],
+        "seealso": ["u.svg.read", "u.attr.get", "u.object.dump"],
         "readme": {
-            "args": [
-                "name",
-                "rect"
-            ]
+            "args": ["name", "rect"]
         }
     },
     "u.attr.get": {
@@ -17210,15 +16522,9 @@
             "The childs attribute sends each child to outlet 1. u.children.get offers a dedicated child-event outlet."
         ],
         "references": [],
-        "seealso": [
-            "u.attr.filter",
-            "u.object.dump",
-            "u.children.get"
-        ],
+        "seealso": ["u.attr.filter", "u.object.dump", "u.children.get"],
         "readme": {
-            "args": [
-                "duration"
-            ]
+            "args": ["duration"]
         }
     },
     "u.children.get": {
@@ -17239,15 +16545,9 @@
             }
         ],
         "methods": {},
-        "technical_notes": [
-            "Outputs the children immediately. Parents without children produce no output."
-        ],
+        "technical_notes": ["Outputs the children immediately. Parents without children produce no output."],
         "references": [],
-        "seealso": [
-            "u.children.play",
-            "u.svg.read",
-            "u.attr.get"
-        ]
+        "seealso": ["u.children.play", "u.svg.read", "u.attr.get"]
     },
     "u.children.play": {
         "category": "upic",
@@ -17271,11 +16571,7 @@
             "Each input restarts the child clock from zero. Circle and ellipse parents use their children's startonset values."
         ],
         "references": [],
-        "seealso": [
-            "u.children.get",
-            "u.path.play",
-            "u.svg.read"
-        ]
+        "seealso": ["u.children.get", "u.path.play", "u.svg.read"]
     },
     "u.object.dump": {
         "category": "upic",
@@ -17306,11 +16602,7 @@
         "methods": {},
         "technical_notes": [],
         "references": [],
-        "seealso": [
-            "u.object.print",
-            "u.attr.get",
-            "u.svg.read"
-        ]
+        "seealso": ["u.object.print", "u.attr.get", "u.svg.read"]
     },
     "u.object.print": {
         "category": "upic",
@@ -17329,11 +16621,7 @@
             "For nested tables, follows indexed entries. Use u.object.dump to inspect named attributes inside, such as attr.fill."
         ],
         "references": [],
-        "seealso": [
-            "u.object.dump",
-            "u.attr.get",
-            "u.svg.read"
-        ]
+        "seealso": ["u.object.dump", "u.attr.get", "u.svg.read"]
     },
     "u.path.play": {
         "category": "upic",
@@ -17358,12 +16646,7 @@
             "Playback rounds to milliseconds and emits the first point at each resulting time."
         ],
         "references": [],
-        "seealso": [
-            "u.svg.read",
-            "u.attr.filter",
-            "u.attr.get",
-            "u.children.play"
-        ]
+        "seealso": ["u.svg.read", "u.attr.filter", "u.attr.get", "u.children.play"]
     },
     "u.svg.read": {
         "category": "upic",
@@ -17421,12 +16704,7 @@
             "Paths support lines, cubic and quadratic curves, and closepath using M, L, H, V, C, S, Q, T, Z and their lowercase forms."
         ],
         "references": [],
-        "seealso": [
-            "u.attr.filter",
-            "u.attr.get",
-            "u.children.play",
-            "u.path.play"
-        ]
+        "seealso": ["u.attr.filter", "u.attr.get", "u.children.play", "u.path.play"]
     },
     "x.musicxml": {
         "category": "cac",

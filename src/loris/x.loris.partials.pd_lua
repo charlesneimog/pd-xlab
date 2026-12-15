@@ -110,8 +110,9 @@ function loris:initialize(_, args)
 	self.draw_amplitude_db = -20
 	self.draw_bandwidth = 0
 	self.draw_velocity = false
-	self:in_1_begin()
-	self.current = nil
+	self.speed = 1
+	self.playback_bridges = self.playback_bridges or {}
+	self:reset_analysis()
 	self:set_size(
 		math.max(tonumber(args[1]) or DEFAULT_WIDTH, MIN_WIDTH),
 		math.max(tonumber(args[2]) or DEFAULT_HEIGHT, MIN_HEIGHT)
@@ -127,10 +128,18 @@ function loris:initialize(_, args)
 		end
 	end
 
-	pd.post(string.format("BG RGB: %d, %d, %d", table.unpack(pd.bg_color())))
-	pd.post(string.format("FG RGB: %d, %d, %d", table.unpack(pd.fg_color())))
-	pd.post(string.format("SE RGB: %d, %d, %d", table.unpack(pd.sel_color())))
-	pd.post(string.format("GOP RGB: %d, %d, %d", table.unpack(pd.gop_color())))
+	if not self.playback_receiver then
+		loris.receive_count = (loris.receive_count or 0) + 1
+		local address = tostring(self._object):gsub("%s", "")
+		self.playback_address = "_x.loris.partials." .. address .. "." .. loris.receive_count
+		self.playback_receiver = pd.Receive:new():register(self, self.playback_address, "receive_playback")
+		self.playback_revision = 0
+	end
+
+	-- pd.post(string.format("BG RGB: %d, %d, %d", table.unpack(pd.bg_color())))
+	-- pd.post(string.format("FG RGB: %d, %d, %d", table.unpack(pd.fg_color())))
+	-- pd.post(string.format("SE RGB: %d, %d, %d", table.unpack(pd.sel_color())))
+	-- pd.post(string.format("GOP RGB: %d, %d, %d", table.unpack(pd.gop_color())))
 
 	return true
 end
@@ -138,15 +147,15 @@ end
 -- ╭─────────────────────────────────────╮
 -- │        Data and undo history        │
 -- ╰─────────────────────────────────────╯
+-- ─────────────────────────────────────
 function loris:in_1_begin()
-	self.partials, self.selected = {}, {}
-	self.undo_stack, self.redo_stack = {}, {}
-	self.current, self.zoom, self.isolation = nil, nil, nil
-	self.drag, self.selection_rect, self.lasso, self.cursor = nil, nil, nil, nil
-	self.playhead = nil
-	self.max_time, self.max_frequency, self.max_amplitude = 0, 0, 0
-	self.source_amplitude = 0
-	self.bounds_cache = {}
+	self:reset_analysis()
+	self.receiving = true
+	if self.playback_revision ~= 0 then
+		self:next_playback_revision()
+		self:send_playback("clear", {})
+	end
+	self:repaint()
 end
 
 -- ─────────────────────────────────────
@@ -156,8 +165,6 @@ function loris:in_1_clear()
 		return
 	end
 	self:commit({}, {}, before, true)
-	self.playhead = nil
-	self:repaint(3)
 end
 
 -- ─────────────────────────────────────
@@ -209,45 +216,56 @@ end
 
 -- ─────────────────────────────────────
 function loris:in_1_dddd(atoms)
-	local dddd = bhack.dddd:new_from_id(self, atoms[1])
-	if not dddd then
+	local ok, dddd = pcall(bhack.dddd.new_from_atoms, bhack.dddd, self, atoms)
+	if not ok or not dddd then
 		return self:fail("Invalid dddd")
 	end
-	local data = dddd:get_table()
-	if type(data) ~= "table" then
-		return self:fail("Expected a PartialList")
-	end
-	data = data.partials or data
-	if type(data) ~= "table" or (#data == 0 and next(data) ~= nil) then
-		return self:fail("Expected a PartialList")
-	end
-	local tracks = {}
-	for i, track in ipairs(data) do
-		if type(track) ~= "table" or type(track.breakpoints) ~= "table" or not self:valid_track(track) then
-			return self:fail("Invalid or unordered partial " .. i)
-		end
-		tracks[i] = self:copy(track)
-		for _, p in ipairs(tracks[i].breakpoints) do
-			p.phase, p.bandwidth = p.phase or 0, p.bandwidth or 0
-		end
-	end
-	self:in_1_begin()
-	self.partials = tracks
-	self:in_1_finish()
+	return self:load_analysis(dddd:get_table())
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_finish()
+	self.receiving = false
 	self.current = nil
 	self:recalculate_bounds()
 	self.source_amplitude = self.max_amplitude
 	self:repaint()
-	self:outlet(1, "bang", {})
+	self:in_1_prepare()
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_save(atoms)
+	local path = self:analysis_path(atoms, "save")
+	if path then
+		local ok, message = bhack.dddd.save(path, {
+			partials = self.partials,
+			transport = { speed = self.speed, playhead = self.playhead },
+		})
+		if not ok then
+			return self:fail(message)
+		end
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_load(atoms)
+	local path = self:analysis_path(atoms, "load")
+	if path then
+		local data, message = bhack.dddd.load(path)
+		if data == nil then
+			return self:fail(message)
+		end
+		return self:load_analysis(data)
+	end
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_output()
-	self:emit_tracks(self.partials)
+	if self.receiving or self.current then
+		self:emit_tracks(self.partials, { editor = self, data_only = true })
+	else
+		self:in_1_prepare()
+	end
 end
 
 -- ─────────────────────────────────────
@@ -1201,34 +1219,92 @@ end
 -- ─────────────────────────────────────
 function loris:in_1_playhead(atoms)
 	if #atoms == 1 and atoms[1] == "off" then
-		self.playhead = nil
-		self:repaint(3)
+		self:update_playhead(nil, self.playing)
 		return
 	end
 	local v = self:number(atoms, "playhead")
 	if v and v >= 0 then
-		self.playhead = v
-		self:repaint(3)
+		self:update_playhead(v, self.playing)
 	elseif v then
 		self:fail("playhead expects nonnegative seconds or off")
 	end
 end
 
 -- ─────────────────────────────────────
-function loris:in_1_play()
-	self:in_1_output()
-	self:outlet(1, "play", { self.playhead or 0 })
+function loris:in_1_prepare()
+	if self.receiving or self.current then
+		return self:fail("Finish receiving partials before preparing playback")
+	end
+	self:prepare_playback(true)
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_play(atoms)
+	if self.receiving or self.current then
+		return self:fail("Finish receiving partials before playback")
+	end
+	local cue
+	if #atoms > 0 then
+		cue = self:transport_time(atoms, "play")
+		if cue == nil then
+			return
+		end
+		self:update_playhead(cue, self.playing)
+	end
+	self:send_playback("play", cue and { cue } or {})
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_play_selection()
-	self:output_selected()
-	self:outlet(1, "play", { self.playhead or 0 })
+	if self.receiving or self.current then
+		return self:fail("Finish receiving partials before playback")
+	end
+	local runs, start = {}, math.huge
+	for i, track in ipairs(self.partials) do
+		for _, range in ipairs(self.selected[i] or {}) do
+			local first = track.breakpoints[range.first].time
+			runs[#runs + 1] = i
+			runs[#runs + 1] = first
+			runs[#runs + 1] = track.breakpoints[range.last].time
+			start = math.min(start, first)
+		end
+	end
+	if #runs > 0 then
+		self:update_playhead(start, false)
+		self:send_playback("_play_selection", runs)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_pause()
+	self:update_playhead(self.playhead, false)
+	self:send_playback("pause", {})
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_stop()
-	self:outlet(1, "stop", {})
+	self:update_playhead(self.max_time > 0 and 0 or nil, false)
+	self:send_playback("stop", {})
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_seek(atoms)
+	local t = self:transport_time(atoms, "seek")
+	if t then
+		self:update_playhead(t, self.playing)
+		self:send_playback("seek", { t })
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_speed(atoms)
+	local rate = atoms[1]
+	if #atoms ~= 1 or not self:valid_speed(rate) then
+		return self:fail("speed expects a positive finite playback multiplier")
+	end
+	self.speed = rate
+	self:repaint()
+	self:send_playback("speed", { rate })
 end
 
 -- ╭─────────────────────────────────────╮
@@ -1277,6 +1353,7 @@ end
 
 -- ─────────────────────────────────────
 function loris:in_1_reload()
+	self:in_1_begin()
 	self:dofilex(self._scriptname)
 	self:initialize(nil, self.get_args and self:get_args())
 end
@@ -1676,6 +1753,162 @@ function loris:fail(message)
 end
 
 -- ─────────────────────────────────────
+function loris:reset_analysis()
+	self.partials, self.selected = {}, {}
+	self.undo_stack, self.redo_stack = {}, {}
+	self.current, self.zoom, self.isolation = nil, nil, nil
+	self.drag, self.selection_rect, self.lasso, self.cursor = nil, nil, nil, nil
+	self.playhead, self.playing, self.receiving = nil, false, false
+	self.synthesizing = false
+	self.max_time, self.max_frequency, self.max_amplitude = 0, 0, 0
+	self.source_amplitude = 0
+	self.bounds_cache = {}
+end
+
+-- ─────────────────────────────────────
+function loris:analysis_path(atoms, method)
+	local name = atoms[1]
+	if #atoms ~= 1 or type(name) ~= "string" or name == "" then
+		self:fail(method .. " expects a file name")
+		return nil
+	end
+	if name:match("^[/\\]") or name:match("^%a:[/\\]") then
+		return name
+	end
+	return self._canvaspath .. name
+end
+
+-- ─────────────────────────────────────
+function loris:load_analysis(data)
+	if type(data) ~= "table" then
+		return self:fail("Expected a PartialList")
+	end
+	local partials = data.partials or data
+	if type(partials) ~= "table" or (#partials == 0 and next(partials) ~= nil) then
+		return self:fail("Expected a PartialList")
+	end
+	local tracks = {}
+	for i, track in ipairs(partials) do
+		if type(track) ~= "table" or type(track.breakpoints) ~= "table" or not self:valid_track(track) then
+			return self:fail("Invalid or unordered partial " .. i)
+		end
+		tracks[i] = self:copy(track)
+		for _, p in ipairs(tracks[i].breakpoints) do
+			p.phase, p.bandwidth = p.phase or 0, p.bandwidth or 0
+		end
+	end
+
+	self:reset_analysis()
+	self.partials = tracks
+	local transport = data.transport
+	if type(transport) == "table" then
+		if self:valid_speed(transport.speed) then
+			self.speed = transport.speed
+		end
+		if self:finite(transport.playhead) and transport.playhead >= 0 then
+			self.playhead = transport.playhead
+		end
+	end
+	self:in_1_finish()
+end
+
+-- ─────────────────────────────────────
+function loris:next_playback_revision()
+	self.playback_revision = self.playback_revision % 16777215 + 1
+end
+
+-- ─────────────────────────────────────
+function loris:unlink_playback()
+	for bridge in pairs(self.playback_bridges) do
+		bridge:set_playback_editor(nil)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:finalize()
+	self:unlink_playback()
+end
+
+-- ─────────────────────────────────────
+function loris:prepare_playback(publish)
+	self:next_playback_revision()
+	local cue = self.playhead and math.min(self.playhead, self.max_time)
+	self:update_synthesis_status(false)
+	self:update_playhead(cue, false)
+	local settings = { self.playback_address, self.playback_revision, self.speed, cue or 0 }
+	if publish then
+		self:unlink_playback()
+		self:emit_tracks(self.partials, { editor = self, settings = settings })
+	else
+		for bridge in pairs(self.playback_bridges) do
+			bridge:stream(self.partials, settings)
+		end
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:send_playback(selector, atoms)
+	local message = { self.playback_address, selector }
+	for i, atom in ipairs(atoms) do
+		message[i + 2] = atom
+	end
+	for bridge in pairs(self.playback_bridges) do
+		bridge:outlet(1, "_control", message)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:valid_speed(speed)
+	return self:finite(speed) and speed > 0
+end
+
+-- ─────────────────────────────────────
+function loris:transport_time(atoms, method)
+	local t = self:number(atoms, method)
+	if t and t < 0 then
+		self:fail(method .. " expects nonnegative seconds")
+		return nil
+	end
+	return t and math.min(t, self.max_time)
+end
+
+-- ─────────────────────────────────────
+function loris:receive_playback(selector, atoms)
+	if selector ~= "_transport" or atoms[1] ~= self.playback_revision or not self:finite(atoms[2]) then
+		return
+	end
+	local speed = atoms[4]
+	if self:valid_speed(speed) and speed ~= self.speed then
+		self.speed = speed
+		self:repaint()
+	end
+	local time = #self.partials > 0 and self:clamp(atoms[2], 0, self.max_time) or nil
+	self:update_playhead(time, atoms[3] == 1)
+	self:update_synthesis_status(atoms[5] == 1)
+end
+
+-- ─────────────────────────────────────
+function loris:update_synthesis_status(active)
+	if self.synthesizing ~= active then
+		self.synthesizing = active
+		self:repaint(3)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:update_playhead(time, playing)
+	if time ~= self.playhead or playing ~= self.playing then
+		local old_start = self:time_view()
+		self.playhead, self.playing = time, playing
+		if old_start ~= self:time_view() then
+			self:repaint()
+		else
+			self:repaint(3)
+		end
+	end
+end
+
+-- ─────────────────────────────────────
 function loris:recalculate_bounds()
 	local max_time, max_frequency, max_amplitude = 0, 0, 0
 	local cache = {}
@@ -1698,9 +1931,11 @@ function loris:recalculate_bounds()
 end
 
 -- ─────────────────────────────────────
-function loris:emit_tracks(tracks)
+function loris:emit_tracks(tracks, playback)
 	-- Never hand mutable editor/history tables to an external object.
 	local dddd = bhack.dddd:new_from_table(self, self:copy(tracks))
+	-- Keep playback metadata on the live message so the PartialList stays a plain list.
+	dddd._loris = playback
 	dddd:output(1)
 end
 
@@ -1717,14 +1952,13 @@ end
 
 -- ─────────────────────────────────────
 function loris:output_selected()
-	self:emit_tracks(self:selection_tracks(self.partials, self.selected))
+	self:emit_tracks(self:selection_tracks(self.partials, self.selected), { editor = self, data_only = true })
 end
 
 -- ─────────────────────────────────────
 function loris:after_edit()
-	if self.edit_output == "all" then
-		self:in_1_output()
-	elseif self.edit_output == "selection" then
+	self:prepare_playback(self.edit_output == "all")
+	if self.edit_output == "selection" then
 		self:output_selected()
 	end
 end
@@ -1771,8 +2005,9 @@ function loris:commit(partials, selected, before, structural)
 	end
 	if #partials == 0 then
 		self.zoom = nil
+		self.playhead = nil
 	end
-	self.current, self.cursor = nil, nil
+	self.current, self.cursor, self.receiving = nil, nil, false
 	self:recalculate_bounds()
 	self:repaint()
 	self:after_edit()
@@ -2024,6 +2259,24 @@ end
 -- ╰─────────────────────────────────────╯
 
 -- ─────────────────────────────────────
+function loris:time_view()
+	local zoom = self.zoom
+	if zoom and zoom.min_time then
+		return zoom.min_time, zoom.max_time
+	end
+	if self.max_time <= 0 then
+		return 0, 1
+	end
+	if self.speed < 1 and self.drag and self.drag.mode ~= "pan" then
+		return self.drag.view.min_time, self.drag.view.max_time
+	end
+	local span = math.max(1e-9, self.max_time * math.min(self.speed, 1))
+	local time = self:clamp(self.playhead or 0, 0, self.max_time)
+	local first = math.max(0, math.min(math.floor(time / span) * span, self.max_time - span))
+	return first, first + span
+end
+
+-- ─────────────────────────────────────
 function loris:plot_view()
 	-- Keep the viewport fixed during edit previews.
 	if self.drag and EDIT_MODES[self.drag.mode] then
@@ -2033,8 +2286,7 @@ function loris:plot_view()
 	local z = self.zoom or {}
 	local left, top = 45, 8
 	local width, height = math.max(w - left - 9, 1), math.max(h - top - (self.status and 35 or 20), 1)
-	local t0 = z.min_time or 0
-	local t1 = z.max_time or (self.max_time > 0 and self.max_time or 1)
+	local t0, t1 = self:time_view()
 	local f0 = z.min_frequency or (self.axis == "log" and 20 or 0)
 	local f1 = z.max_frequency or (self.max_frequency > f0 and self.max_frequency or math.max(2000, f0 + 1))
 	if self.axis == "log" then
@@ -2330,28 +2582,26 @@ function loris:emit_cursor()
 	if not c then
 		return
 	end
+	local data = { time = c.time, frequency = c.frequency }
 	if c.hit then
 		local p = c.hit.point
-		self:outlet(1, "cursor", {
-			p.time,
-			p.frequency,
-			math.max(-300, self:db(p.amplitude)),
-			p.phase or 0,
-			p.bandwidth or 0,
-			self.partials[c.hit.i].label or c.hit.i,
-			c.hit.j,
-		})
-	else
-		self:outlet(1, "cursor", { c.time, c.frequency })
+		data.time = p.time
+		data.frequency = p.frequency
+		data.amplitude_db = math.max(-300, self:db(p.amplitude))
+		data.phase = p.phase or 0
+		data.bandwidth = p.bandwidth or 0
+		data.label = self.partials[c.hit.i].label or c.hit.i
+		data.breakpoint = c.hit.j
 	end
+	local dddd = bhack.dddd:new_from_table(self, data)
+	dddd._loris = { cursor = true }
+	dddd:output(1)
 end
 
 -- ─────────────────────────────────────
 function loris:seek(x, view)
 	local t = self:data_position(view, self:clamp(x, view.left, view.right), view.bottom)
-	self.playhead = t
-	self:outlet(1, "seek", { t })
-	self:repaint(3)
+	self:in_1_seek({ t })
 end
 
 -- ╭─────────────────────────────────────╮
@@ -2747,8 +2997,13 @@ function loris:mouse_up(x, y)
 		end
 	end
 	self.selection_rect, self.lasso = nil, nil
-	self:update_cursor(x, y, self:plot_view())
-	self:repaint(3)
+	local view = self:plot_view()
+	self:update_cursor(x, y, view)
+	if view.min_time ~= d.view.min_time or view.max_time ~= d.view.max_time then
+		self:repaint()
+	else
+		self:repaint(3)
+	end
 end
 
 -- ─────────────────────────────────────
@@ -2760,6 +3015,7 @@ end
 -- ╭─────────────────────────────────────╮
 -- │           Paint callbacks           │
 -- ╰─────────────────────────────────────╯
+-- ─────────────────────────────────────
 function loris:paint(g)
 	local v = self:plot_view()
 	v.background = pd.bg_color()
@@ -2798,7 +3054,7 @@ function loris:paint_layer_3(g)
 	local v = self:plot_view()
 	if self.playhead and self.playhead >= v.min_time and self.playhead <= v.max_time then
 		local x = self:plot_position(v, self.playhead, v.min_frequency)
-		g:set_color(table.unpack(pd.fg_color()))
+		g:set_color(table.unpack(self.playing and selection or pd.fg_color()))
 		self:line(g, x, v.top, x, v.bottom, 1.5)
 	end
 	local rect = self.selection_rect
@@ -2837,6 +3093,13 @@ function loris:paint_layer_3(g)
 		if #p == 1 then
 			g:fill_ellipse(x - 2, y - 2, 4, 4)
 		end
+	end
+	if self.synthesizing then
+		local x, y = v.left + 4, v.top + 4
+		g:set_color(table.unpack(background))
+		g:fill_rect(x, y, 84, 14)
+		g:set_color(table.unpack(pd.fg_color()))
+		g:draw_text("Synthesizing…", x + 3, y + 1, 78, 9)
 	end
 	if self.status then
 		local w, h = self:get_size()
@@ -2884,6 +3147,9 @@ function loris:paint_layer_3(g)
 			end
 		elseif d and d.error then
 			s = d.error
+		end
+		if self.playhead then
+			s = string.format("%.3fs  %g×  |  %s", self.playhead, self.speed, s)
 		end
 		g:draw_text(s, 2, h - 16, w - 8, 9)
 	end
