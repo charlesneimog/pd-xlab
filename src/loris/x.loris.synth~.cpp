@@ -114,6 +114,8 @@ typedef struct _loris_synth {
     t_object x_obj;
     LorisSynthState *state;
     t_clock *playhead_clock;
+    t_clock *done_clock;
+    t_outlet *done_out;
 } t_loris_synth;
 
 // ─────────────────────────────────────
@@ -122,7 +124,7 @@ static bool loris_synth_valid_speed(double speed) {
 }
 
 // ─────────────────────────────────────
-// Pd's scheduler publishes playback state. The DSP callback only advances the cursor.
+// Pd's scheduler publishes playback state.
 static void loris_synth_report(t_loris_synth *x) {
     clock_unset(x->playhead_clock);
     auto &state = *x->state;
@@ -145,6 +147,11 @@ static void loris_synth_report(t_loris_synth *x) {
     SETFLOAT(atoms + 3, static_cast<t_float>(state.speed));
     SETFLOAT(atoms + 4, synthesizing ? 1 : 0);
     pd_typedmess(receiver->s_thing, gensym("_transport"), 5, atoms);
+}
+
+// ─────────────────────────────────────
+static void loris_synth_done(t_loris_synth *x) {
+    outlet_bang(x->done_out);
 }
 
 // ─────────────────────────────────────
@@ -606,6 +613,8 @@ static t_int *loris_synth_perform(t_int *w) {
         audio.first + std::min(position, static_cast<double>(size)) / samples_per_source_second;
     if (position >= static_cast<double>(size)) {
         state.transport = LorisTransport::Ended;
+        clock_delay(x->playhead_clock, 0);
+        clock_delay(x->done_clock, 0);
     }
     std::fill(out + i, out + n, 0);
     return w + 4;
@@ -624,12 +633,15 @@ static void *loris_synth_new(void) {
     auto *x = reinterpret_cast<t_loris_synth *>(pd_new(loris_synth_class));
     x->state = new LorisSynthState;
     x->playhead_clock = clock_new(x, (t_method)loris_synth_report);
+    x->done_clock = clock_new(x, (t_method)loris_synth_done);
     outlet_new(&x->x_obj, &s_signal);
+    x->done_out = outlet_new(&x->x_obj, &s_bang);
     return x;
 }
 
 // ─────────────────────────────────────
 static void loris_synth_free(t_loris_synth *x) {
+    clock_free(x->done_clock);
     if (x->state->worker.joinable()) {
         x->state->worker.join();
     }

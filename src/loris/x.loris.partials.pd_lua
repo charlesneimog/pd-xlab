@@ -1,6 +1,7 @@
 local loris = pd.Class:new():register("x.loris.partials")
 local bhack = require("bhack")
 local theme = require("xlab_theme")
+local stream = require("xlab_loris_stream")
 
 local AMP_LEVELS = 32
 local DEFAULT_RANGE_DB = 70
@@ -33,14 +34,12 @@ local CHOICES = {
 	},
 	rect_scope = { { "points", "Points" }, { "partials", "Whole partials" } },
 	selection_mode = { { "replace", "Replace" }, { "add", "Add" }, { "subtract", "Subtract" }, { "toggle", "Toggle" } },
-	edit_output = { { "all", "Full analysis" }, { "selection", "Selection" }, { "none", "Off" } },
 	phase_mode = { { "recompute", "Recompute" }, { "keep", "Keep" } },
 }
 
 -- ─────────────────────────────────────
 local PROPERTY_MESSAGES = {
 	contrast = true,
-	cursor_output = true,
 	draw_amplitude = true,
 	draw_bandwidth = true,
 	draw_velocity = true,
@@ -91,7 +90,7 @@ local NOTE_NAMES = {
 function loris:initialize(_, args)
 	args = args or {}
 	self.inlets = 1
-	self.outlets = 1
+	self.outlets = 2
 	self.range_db = DEFAULT_RANGE_DB
 	self.contrast = 1.3
 	self.reference_mode = "source"
@@ -104,14 +103,11 @@ function loris:initialize(_, args)
 	self.rect_scope = "points"
 	self.history_limit = 32
 	self.phase_mode = "recompute"
-	self.edit_output = "all"
-	self.cursor_output = false
 	self.status = true
 	self.draw_amplitude_db = -20
 	self.draw_bandwidth = 0
 	self.draw_velocity = false
 	self.speed = 1
-	self.playback_bridges = self.playback_bridges or {}
 	self:reset_analysis()
 	self:set_size(
 		math.max(tonumber(args[1]) or DEFAULT_WIDTH, MIN_WIDTH),
@@ -128,12 +124,14 @@ function loris:initialize(_, args)
 		end
 	end
 
-	if not self.playback_receiver then
+	if not self.playback_address then
 		loris.receive_count = (loris.receive_count or 0) + 1
 		local address = tostring(self._object):gsub("%s", "")
 		self.playback_address = "_x.loris.partials." .. address .. "." .. loris.receive_count
-		self.playback_receiver = pd.Receive:new():register(self, self.playback_address, "receive_playback")
 		self.playback_revision = 0
+	end
+	if not self.playback_receiver then
+		self.playback_receiver = pd.Receive:new():register(self, self.playback_address, "receive_playback")
 	end
 
 	-- pd.post(string.format("BG RGB: %d, %d, %d", table.unpack(pd.bg_color())))
@@ -230,7 +228,7 @@ function loris:in_1_finish()
 	self:recalculate_bounds()
 	self.source_amplitude = self.max_amplitude
 	self:repaint()
-	self:in_1_prepare()
+	self:prepare_playback()
 end
 
 -- ─────────────────────────────────────
@@ -261,21 +259,22 @@ end
 
 -- ─────────────────────────────────────
 function loris:in_1_output()
-	if self.receiving or self.current then
-		self:emit_tracks(self.partials, { editor = self, data_only = true })
-	else
-		self:in_1_prepare()
-	end
+	self:emit_tracks(self.partials)
 end
 
 -- ─────────────────────────────────────
-function loris:in_1_bang()
-	return self:in_1_output()
+function loris:in_1_output_select()
+	self:emit_tracks(self:selection_tracks())
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_output_selection()
+	return self:in_1_output_select()
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_output_selected()
-	return self:output_selected()
+	return self:in_1_output_select()
 end
 
 -- ─────────────────────────────────────
@@ -288,7 +287,7 @@ function loris:in_1_undo()
 	end
 	self:push_history(self.redo_stack, self:snapshot())
 	self:restore(table.remove(self.undo_stack))
-	self:after_edit()
+	self:prepare_playback()
 end
 
 -- ─────────────────────────────────────
@@ -301,7 +300,7 @@ function loris:in_1_redo()
 	end
 	self:push_history(self.undo_stack, self:snapshot())
 	self:restore(table.remove(self.redo_stack))
-	self:after_edit()
+	self:prepare_playback()
 end
 
 -- ─────────────────────────────────────
@@ -1137,14 +1136,6 @@ function loris:in_1_selection_color(atoms)
 end
 
 -- ─────────────────────────────────────
-function loris:in_1_edit_output(atoms)
-	if #atoms ~= 1 or not self:choice_index("edit_output", atoms[1]) then
-		return self:fail("edit_output expects all, selection or none")
-	end
-	self.edit_output = atoms[1]
-end
-
--- ─────────────────────────────────────
 function loris:in_1_phase_mode(atoms)
 	if #atoms ~= 1 or not self:choice_index("phase_mode", atoms[1]) then
 		return self:fail("phase_mode expects keep or recompute")
@@ -1190,29 +1181,15 @@ end
 -- ╰─────────────────────────────────────╯
 
 -- ─────────────────────────────────────
-function loris:in_1_cursor_output(atoms)
-	if #atoms ~= 1 or (atoms[1] ~= 0 and atoms[1] ~= 1) then
-		return self:fail("cursor_output expects 0 or 1")
-	end
-	self.cursor_output = atoms[1] == 1
-end
-
--- ─────────────────────────────────────
 function loris:in_1_inspect(atoms)
-	if #atoms == 0 then
-		self:emit_cursor()
-		return
+	if #atoms > 0 then
+		if #atoms ~= 2 or not self:finite(atoms[1]) or not self:finite(atoms[2]) then
+			return self:fail("inspect expects time and frequency")
+		end
+		local v = self:plot_view()
+		local x, y = self:plot_position(v, atoms[1], atoms[2])
+		self:update_cursor(x, y, v)
 	end
-	if #atoms ~= 2 or not self:finite(atoms[1]) or not self:finite(atoms[2]) then
-		return self:fail("inspect expects time and frequency")
-	end
-	local v = self:plot_view()
-	local x, y = self:plot_position(v, atoms[1], atoms[2])
-	local auto = self.cursor_output
-	self.cursor_output = false
-	self:update_cursor(x, y, v)
-	self.cursor_output = auto
-	self:emit_cursor()
 	self:repaint(3)
 end
 
@@ -1235,7 +1212,7 @@ function loris:in_1_prepare()
 	if self.receiving or self.current then
 		return self:fail("Finish receiving partials before preparing playback")
 	end
-	self:prepare_playback(true)
+	self:prepare_playback()
 end
 
 -- ─────────────────────────────────────
@@ -1358,6 +1335,7 @@ function loris:in_1_reload()
 	self:initialize(nil, self.get_args and self:get_args())
 end
 
+-- ─────────────────────────────────────
 -- ╭─────────────────────────────────────╮
 -- │             Properties              │
 -- ╰─────────────────────────────────────╯
@@ -1380,14 +1358,12 @@ function loris:properties(p)
 	self:add_choice(p, "Reference", "amp_reference", self.reference_mode)
 	p:add_float("Fixed reference (dB)", "property_reference_db", self:db(self.fixed_amplitude))
 
-	p:new_frame("Selection", 4)
+	p:new_frame("Selection", 3)
 	self:add_choice(p, "Mouse tool", "mode", self.mode)
 	self:add_choice(p, "Rectangle selects", "rect_scope", self.rect_scope)
 	self:add_choice(p, "Combine selections", "selection_mode", self.selection_mode)
-	p:add_check("Output cursor", "property_cursor_output", self.cursor_output)
 
-	p:new_frame("Editing", 3)
-	self:add_choice(p, "Edit output", "edit_output", self.edit_output)
+	p:new_frame("Editing", 2)
 	self:add_choice(p, "Phase after edits", "phase_mode", self.phase_mode)
 	p:add_int("Undo steps", "property_history_limit", self.history_limit, 0, 200)
 
@@ -1535,16 +1511,6 @@ end
 -- ─────────────────────────────────────
 function loris:property_selection_mode(index)
 	self:set_choice("selection_mode", index, self.selection_mode)
-end
-
--- ─────────────────────────────────────
-function loris:property_cursor_output(value)
-	self:set_property("cursor_output", value, self.cursor_output and 1 or 0)
-end
-
--- ─────────────────────────────────────
-function loris:property_edit_output(index)
-	self:set_choice("edit_output", index, self.edit_output)
 end
 
 -- ─────────────────────────────────────
@@ -1818,32 +1784,13 @@ function loris:next_playback_revision()
 end
 
 -- ─────────────────────────────────────
-function loris:unlink_playback()
-	for bridge in pairs(self.playback_bridges) do
-		bridge:set_playback_editor(nil)
-	end
-end
-
--- ─────────────────────────────────────
-function loris:finalize()
-	self:unlink_playback()
-end
-
--- ─────────────────────────────────────
-function loris:prepare_playback(publish)
+function loris:prepare_playback()
 	self:next_playback_revision()
 	local cue = self.playhead and math.min(self.playhead, self.max_time)
 	self:update_synthesis_status(false)
 	self:update_playhead(cue, false)
 	local settings = { self.playback_address, self.playback_revision, self.speed, cue or 0 }
-	if publish then
-		self:unlink_playback()
-		self:emit_tracks(self.partials, { editor = self, settings = settings })
-	else
-		for bridge in pairs(self.playback_bridges) do
-			bridge:stream(self.partials, settings)
-		end
-	end
+	stream.send(self, 2, self.partials, settings)
 end
 
 -- ─────────────────────────────────────
@@ -1852,9 +1799,7 @@ function loris:send_playback(selector, atoms)
 	for i, atom in ipairs(atoms) do
 		message[i + 2] = atom
 	end
-	for bridge in pairs(self.playback_bridges) do
-		bridge:outlet(1, "_control", message)
-	end
+	self:outlet(2, "_control", message)
 end
 
 -- ─────────────────────────────────────
@@ -1931,12 +1876,9 @@ function loris:recalculate_bounds()
 end
 
 -- ─────────────────────────────────────
-function loris:emit_tracks(tracks, playback)
+function loris:emit_tracks(tracks)
 	-- Never hand mutable editor/history tables to an external object.
-	local dddd = bhack.dddd:new_from_table(self, self:copy(tracks))
-	-- Keep playback metadata on the live message so the PartialList stays a plain list.
-	dddd._loris = playback
-	dddd:output(1)
+	bhack.dddd:new_from_table(self, self:copy(tracks)):output(1)
 end
 
 -- ─────────────────────────────────────
@@ -1948,19 +1890,6 @@ function loris:selection_tracks(partials, selected)
 		end
 	end
 	return out
-end
-
--- ─────────────────────────────────────
-function loris:output_selected()
-	self:emit_tracks(self:selection_tracks(self.partials, self.selected), { editor = self, data_only = true })
-end
-
--- ─────────────────────────────────────
-function loris:after_edit()
-	self:prepare_playback(self.edit_output == "all")
-	if self.edit_output == "selection" then
-		self:output_selected()
-	end
 end
 
 -- ─────────────────────────────────────
@@ -2010,7 +1939,7 @@ function loris:commit(partials, selected, before, structural)
 	self.current, self.cursor, self.receiving = nil, nil, false
 	self:recalculate_bounds()
 	self:repaint()
-	self:after_edit()
+	self:prepare_playback()
 	return true
 end
 
@@ -2048,7 +1977,6 @@ function loris:set_selection(selection, operation)
 	self.selection_rect, self.lasso = nil, nil
 	self:repaint(2)
 	self:repaint(3)
-	self:output_selected()
 end
 
 -- ─────────────────────────────────────
@@ -2571,31 +2499,6 @@ function loris:update_cursor(x, y, view)
 	end
 	local t, f = self:data_position(view, x, y)
 	self.cursor = { time = t, frequency = f, hit = self:nearest(x, y, view, false) }
-	if self.cursor_output then
-		self:emit_cursor()
-	end
-end
-
--- ─────────────────────────────────────
-function loris:emit_cursor()
-	local c = self.cursor
-	if not c then
-		return
-	end
-	local data = { time = c.time, frequency = c.frequency }
-	if c.hit then
-		local p = c.hit.point
-		data.time = p.time
-		data.frequency = p.frequency
-		data.amplitude_db = math.max(-300, self:db(p.amplitude))
-		data.phase = p.phase or 0
-		data.bandwidth = p.bandwidth or 0
-		data.label = self.partials[c.hit.i].label or c.hit.i
-		data.breakpoint = c.hit.j
-	end
-	local dddd = bhack.dddd:new_from_table(self, data)
-	dddd._loris = { cursor = true }
-	dddd:output(1)
 end
 
 -- ─────────────────────────────────────
@@ -2957,7 +2860,8 @@ function loris:mouse_up(x, y)
 	x, y = self:clamp(x, d.view.left, d.view.right), self:clamp(y, d.view.top, d.view.bottom)
 	self:mouse_drag(x, y)
 	self.drag = nil
-	if SELECTION_MODES[d.mode] then
+	local selecting = SELECTION_MODES[d.mode]
+	if selecting then
 		local sel = {}
 		local click = math.abs(x - d.x) < 3 and math.abs(y - d.y) < 3 and (d.mode ~= "lasso" or #self.lasso < 3)
 		if click or d.mode == "point" then
@@ -3003,6 +2907,9 @@ function loris:mouse_up(x, y)
 		self:repaint()
 	else
 		self:repaint(3)
+	end
+	if selecting then
+		self:in_1_output_select()
 	end
 end
 
