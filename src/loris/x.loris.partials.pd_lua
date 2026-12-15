@@ -4,26 +4,51 @@ local theme = require("xlab_theme")
 
 local AMP_LEVELS = 32
 local DEFAULT_RANGE_DB = 70
+local DEFAULT_WIDTH, DEFAULT_HEIGHT = 600, 300
+local MIN_WIDTH, MIN_HEIGHT = 150, 100
 local TWO_PI = 2 * math.pi
 local HIT_RADIUS = 6
 
 -- ─────────────────────────────────────
-local MODES = {
-	rect = true,
-	partial = true,
-	point = true,
-	lasso = true,
-	time = true,
-	frequency = true,
-	move = true,
-	frequency_shift = true,
-	time_shift = true,
-	transpose = true,
-	stretch = true,
-	amplitude = true,
-	pan = true,
-	draw = true,
-	scrub = true,
+local CHOICES = {
+	frequency_scale = { { "linear", "Linear" }, { "log", "Logarithmic" } },
+	dots = { { "auto", "Auto" }, { 1, "On" }, { 0, "Off" } },
+	amp_reference = { { "source", "Source peak" }, { "auto", "Current peak" }, { "fixed", "Fixed" } },
+	mode = {
+		{ "rect", "Rectangle" },
+		{ "partial", "Partial" },
+		{ "point", "Point" },
+		{ "lasso", "Lasso" },
+		{ "time", "Time range" },
+		{ "frequency", "Frequency range" },
+		{ "move", "Move" },
+		{ "frequency_shift", "Frequency shift" },
+		{ "time_shift", "Time shift" },
+		{ "transpose", "Transpose" },
+		{ "stretch", "Stretch" },
+		{ "amplitude", "Amplitude" },
+		{ "pan", "Pan" },
+		{ "draw", "Draw" },
+		{ "scrub", "Scrub" },
+	},
+	rect_scope = { { "points", "Points" }, { "partials", "Whole partials" } },
+	selection_mode = { { "replace", "Replace" }, { "add", "Add" }, { "subtract", "Subtract" }, { "toggle", "Toggle" } },
+	edit_output = { { "all", "Full analysis" }, { "selection", "Selection" }, { "none", "Off" } },
+	phase_mode = { { "recompute", "Recompute" }, { "keep", "Keep" } },
+}
+
+-- ─────────────────────────────────────
+local PROPERTY_MESSAGES = {
+	contrast = true,
+	cursor_output = true,
+	draw_amplitude = true,
+	draw_bandwidth = true,
+	draw_velocity = true,
+	history_limit = true,
+	range_db = true,
+	reference_db = true,
+	selection_color = true,
+	status = true,
 }
 
 -- ─────────────────────────────────────
@@ -70,6 +95,8 @@ function loris:initialize(_, args)
 	self.range_db = DEFAULT_RANGE_DB
 	self.contrast = 1.3
 	self.reference_mode = "source"
+	self.fixed_amplitude = 1
+	self.selection_color = { 40, 111, 230 }
 	self.axis = "linear"
 	self.dot_mode = "auto"
 	self.mode = "rect"
@@ -80,16 +107,30 @@ function loris:initialize(_, args)
 	self.edit_output = "all"
 	self.cursor_output = false
 	self.status = true
-	self.draw_amplitude = 0.1
+	self.draw_amplitude_db = -20
 	self.draw_bandwidth = 0
 	self.draw_velocity = false
 	self:in_1_begin()
 	self.current = nil
-	self:set_size(math.max(tonumber(args[1]) or 600, 150), math.max(tonumber(args[2]) or 300, 100))
+	self:set_size(
+		math.max(tonumber(args[1]) or DEFAULT_WIDTH, MIN_WIDTH),
+		math.max(tonumber(args[2]) or DEFAULT_HEIGHT, MIN_HEIGHT)
+	)
+	-- Properties are saved as flag/value pairs after the plot dimensions.
+	for i = 3, #args - 1 do
+		local flag = args[i]
+		if type(flag) == "string" and flag:sub(1, 1) == "-" then
+			local name = flag:sub(2)
+			if CHOICES[name] or PROPERTY_MESSAGES[name] then
+				self["in_1_" .. name](self, { args[i + 1] })
+			end
+		end
+	end
 
 	pd.post(string.format("BG RGB: %d, %d, %d", table.unpack(pd.bg_color())))
 	pd.post(string.format("FG RGB: %d, %d, %d", table.unpack(pd.fg_color())))
 	pd.post(string.format("SE RGB: %d, %d, %d", table.unpack(pd.sel_color())))
+	pd.post(string.format("GOP RGB: %d, %d, %d", table.unpack(pd.gop_color())))
 
 	return true
 end
@@ -948,7 +989,7 @@ end
 
 -- ─────────────────────────────────────
 function loris:in_1_frequency_scale(atoms)
-	if #atoms ~= 1 or (atoms[1] ~= "linear" and atoms[1] ~= "log") then
+	if #atoms ~= 1 or not self:choice_index("frequency_scale", atoms[1]) then
 		return self:fail("frequency_scale expects linear or log")
 	end
 	self.axis = atoms[1]
@@ -982,47 +1023,65 @@ end
 -- ─────────────────────────────────────
 function loris:in_1_range_db(atoms)
 	local v = self:number(atoms, "range_db")
-	if v and v > 0 and v <= 300 then
-		self.range_db = v
-		self:repaint()
-	elseif v then
-		self:fail("range_db must be > 0 and <= 300")
+	if not v then
+		return false
 	end
+	if v <= 0 or v > 300 then
+		return self:fail("range_db must be > 0 and <= 300")
+	end
+	self.range_db = v
+	self:repaint()
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_contrast(atoms)
 	local v = self:number(atoms, "contrast")
-	if v and v > 0 and v <= 10 then
-		self.contrast = v
-		self:repaint()
-	elseif v then
-		self:fail("contrast must be > 0 and <= 10")
+	if not v then
+		return false
 	end
+	if v <= 0 or v > 10 then
+		return self:fail("contrast must be > 0 and <= 10")
+	end
+	self.contrast = v
+	self:repaint()
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_amp_reference(atoms)
 	local v = atoms[1]
-	if #atoms ~= 1 or (v ~= "auto" and v ~= "source" and not self:finite(v)) then
-		return self:fail("amp_reference expects auto, source, or a dB value relative to amplitude 1")
+	if #atoms ~= 1 or (not self:choice_index("amp_reference", v) and not self:finite(v)) then
+		return self:fail("amp_reference expects source, auto, fixed, or a dB value relative to amplitude 1")
 	end
 	if self:finite(v) then
-		local a = 10 ^ (v / 20)
-		if not self:finite(a) or a <= 0 then
-			return self:fail("Invalid amplitude reference")
-		end
-		self.reference_mode, self.fixed_amplitude = "fixed", a
-	else
-		self.reference_mode = v
+		return self:in_1_reference_db(atoms, true)
 	end
+	self.reference_mode = v
 	self:repaint()
+end
+
+-- ─────────────────────────────────────
+function loris:in_1_reference_db(atoms, select_fixed)
+	local v = self:number(atoms, "reference_db")
+	if not v then
+		return false
+	end
+	local amplitude = 10 ^ (v / 20)
+	if not self:finite(amplitude) or amplitude <= 0 then
+		return self:fail("Invalid amplitude reference")
+	end
+	self.fixed_amplitude = amplitude
+	if select_fixed then
+		self.reference_mode = "fixed"
+	end
+	if self.reference_mode == "fixed" then
+		self:repaint()
+	end
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_dots(atoms)
 	local a = atoms[1]
-	if #atoms ~= 1 or (a ~= 0 and a ~= 1 and a ~= "auto") then
+	if #atoms ~= 1 or not self:choice_index("dots", a) then
 		return self:fail("dots expects 0, 1, or auto")
 	end
 	self.dot_mode = a == 0 and "off" or a == 1 and "on" or "auto"
@@ -1043,13 +1102,25 @@ function loris:in_1_size(atoms)
 	if #atoms ~= 2 or not self:finite(atoms[1]) or not self:finite(atoms[2]) then
 		return self:fail("size expects width height")
 	end
-	self:set_size(math.max(150, atoms[1]), math.max(100, atoms[2]))
+	self:set_size(math.max(MIN_WIDTH, atoms[1]), math.max(MIN_HEIGHT, atoms[2]))
 	self:repaint()
 end
 
 -- ─────────────────────────────────────
+function loris:in_1_selection_color(atoms)
+	local color = atoms[1]
+	if #atoms ~= 1 or type(color) ~= "string" or not color:match("^#%x%x%x%x%x%x$") then
+		return self:fail("selection_color expects #RRGGBB")
+	end
+	self.selection_color =
+		{ tonumber(color:sub(2, 3), 16), tonumber(color:sub(4, 5), 16), tonumber(color:sub(6, 7), 16) }
+	self:repaint(2)
+	self:repaint(3)
+end
+
+-- ─────────────────────────────────────
 function loris:in_1_edit_output(atoms)
-	if #atoms ~= 1 or not ({ all = true, selection = true, none = true })[atoms[1]] then
+	if #atoms ~= 1 or not self:choice_index("edit_output", atoms[1]) then
 		return self:fail("edit_output expects all, selection or none")
 	end
 	self.edit_output = atoms[1]
@@ -1057,7 +1128,7 @@ end
 
 -- ─────────────────────────────────────
 function loris:in_1_phase_mode(atoms)
-	if #atoms ~= 1 or not ({ keep = true, recompute = true })[atoms[1]] then
+	if #atoms ~= 1 or not self:choice_index("phase_mode", atoms[1]) then
 		return self:fail("phase_mode expects keep or recompute")
 	end
 	self.phase_mode = atoms[1]
@@ -1069,7 +1140,7 @@ end
 
 -- ─────────────────────────────────────
 function loris:in_1_selection_mode(atoms)
-	if #atoms ~= 1 or not ({ replace = true, add = true, subtract = true, toggle = true })[atoms[1]] then
+	if #atoms ~= 1 or not self:choice_index("selection_mode", atoms[1]) then
 		return self:fail("selection_mode expects replace, add, subtract or toggle")
 	end
 	self.selection_mode = atoms[1]
@@ -1078,7 +1149,7 @@ end
 
 -- ─────────────────────────────────────
 function loris:in_1_rect_scope(atoms)
-	if #atoms ~= 1 or not ({ points = true, partials = true })[atoms[1]] then
+	if #atoms ~= 1 or not self:choice_index("rect_scope", atoms[1]) then
 		return self:fail("rect_scope expects points or partials")
 	end
 	self.rect_scope = atoms[1]
@@ -1086,7 +1157,7 @@ end
 
 -- ─────────────────────────────────────
 function loris:in_1_mode(atoms)
-	if #atoms ~= 1 or not MODES[atoms[1]] then
+	if #atoms ~= 1 or not self:choice_index("mode", atoms[1]) then
 		return self:fail("Unknown mouse mode")
 	end
 	if self.drag then
@@ -1167,23 +1238,25 @@ end
 -- ─────────────────────────────────────
 function loris:in_1_draw_amplitude(atoms)
 	local v = self:number(atoms, "draw_amplitude")
-	if v then
-		local a = 10 ^ (v / 20)
-		if not self:finite(a) then
-			return self:fail("Invalid draw amplitude")
-		end
-		self.draw_amplitude = a
+	if not v then
+		return false
 	end
+	if not self:finite(10 ^ (v / 20)) then
+		return self:fail("Invalid draw amplitude")
+	end
+	self.draw_amplitude_db = v
 end
 
 -- ─────────────────────────────────────
 function loris:in_1_draw_bandwidth(atoms)
 	local v = self:number(atoms, "draw_bandwidth")
-	if v and v >= 0 and v <= 1 then
-		self.draw_bandwidth = v
-	elseif v then
-		self:fail("draw_bandwidth must be 0..1")
+	if not v then
+		return false
 	end
+	if v < 0 or v > 1 then
+		return self:fail("draw_bandwidth must be 0..1")
+	end
+	self.draw_bandwidth = v
 end
 
 -- ─────────────────────────────────────
@@ -1206,6 +1279,220 @@ end
 function loris:in_1_reload()
 	self:dofilex(self._scriptname)
 	self:initialize(nil, self.get_args and self:get_args())
+end
+
+-- ╭─────────────────────────────────────╮
+-- │             Properties              │
+-- ╰─────────────────────────────────────╯
+
+-- ─────────────────────────────────────
+function loris:properties(p)
+	local width, height = self:get_size()
+
+	p:new_frame("Display", 3)
+	p:add_int("Width (px)", "property_width", width, MIN_WIDTH)
+	p:add_int("Height (px)", "property_height", height, MIN_HEIGHT)
+	p:add_color("Selection color", "property_selection_color", self:color_hex(self.selection_color))
+	self:add_choice(p, "Frequency scale", "frequency_scale", self.axis)
+	self:add_choice(p, "Breakpoint markers", "dots", self:dot_option())
+	p:add_check("Show status", "property_status", self.status)
+
+	p:new_frame("Amplitude display", 4)
+	p:add_float("Range (dB)", "property_range_db", self.range_db, 0, 300)
+	p:add_float("Contrast", "property_contrast", self.contrast, 0, 10)
+	self:add_choice(p, "Reference", "amp_reference", self.reference_mode)
+	p:add_float("Fixed reference (dB)", "property_reference_db", self:db(self.fixed_amplitude))
+
+	p:new_frame("Selection", 4)
+	self:add_choice(p, "Mouse tool", "mode", self.mode)
+	self:add_choice(p, "Rectangle selects", "rect_scope", self.rect_scope)
+	self:add_choice(p, "Combine selections", "selection_mode", self.selection_mode)
+	p:add_check("Output cursor", "property_cursor_output", self.cursor_output)
+
+	p:new_frame("Editing", 3)
+	self:add_choice(p, "Edit output", "edit_output", self.edit_output)
+	self:add_choice(p, "Phase after edits", "phase_mode", self.phase_mode)
+	p:add_int("Undo steps", "property_history_limit", self.history_limit, 0, 200)
+
+	p:new_frame("Drawing", 3)
+	p:add_float("Amplitude (dB)", "property_draw_amplitude", self.draw_amplitude_db)
+	p:add_float("Bandwidth", "property_draw_bandwidth", self.draw_bandwidth, 0, 1)
+	p:add_check("Velocity affects amplitude", "property_draw_velocity", self.draw_velocity)
+end
+
+-- ─────────────────────────────────────
+function loris:choice_index(name, value)
+	for index, choice in ipairs(CHOICES[name]) do
+		if choice[1] == value then
+			return index
+		end
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:add_choice(p, label, name, value)
+	local labels = {}
+	for index, choice in ipairs(CHOICES[name]) do
+		labels[index] = choice[2]
+	end
+	p:add_combo(label, "property_" .. name, self:choice_index(name, value), labels)
+end
+
+-- ─────────────────────────────────────
+function loris:color_hex(color)
+	return string.format("#%02x%02x%02x", table.unpack(color))
+end
+
+-- ─────────────────────────────────────
+function loris:dot_option()
+	return self.dot_mode == "on" and 1 or self.dot_mode == "off" and 0 or "auto"
+end
+
+-- ─────────────────────────────────────
+function loris:save_property(name, value)
+	local args = self:get_args() or {}
+	args[1], args[2] = args[1] or DEFAULT_WIDTH, args[2] or DEFAULT_HEIGHT
+	if type(name) == "number" then
+		args[name] = value
+	else
+		local flag = "-" .. name
+		local index = #args + 1
+		for i = #args - 1, 3, -1 do
+			if args[i] == flag then
+				index = i
+				break
+			end
+		end
+		args[index], args[index + 1] = flag, value
+	end
+	self:set_args(args)
+	local canvas = self.canvas and self:canvas()
+	if canvas and canvas.document then
+		canvas:document():send("dirty", { 1 })
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:set_property(name, value, previous)
+	if value ~= previous and self["in_1_" .. name](self, { value }) ~= false then
+		self:save_property(name, value)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:set_choice(name, index, previous)
+	local choice = CHOICES[name][index]
+	if choice then
+		self:set_property(name, choice[1], previous)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:property_width(value)
+	local width, height = self:get_size()
+	if value ~= width and self:in_1_size({ value, height }) ~= false then
+		local new_width = self:get_size()
+		self:save_property(1, new_width)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:property_height(value)
+	local width, height = self:get_size()
+	if value ~= height and self:in_1_size({ width, value }) ~= false then
+		local _, new_height = self:get_size()
+		self:save_property(2, new_height)
+	end
+end
+
+-- ─────────────────────────────────────
+function loris:property_selection_color(color)
+	self:set_property("selection_color", self:color_hex(color), self:color_hex(self.selection_color))
+end
+
+-- ─────────────────────────────────────
+function loris:property_frequency_scale(index)
+	self:set_choice("frequency_scale", index, self.axis)
+end
+
+-- ─────────────────────────────────────
+function loris:property_dots(index)
+	self:set_choice("dots", index, self:dot_option())
+end
+
+-- ─────────────────────────────────────
+function loris:property_status(value)
+	self:set_property("status", value, self.status and 1 or 0)
+end
+
+-- ─────────────────────────────────────
+function loris:property_range_db(value)
+	self:set_property("range_db", value, self.range_db)
+end
+
+-- ─────────────────────────────────────
+function loris:property_contrast(value)
+	self:set_property("contrast", value, self.contrast)
+end
+
+-- ─────────────────────────────────────
+function loris:property_amp_reference(index)
+	self:set_choice("amp_reference", index, self.reference_mode)
+end
+
+-- ─────────────────────────────────────
+function loris:property_reference_db(value)
+	self:set_property("reference_db", value, self:db(self.fixed_amplitude))
+end
+
+-- ─────────────────────────────────────
+function loris:property_mode(index)
+	self:set_choice("mode", index, self.mode)
+end
+
+-- ─────────────────────────────────────
+function loris:property_rect_scope(index)
+	self:set_choice("rect_scope", index, self.rect_scope)
+end
+
+-- ─────────────────────────────────────
+function loris:property_selection_mode(index)
+	self:set_choice("selection_mode", index, self.selection_mode)
+end
+
+-- ─────────────────────────────────────
+function loris:property_cursor_output(value)
+	self:set_property("cursor_output", value, self.cursor_output and 1 or 0)
+end
+
+-- ─────────────────────────────────────
+function loris:property_edit_output(index)
+	self:set_choice("edit_output", index, self.edit_output)
+end
+
+-- ─────────────────────────────────────
+function loris:property_phase_mode(index)
+	self:set_choice("phase_mode", index, self.phase_mode)
+end
+
+-- ─────────────────────────────────────
+function loris:property_history_limit(value)
+	self:set_property("history_limit", value, self.history_limit)
+end
+
+-- ─────────────────────────────────────
+function loris:property_draw_amplitude(value)
+	self:set_property("draw_amplitude", value, self.draw_amplitude_db)
+end
+
+-- ─────────────────────────────────────
+function loris:property_draw_bandwidth(value)
+	self:set_property("draw_bandwidth", value, self.draw_bandwidth)
+end
+
+-- ─────────────────────────────────────
+function loris:property_draw_velocity(value)
+	self:set_property("draw_velocity", value, self.draw_velocity and 1 or 0)
 end
 
 -- ╭─────────────────────────────────────╮
@@ -1859,7 +2146,7 @@ end
 -- ─────────────────────────────────────
 function loris:amplitude_style(g, level, selected, view)
 	local a = (level / (AMP_LEVELS - 1)) ^ self.contrast
-	local minimum = selected and 0.2 or 0.08
+	local minimum = selected and 0.65 or 0.08
 	g:set_color(theme.mix(view.background, view.trace_color, minimum + (1 - minimum) * a))
 	return 0.8 + 1.4 * a + (selected and 0.4 or 0)
 end
@@ -2079,7 +2366,7 @@ function loris:append_draw_point(d, x, y)
 		return
 	end
 	local t, f = self:data_position(v, x, y)
-	local amplitude = self.draw_amplitude
+	local amplitude = 10 ^ (self.draw_amplitude_db / 20)
 	if self.draw_velocity and d.last_x then
 		-- Mouse event displacement proxy (not an absolute physical velocity).
 		local distance = math.sqrt((x - d.last_x) ^ 2 + (y - d.last_y) ^ 2)
@@ -2491,7 +2778,7 @@ end
 function loris:paint_layer_2(g)
 	local v = self:plot_view()
 	v.background = pd.bg_color()
-	v.trace_color = pd.gop_color()
+	v.trace_color = self.selection_color
 	g:set_color(table.unpack(v.background))
 	g:fill_rect(1, 1, 1, 1)
 	for i, ranges in pairs(self.selected) do
@@ -2505,13 +2792,13 @@ end
 -- ─────────────────────────────────────
 function loris:paint_layer_3(g)
 	local background = pd.bg_color()
-	local selection = pd.fg_color()
+	local selection = self.selection_color
 	g:set_color(table.unpack(background))
 	g:fill_rect(2, 2, 1, 1)
 	local v = self:plot_view()
 	if self.playhead and self.playhead >= v.min_time and self.playhead <= v.max_time then
 		local x = self:plot_position(v, self.playhead, v.min_frequency)
-		g:set_color(table.unpack(pd.gop_color()))
+		g:set_color(table.unpack(pd.fg_color()))
 		self:line(g, x, v.top, x, v.bottom, 1.5)
 	end
 	local rect = self.selection_rect
