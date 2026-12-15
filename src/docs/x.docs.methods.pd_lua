@@ -3,22 +3,42 @@ local doc = require("xlab_doc")
 local json = require("dkjson")
 
 -- ─────────────────────────────────────
-local function argument_signature(arg)
-	return (arg.name or "value") .. ":" .. (arg.type or "any")
+function methods:initialize(_, args)
+	return doc.initialize(self, args, "Arguments and methods", function(data)
+		return self:build_rows(data)
+	end, function(value)
+		return value.title, value.description, false, {
+			section = value.section,
+			detail = value.detail,
+			indent = value.indent,
+		}
+	end)
 end
 
 -- ─────────────────────────────────────
-local function rows(data)
+function methods:argument_details(arg)
+	local values = doc.value_details(arg)
+	if arg.default == nil then
+		return values
+	end
+
+	local default = type(arg.default) == "table" and json.encode(arg.default) or tostring(arg.default)
+	local label = "default " .. default
+	return values and values .. " (" .. label .. ")" or label
+end
+
+-- ─────────────────────────────────────
+function methods:build_rows(data)
 	local items = {
 		{ title = "Creation arguments", section = true },
 	}
 	for index, arg in ipairs(data.arguments or {}) do
-		local title = index .. ". " .. argument_signature(arg)
-		if arg.default ~= nil then
-			local default = type(arg.default) == "table" and json.encode(arg.default) or tostring(arg.default)
-			title = title .. " = " .. default
-		end
-		items[#items + 1] = { title = title, description = arg.description }
+		local kind = (arg.type or "any") .. (arg.optional and ", optional" or "")
+		items[#items + 1] = {
+			title = ("%d. %s (%s)"):format(index, arg.name or "value", kind),
+			detail = self:argument_details(arg),
+			description = arg.description,
+		}
 	end
 	if #items == 1 then
 		items[#items + 1] = { description = "None documented." }
@@ -43,39 +63,30 @@ local function rows(data)
 			method = { description = method }
 		end
 
-		local arguments = {}
+		local signature = { name }
+		local lines = { method.description or "" }
 		for _, arg in ipairs(method.arguments or {}) do
-			arguments[#arguments + 1] = "<" .. argument_signature(arg) .. ">"
-		end
-
-		local detail
-		if #arguments > 0 then
-			detail = "Arguments: " .. table.concat(arguments, " ")
-		end
-
-		local description = method.description or ""
-		if method.inlet then
-			description = "Inlet " .. method.inlet .. "\n" .. description
+			local argument_name = arg.name or "value"
+			local placeholder = "<" .. argument_name .. ">"
+			signature[#signature + 1] = arg.optional and "[" .. placeholder .. "]" or placeholder
+			local detail = argument_name .. " (" .. (arg.type or "any") .. ")"
+			local values = self:argument_details(arg)
+			if values then
+				detail = detail .. " · " .. values
+			end
+			if arg.description and arg.description ~= "" then
+				detail = detail .. ". " .. arg.description
+			end
+			lines[#lines + 1] = detail
 		end
 		items[#items + 1] = {
-			title = name,
-			detail = detail,
-			description = description,
+			title = table.concat(signature, " "),
+			detail = method.inlet and ("Inlet " .. method.inlet),
+			description = table.concat(lines, "\n"),
 			indent = 10,
 		}
 	end
 	return items
-end
-
--- ─────────────────────────────────────
-function methods:initialize(_, args)
-	return doc.initialize(self, args, "Arguments and methods", rows, function(value)
-		return value.title, value.description, false, {
-			section = value.section,
-			detail = value.detail,
-			indent = value.indent,
-		}
-	end)
 end
 
 -- ─────────────────────────────────────

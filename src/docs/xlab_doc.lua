@@ -123,6 +123,35 @@ local function wrap(text, width, font_size)
 end
 
 -- ─────────────────────────────────────
+function doc.value_details(value)
+	local range = value.range
+
+	if value.values and #value.values > 0 then
+		local choices = {}
+		for i, choice in ipairs(value.values) do
+			choices[i] = tostring(choice)
+		end
+		range = table.concat(choices, ", ")
+	elseif not range then
+		if value.min ~= nil and value.max ~= nil then
+			range = value.min .. " to " .. value.max
+		elseif value.min ~= nil then
+			range = "at least " .. value.min
+		elseif value.max ~= nil then
+			range = "up to " .. value.max
+		end
+	end
+
+	if value.unit then
+		if range and value.range then
+			return range .. " (" .. value.unit .. ")"
+		end
+		return range and range .. " " .. value.unit or value.unit
+	end
+	return range
+end
+
+-- ─────────────────────────────────────
 function doc.port(kind, value, index)
 	if type(value) == "string" then
 		return kind .. " " .. index, value
@@ -133,7 +162,7 @@ function doc.port(kind, value, index)
 		title = title .. " : " .. tostring(value.type)
 	end
 
-	return title, value.description or ""
+	return title, value.description or "", false, { detail = doc.value_details(value) }
 end
 
 -- ─────────────────────────────────────
