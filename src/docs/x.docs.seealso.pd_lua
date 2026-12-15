@@ -20,13 +20,13 @@ function seealso:initialize(_, args)
 		end
 	end
 
-	if #self.items > 4 then
+	if #self.items > 3 then
 		for i = #self.items, 2, -1 do
 			local j = math.random(i)
 			self.items[i], self.items[j] = self.items[j], self.items[i]
 		end
 
-		while #self.items > 4 do
+		while #self.items > 3 do
 			table.remove(self.items)
 		end
 	end

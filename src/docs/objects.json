@@ -4684,8 +4684,7 @@
             }
         },
         "technical_notes": [
-            "Each breakpoint is sent as time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth.",
-            "Connect the outlet of x.loris.partials through this object to x.loris.synth~ for playback with a synchronized playhead."
+            "Each breakpoint is sent as time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth."
         ],
         "references": [],
         "seealso": ["x.loris2dddd", "x.loris.analyzer", "x.loris.synth~", "x.loris.partials"]
@@ -4721,7 +4720,11 @@
         "outlets": [
             {
                 "type": "dddd",
-                "description": "Outputs complete or selected PartialLists and optional cursor records."
+                "description": "Complete or selected PartialLists on request. Mouse selections output the selected breakpoints when released."
+            },
+            {
+                "type": "message",
+                "description": "Analysis data and transport commands. Connect directly to x.loris.synth~."
             }
         ],
         "methods": {
@@ -4754,7 +4757,7 @@
             "finish": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Completes the analysis, updates its bounds and display, and outputs the full PartialList as dddd."
+                "description": "Completes the analysis, updates its bounds and display, and prepares the connected synth for playback."
             },
             "dddd": {
                 "inlet": 1,
@@ -4764,7 +4767,7 @@
                         "type": "dddd"
                     }
                 ],
-                "description": "Copies a dddd PartialList or a table whose partials field contains the PartialList, then outputs the full analysis for playback."
+                "description": "Copies a dddd PartialList or a table whose partials field contains the PartialList and prepares the connected synth for playback."
             },
             "save": {
                 "inlet": 1,
@@ -4786,31 +4789,25 @@
                 ],
                 "description": "Loads a dddd analysis file and prepares it for playback. Files saved by this object also restore playback speed and position. Relative paths resolve from the patch directory."
             },
-            "bang": {
+            "output": {
                 "inlet": 1,
                 "arguments": [],
                 "description": "Outputs the complete current PartialList as dddd."
             },
-            "output": {
+            "output_select": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Outputs the complete current PartialList as dddd. Also accepts bang."
+                "description": "Outputs the selected breakpoint runs as a dddd PartialList. Each contiguous run becomes a separate partial."
+            },
+            "output_selection": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Same as output_select."
             },
             "output_selected": {
                 "inlet": 1,
                 "arguments": [],
-                "description": "Outputs only the selected breakpoint runs as a dddd PartialList. Each contiguous run becomes a separate partial."
-            },
-            "edit_output": {
-                "inlet": 1,
-                "arguments": [
-                    {
-                        "name": "mode",
-                        "type": "symbol",
-                        "default": "all"
-                    }
-                ],
-                "description": "Controls automatic dddd output after edits: all, selection, or none."
+                "description": "Same as output_select."
             },
             "clear": {
                 "inlet": 1,
@@ -5647,19 +5644,7 @@
                         "optional": true
                     }
                 ],
-                "description": "Outputs a dddd cursor record for the nearest breakpoint or segment at the optional time and frequency coordinates. Without arguments, uses the current cursor."
-            },
-            "cursor_output": {
-                "inlet": 1,
-                "arguments": [
-                    {
-                        "name": "enabled",
-                        "type": "float",
-                        "default": 0,
-                        "values": ["0 = off", "1 = on"]
-                    }
-                ],
-                "description": "Enables or disables automatic dddd cursor output on mouse movement."
+                "description": "Shows cursor information in the status bar. Supply a time and frequency to inspect a specific location."
             },
             "prepare": {
                 "inlet": 1,
@@ -5722,7 +5707,7 @@
             }
         },
         "technical_notes": [
-            "Open the editor's Properties to adjust display, selection, editing, cursor, and drawing settings. Changes made in Properties are stored when the Pd patch is saved.",
+            "Open the editor's Properties to adjust display, selection, editing, and drawing settings. Changes made in Properties are stored when the Pd patch is saved.",
             "Each breakpoint contains time in seconds, frequency in Hz, linear amplitude, phase in radians, and normalized bandwidth in the range 0 to 1.",
             "Breakpoint times must be nonnegative and strictly increasing within each partial. Imported data is copied before editing.",
             "The duration of a partial is the difference between its last and first breakpoint times.",
@@ -5730,15 +5715,14 @@
             "The default rectangular mouse mode selects individual breakpoints when dragging and complete partials when clicking. Use mode partial or rect_scope partials for complete-track region selection.",
             "Rule-based selectors search the entire analysis. New selections replace the previous selection by default, or combine with it according to selection_mode. select_all, deselect, and select_invert directly replace the selection.",
             "Selection output represents each contiguous selected breakpoint run as a separate partial, retaining its original label and absolute times.",
-            "The default automatic edit output is the complete modified PartialList. Set edit_output to selection or none to change the outlet data. The connected synth continues to receive the full edited analysis.",
+            "Send output or output_select to export through the left outlet. Mouse selections also output the resulting selection there upon release.",
             "Zoom and isolation are independent, nondestructive display operations. Structural edits clear isolation.",
             "Selected runs are edited atomically. Operations that produce invalid values or violate breakpoint time ordering are rejected.",
             "The amplitude selectors use time-weighted RMS amplitude in dB relative to linear amplitude 1. Energy ranking integrates squared amplitude.",
             "Harmonicity uses mean frequency and a tolerance in cents. Vibrato detection is a heuristic based on upward crossings of mean pitch.",
             "By default, pitch and time transformations recompute phase by integrating frequency. This is an approximation and does not guarantee phase-perfect resynthesis.",
             "Undo and redo use bounded copy-on-write edit history. The default limit is 32 states; begin, dddd, and reload reset the history.",
-            "Connect the outlet directly to x.dddd2loris and then x.loris.synth~. Loads and edits prepare the synth in advance. The plot shows Synthesizing… while audio renders. The playhead follows the synth in analysis seconds, including during slow playback.",
-            "Each cursor record has time and frequency fields. When the cursor hits a trajectory, the record also contains amplitude_db, phase, bandwidth, label, and breakpoint."
+            "Connect the right outlet directly to x.loris.synth~. Loads and edits prepare the synth in advance. The plot shows Synthesizing… while audio renders. The playhead follows the synth in analysis seconds, including during slow playback."
         ],
         "references": [],
         "seealso": [
@@ -7768,6 +7752,10 @@
             {
                 "type": "signal",
                 "description": "Mono resynthesized audio."
+            },
+            {
+                "type": "bang",
+                "description": "Bangs once when playback reaches the end of the rendered audio."
             }
         ],
         "methods": {
@@ -7877,7 +7865,7 @@
         },
         "technical_notes": [
             "Connect x.loris.analyzer or x.dddd2loris to the message inlet. To send partials manually, send begin, then partial followed by its points messages for each partial, and finally finish.",
-            "For a synchronized playhead, connect the outlet of x.loris.partials through x.dddd2loris to this object's inlet.",
+            "For a synchronized playhead, connect the right outlet of x.loris.partials directly to this inlet.",
             "Rendering uses the current Pd sample rate. If several analysis or speed changes arrive during a render, the synth renders the latest request next."
         ],
         "references": ["Loris sound modeling library."],
