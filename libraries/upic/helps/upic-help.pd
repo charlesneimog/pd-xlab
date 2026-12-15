@@ -17,6 +17,9 @@
 #X obj 20 210 u.attr.get id;
 #X obj 20 238 print svg-event;
 #X obj 388 274 declare -lib xlab;
+#N canvas 0 0 588 100 META 0;
+#X text 12 12 DESCRIPTION Demonstrates how to read and play UPIC graphic scores drawn as SVG., f 92;
+#X restore 458 76 pd META;
 #X connect 3 0 4 0;
 #X connect 4 0 5 0;
 #X connect 5 0 6 0;

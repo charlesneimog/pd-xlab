@@ -19,16 +19,55 @@ def convert_type(value):
 
 
 # ─────────────────────────────────────
+def value_details(value):
+    allowed = value.get("range")
+    if value.get("values"):
+        allowed = ", ".join(map(str, value["values"]))
+    elif not allowed:
+        if "min" in value and "max" in value:
+            allowed = f'{value["min"]} to {value["max"]}'
+        elif "min" in value:
+            allowed = f'at least {value["min"]}'
+        elif "max" in value:
+            allowed = f'up to {value["max"]}'
+
+    unit = value.get("unit")
+    if allowed and unit and value.get("range"):
+        return f"{allowed} ({unit})"
+    return " ".join(filter(None, (allowed, unit)))
+
+
+# ─────────────────────────────────────
+def describe_argument(arg, include_type=False):
+    name = arg.get("name", "value")
+    details = []
+    if include_type:
+        details.append(arg.get("type", "any"))
+    if arg.get("optional"):
+        details.append("optional")
+    values = value_details(arg)
+    if values:
+        details.append(values)
+    if include_type and "default" in arg:
+        details.append(f'default {arg["default"]}')
+
+    label = f"{name} ({', '.join(details)})" if details else name
+    description = arg.get("description", "")
+    return f"{label}. {description}" if description else label
+
+
+# ─────────────────────────────────────
 def convert_ports(ports):
     result = []
 
     for port in ports:
+        description = "\n".join(filter(None, (port.get("description"), value_details(port))))
         result.append(
             {
                 "messages": [
                     {
                         "type": convert_type(port.get("type", "anything")),
-                        "description": port.get("description", ""),
+                        "description": description,
                     }
                 ],
                 "repeat": port.get("repeat", False),
@@ -45,7 +84,7 @@ def convert_arguments(arguments):
     for arg in arguments:
         entry = {
             "type": convert_type(arg.get("type", "anything")),
-            "description": arg.get("description", ""),
+            "description": describe_argument(arg),
         }
 
         if "default" in arg:
@@ -61,11 +100,20 @@ def convert_methods(methods, inlets):
     for name, method in methods.items():
         inlet = method.get("inlet", 1) - 1
 
-        arguments = [arg.get("type", "anything") for arg in method.get("arguments", [])]
-
-        signature = " ".join([name] + arguments)
-
-        message = {"type": signature, "description": method.get("description", "")}
+        arguments = method.get("arguments", [])
+        signature = " ".join([name] + [arg.get("type", "anything") for arg in arguments])
+        description = method.get("description", "")
+        if arguments:
+            syntax = [name]
+            for arg in arguments:
+                placeholder = f'<{arg.get("name", "value")}>'
+                syntax.append(f"[{placeholder}]" if arg.get("optional") else placeholder)
+            lines = [" ".join(syntax)]
+            if description:
+                lines.append(description)
+            lines.extend(describe_argument(arg, include_type=True) for arg in arguments)
+            description = "\n".join(lines)
+        message = {"type": signature, "description": description}
 
         if 0 <= inlet < len(inlets):
             inlets[inlet]["messages"].append(message)

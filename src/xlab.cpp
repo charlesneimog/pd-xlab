@@ -229,7 +229,9 @@ static void *xlab_new() {
     auto *x = reinterpret_cast<xlab *>(pd_new(xlab_class));
     // xlab_add_paths();
 #ifdef __linux__
-    update_theme();
+    if (!xlab_is_plugdata()) {
+        update_theme();
+    }
 #endif
 
     return x;

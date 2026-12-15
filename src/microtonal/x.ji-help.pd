@@ -19,6 +19,9 @@
 #X msg 183 289 list (C+4 D^4 A^^^4);
 #X obj 407 383 bhack.chord-seq;
 #X msg 452 248 65;
+#N canvas 0 0 588 100 META 0;
+#X text 12 12 DESCRIPTION Demonstrates xlab objects for working with just intonation., f 92;
+#X restore 863 12 pd META;
 #X connect 1 0 5 0;
 #X connect 2 0 1 0;
 #X connect 4 0 2 0;

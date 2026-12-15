@@ -37,3 +37,4 @@ compile_commands.json
 /xlab
 /.build
 /src/lua/scl
+/src/__pycache__

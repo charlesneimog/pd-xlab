@@ -23,6 +23,10 @@
 #X obj 327 239 expr random(-7 \, 7);
 #X msg 14 315 play;
 #X obj 110 67 bhack.voice;
+#N canvas 0 0 588 100 META 0;
+#X text 12 12 DESCRIPTION Read musicxml and use it with bhack library.;
+#X text 12 32 INLET_0 symbol/bang/message - Read a MusicXML path\, reload the current file\, or request separate score components., f 92;
+#X restore 423 12 pd META;
 #X connect 1 0 6 0;
 #X connect 1 0 22 0;
 #X connect 2 0 1 0;

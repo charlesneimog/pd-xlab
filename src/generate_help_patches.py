@@ -8,6 +8,8 @@ import json
 import re
 from pathlib import Path
 
+from generate_help_meta import escape_pd, update_patch
+
 TEMPLATE = """#N canvas 0 0 466 568 10;
 #X declare -lib xlab;
 #X obj 316 215 declare -lib xlab;
@@ -132,23 +134,21 @@ def existing_help_patches(root):
     return found
 
 
-def escape_pd(text):
-    text = " ".join(str(text or "").split())
-    return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("$", "\\$")
-
-
-def render_patch(name, description=""):
-    description = escape_pd(description)
+def render_patch(name, description="", inlets=()):
+    escaped_description = escape_pd(description)
     header = f"#X obj 2 3 x.docs.header {name}"
-    if description:
-        header += " " + description
+    if escaped_description:
+        header += " " + escaped_description
     header += ";"
 
     # Substitute every object argument, then use the actual metadata in the header.
     patch = TEMPLATE.replace(
         "#X obj 2 3 x.docs.header x.pitchshift.formant~ Spectral pitch shifting;", "__HEADER__"
     ).replace("x.pitchshift.formant~", name)
-    return patch.replace("__HEADER__", header)
+    patch = patch.replace("__HEADER__", header)
+    if escaped_description:
+        patch = update_patch(patch, {"description": description, "inlets": inlets})
+    return patch
 
 
 def stub():
@@ -201,11 +201,13 @@ def main():
                 destination = destination if destination in matches else matches[0]
 
             entry = metadata.get(name, {})
-            description = entry.get("description", "") if isinstance(entry, dict) else ""
+            if not isinstance(entry, dict):
+                entry = {}
             verb = "replaced" if matches else "created"
 
             if not args.dry_run:
-                destination.write_text(render_patch(name, description), encoding="utf-8")
+                patch = render_patch(name, entry.get("description", ""), entry.get("inlets", []))
+                destination.write_text(patch, encoding="utf-8")
             print(f"{'Would ' if args.dry_run else ''}{verb}: {destination.relative_to(root)}")
             counts[verb] += 1
 

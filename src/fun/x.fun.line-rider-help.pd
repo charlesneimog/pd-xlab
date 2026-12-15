@@ -28,6 +28,10 @@
 #X msg 574 568 \; pd dsp 1;
 #X msg 669 568 \; pd dsp 0;
 #X text 24 16 Use next and prev to draw in overlapping sections.;
+#N canvas 0 0 588 100 META 0;
+#X text 12 12 DESCRIPTION Draws tracks and simulates a skier moving along them., f 92;
+#X text 12 32 INLET_0 bang/message - Playback\, track editing\, view\, spawn\, and simulation controls., f 92;
+#X restore 740 12 pd META;
 #X connect 1 0 15 0;
 #X connect 2 0 15 0;
 #X connect 3 0 15 0;
