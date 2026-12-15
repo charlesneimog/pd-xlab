@@ -44,29 +44,74 @@ local function get_os()
 end
 
 -- ─────────────────────────────────────
--- Check Latest Version
-local function latest_version()
-	local url = "https://api.github.com/repos/charlesneimog/pd-xlab/releases/latest"
-	local osname = get_os()
-	local response
-	if osname == "windows" then
-		response = execute('curl.exe -fsSL --max-time 5 "' .. url .. '" 2>NUL')
-	elseif osname == "darwin" then
-		response = execute('/usr/bin/curl -fsSL --max-time 5 "' .. url .. '" 2>/dev/null')
-	elseif osname == "linux" then
-		response = execute('curl -fsSL --max-time 5 "' .. url .. '" 2>/dev/null')
-			or execute('wget -qO- -T 5 -t 1 "' .. url .. '" 2>/dev/null')
+local function is_newer_version(version)
+	local major, minor, patch = version:match("^v?(%d+)%.(%d+)%.(%d+)$")
+
+	major = tonumber(major)
+	minor = tonumber(minor)
+	patch = tonumber(patch)
+
+	local current_major = tonumber(os.getenv("XLAB_VERSION_MAJOR"))
+	local current_minor = tonumber(os.getenv("XLAB_VERSION_MINOR"))
+	local current_patch = tonumber(os.getenv("XLAB_VERSION_PATCH"))
+
+	if not (major and minor and patch and current_major and current_minor and current_patch) then
+		return false
 	end
 
-	if response then
-		return response:match('"tag_name"%s*:%s*"([^"]+)"')
+	if major ~= current_major then
+		return major > current_major
 	end
 
-	return nil
+	if minor ~= current_minor then
+		return minor > current_minor
+	end
+
+	return patch > current_patch
 end
 
 -- ─────────────────────────────────────
-local version = latest_version()
-if version then
-	pd.post("[xlab] Latest version: " .. version)
+-- Check Latest Version (asynchronous)
+local function latest_version()
+	local url = "https://api.github.com/repos/charlesneimog/pd-xlab/releases/latest"
+	local osname = get_os()
+
+	local objdir = luaconf._loadpath:gsub("[/\\]+$", "")
+	local cache = objdir .. "/pd-xlab-version.json"
+
+	local file = io.open(cache, "r")
+	if file then
+		local response = file:read("*a")
+		file:close()
+		local version = response:match('"tag_name"%s*:%s*"([^"]+)"')
+
+		pd.post(version)
+		if version and is_newer_version(version) then
+			pd.error("[xlab] New version available: " .. version)
+			pd.error("[xlab] Update via Deken.")
+		end
+	end
+
+	local command
+
+	if osname == "windows" then
+		command = string.format('start "" /b curl.exe -fsSL --max-time 5 -o "%s" "%s" >NUL 2>&1', cache, url)
+	elseif osname == "darwin" then
+		command = string.format('/usr/bin/curl -fsSL --max-time 5 -o "%s" "%s" >/dev/null 2>&1 &', cache, url)
+	elseif osname == "linux" then
+		command = string.format(
+			'(curl -fsSL --max-time 5 -o "%s" "%s" || wget -q -T 5 -t 1 -O "%s" "%s") >/dev/null 2>&1 &',
+			cache,
+			url,
+			cache,
+			url
+		)
+	end
+
+	if command then
+		os.execute(command)
+	end
 end
+
+-- ─────────────────────────────────────
+latest_version()

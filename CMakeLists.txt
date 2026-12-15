@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.15)
-project(xlab LANGUAGES CXX C)
+project(
+    xlab
+    LANGUAGES CXX C
+    VERSION 0.3.0)
 
 # ──────────────────────────────────────
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
@@ -37,6 +40,9 @@ include(${PDCMAKE_FILE})
 include_directories("${PD_SOURCES_PATH}")
 
 pd_add_external(xlab "${CMAKE_CURRENT_SOURCE_DIR}/src/xlab.cpp")
+target_compile_definitions(
+    xlab PRIVATE XLAB_VERSION_MAJOR=${PROJECT_VERSION_MAJOR} XLAB_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+                 XLAB_VERSION_PATCH=${PROJECT_VERSION_PATCH})
 
 # ╭──────────────────────────────────────╮
 # │                 CPM                  │

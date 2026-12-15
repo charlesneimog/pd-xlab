@@ -279,8 +279,22 @@ extern "C" void xlab_setup() {
 #endif
     }
 
+#ifdef _WIN32
+    _putenv_s("XLAB_VERSION_MAJOR", std::to_string(XLAB_VERSION_MAJOR).c_str());
+    _putenv_s("XLAB_VERSION_MINOR", std::to_string(XLAB_VERSION_MINOR).c_str());
+    _putenv_s("XLAB_VERSION_PATCH", std::to_string(XLAB_VERSION_PATCH).c_str());
+#else
+    setenv("XLAB_VERSION_MAJOR", std::to_string(XLAB_VERSION_MAJOR).c_str(), 1);
+    setenv("XLAB_VERSION_MINOR", std::to_string(XLAB_VERSION_MINOR).c_str(), 1);
+    setenv("XLAB_VERSION_PATCH", std::to_string(XLAB_VERSION_PATCH).c_str(), 1);
+#endif
+
     xlab_load_dependency(canvas, "py4pd");
     xlab_load_dependency(canvas, "x.autofit");
     xlab_load_dependency(canvas, "x.luaconf");
-    post("[xlab] version %d.%d.%d built on %s %s", 0, 2, 2, __DATE__, __TIME__);
+    post("[xlab] version %d.%d.%d built on %s %s", XLAB_VERSION_MAJOR, XLAB_VERSION_MINOR,
+         XLAB_VERSION_PATCH, __DATE__, __TIME__);
+
+    post("[xlab] version %d.%d.%d built on %s %s", XLAB_VERSION_MAJOR, XLAB_VERSION_MINOR,
+         XLAB_VERSION_PATCH, __DATE__, __TIME__);
 }
