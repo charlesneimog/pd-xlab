@@ -1,5 +1,15 @@
 local panning = pd.Class:new():register("x.spat.panning")
 
+local COLOR_PROPERTIES = {
+	{ "background_color", "Background" },
+	{ "circle_color", "Circle background" },
+	{ "grid_color", "Grid lines" },
+	{ "source_color", "Source markers" },
+	{ "source_text_color", "Source labels" },
+	{ "speaker_color", "Speaker markers" },
+	{ "text_color", "View and speaker labels" },
+}
+
 -- ─────────────────────────────────────
 function panning:initialize(_, args)
 	self.inlets = 1
@@ -7,11 +17,11 @@ function panning:initialize(_, args)
 	self.repaint_sources = false
 	self.selected = false
 	self.plan_size = 200
-	self.fig_size = 200
 	self.sources_size = 3
 	self.margin = 5
 	self.yzview = false
 	self.nspeakers = 0
+	self.custom_colors = {}
 
 	-- SAF / VST convention:
 	-- +X = front
@@ -28,55 +38,55 @@ function panning:initialize(_, args)
 	--   +90° = up
 	--   -90° = down
 
-	local bg = pd.bg_color()
-	local fg = pd.fg_color()
-
-	self.colors = {
-		background1 = bg,
-		background2 = {
-			bg[1] + (255 - bg[1]) * 0.08,
-			bg[2] + (255 - bg[2]) * 0.08,
-			bg[3] + (255 - bg[3]) * 0.08,
-		},
-		speakers = pd.sel_color(),
-		lines = {
-			fg[1] * 0.25 + bg[1] * 0.75,
-			fg[2] * 0.25 + bg[2] * 0.75,
-			fg[3] * 0.25 + bg[3] * 0.75,
-		},
-		text = fg,
-		sources = pd.gop_color(),
-		source_text = fg,
-	}
-
 	for i, arg in ipairs(args) do
+		local value = args[i + 1]
 		if arg == "-size" then
-			self.plan_size = type(args[i + 1]) == "number" and args[i + 1] or 200
-			self.fig_size = self.plan_size
+			if self:valid_number(value, 2 * self.margin + 1) then
+				self.plan_size = math.floor(value)
+			end
 		elseif arg == "-nsources" then
-			self.sources_size = type(args[i + 1]) == "number" and args[i + 1] or 5
+			self.sources_size = self:valid_number(value, 0) and math.floor(value) or 5
 		elseif arg == "-yzview" then
-			local yz = type(args[i + 1]) == "number" and args[i + 1] or 0
-			self.yzview = (yz == 1)
+			self.yzview = value == 1
 		elseif arg == "-nspeakers" then
-			self.nspeakers = args[i + 1]
+			if self:valid_number(value, 0) then
+				self.nspeakers = math.floor(value)
+			end
+		else
+			for _, property in ipairs(COLOR_PROPERTIES) do
+				local name = property[1]
+				if arg == "-" .. name then
+					self.custom_colors[name] = self:parse_color(value)
+					break
+				end
+			end
 		end
-	end
-
-	if self.yzview then
-		self.fig_size = self.plan_size * 2
 	end
 
 	self.speakers_pos = {}
 	self.sources = {}
 
-	self:set_size(self.fig_size, self.plan_size)
+	self:resize_views()
 
 	for i = 1, self.sources_size do
 		self.sources[i] = self:create_newsource(i)
 	end
+	for i = 1, self.nspeakers do
+		self.speakers_pos[i] = self:create_newspeaker(i)
+	end
 
 	return true
+end
+
+-- ─────────────────────────────────────
+function panning:valid_number(value, minimum)
+	return type(value) == "number" and value >= minimum and value < math.huge
+end
+
+-- ─────────────────────────────────────
+function panning:resize_views()
+	local columns = self.yzview and 2 or 1
+	self:set_size(self.plan_size * columns, self.plan_size)
 end
 
 -- ─────────────────────────────────────
@@ -213,8 +223,6 @@ function panning:create_newsource(i)
 
 		size = 8,
 
-		color = self.colors.sources,
-
 		fill = false,
 		selected = false,
 
@@ -224,50 +232,44 @@ function panning:create_newsource(i)
 end
 
 -- ─────────────────────────────────────
+function panning:create_newspeaker(i)
+	return {
+		azi = (i - 1) * (360 / self.nspeakers),
+		ele = 0,
+		dis = 1.0,
+	}
+end
+
+-- ─────────────────────────────────────
 function panning:update_args()
-	local args = {}
+	local args = {
+		"-size", self.plan_size,
+		"-nsources", self.sources_size,
+		"-yzview", self.yzview and 1 or 0,
+		"-nspeakers", self.nspeakers,
+	}
 
-	table.insert(args, "-size")
-	table.insert(args, self.plan_size)
-
-	table.insert(args, "-nsources")
-	table.insert(args, self.sources_size)
-
-	if self.yzview then
-		table.insert(args, "-yzview")
-		table.insert(args, 1)
+	local colors = self:display_colors()
+	for _, property in ipairs(COLOR_PROPERTIES) do
+		local name = property[1]
+		table.insert(args, "-" .. name)
+		table.insert(args, self:color_hex(colors[name]))
 	end
-
-	table.insert(args, "-nspeakers")
-	table.insert(args, self.nspeakers)
 
 	self:set_args(args)
 end
 
---╭─────────────────────────────────────╮
---│ METHODS │
---╰─────────────────────────────────────╯
-
+-- ─────────────────────────────────────
 function panning:in_1_reload()
 	self:dofilex(self._scriptname)
-	self:initialize("", {})
+	self:initialize("", self:get_args() or {})
 	self:repaint()
 end
 
 -- ─────────────────────────────────────
 function panning:in_1_yzview(args)
-	local enable = args[1] == 1
-
-	self.yzview = enable
-
-	if enable then
-		self.fig_size = self.plan_size * 2
-		self:set_size(self.fig_size, self.plan_size)
-	else
-		self.fig_size = self.plan_size
-		self:set_size(self.plan_size, self.plan_size)
-	end
-
+	self.yzview = args[1] == 1
+	self:resize_views()
 	self:update_args()
 	self:repaint()
 end
@@ -275,21 +277,19 @@ end
 -- ─────────────────────────────────────
 function panning:in_1_numspeakers(args)
 	local n = args[1]
+	if not self:valid_number(n, 0) then
+		return false
+	end
+	n = math.floor(n)
 
 	self.nspeakers = n
 	self.speakers_pos = {}
 
 	self:outlet(2, "numspeakers", { n })
-	for i = 0, self.nspeakers - 1 do
-		local azi = (360 / self.nspeakers) * i
-
-		self.speakers_pos[i + 1] = {
-			azi = azi,
-			ele = 0,
-			dis = 1.0,
-		}
-
-		self:outlet(2, "speaker", { i + 1, azi, 0 })
+	for i = 1, self.nspeakers do
+		local speaker = self:create_newspeaker(i)
+		self.speakers_pos[i] = speaker
+		self:outlet(2, "speaker", { i, speaker.azi, speaker.ele })
 	end
 
 	self:repaint()
@@ -356,16 +356,15 @@ end
 
 -- ─────────────────────────────────────
 function panning:in_1_size(args)
+	local size = args[1]
+	if not self:valid_number(size, 2 * self.margin + 1) then
+		return false
+	end
 	local old_size = self.plan_size
-	local relation = args[1] / old_size
+	self.plan_size = math.floor(size)
+	local relation = self.plan_size / old_size
 
-	self.plan_size = args[1]
-
-	local width = self.yzview and (self.plan_size * 2) or self.plan_size
-
-	self.fig_size = width
-
-	self:set_size(width, self.plan_size)
+	self:resize_views()
 
 	local new_max_radius = self:get_max_radius()
 
@@ -383,6 +382,10 @@ end
 -- ─────────────────────────────────────
 function panning:in_1_sources(args)
 	local num = args[1]
+	if not self:valid_number(num, 0) then
+		return false
+	end
+	num = math.floor(num)
 
 	self.sources_size = num
 	self.sources = {}
@@ -393,12 +396,153 @@ function panning:in_1_sources(args)
 
 	self:outlet(1, "num_sources", { num })
 
+	self:update_args()
 	self:repaint(2)
+	self:repaint(3)
 end
 
---╭─────────────────────────────────────╮
---│ MOUSE │
---╰─────────────────────────────────────╯
+-- ─────────────────────────────────────
+function panning:properties(p)
+	p:new_frame("Display", 2)
+	p:add_check("Show YZ view", "property_yzview", self.yzview)
+	p:add_int("View size (px)", "property_size", self.plan_size, 2 * self.margin + 1)
+	p:add_int("Sources", "property_sources", self.sources_size, 0)
+	p:add_int("Speakers", "property_numspeakers", self.nspeakers, 0)
+
+	local colors = self:display_colors()
+	p:new_frame("Colors", 3)
+	for _, property in ipairs(COLOR_PROPERTIES) do
+		local name, label = table.unpack(property)
+		p:add_color(label, "property_" .. name, self:color_hex(colors[name]))
+	end
+end
+
+-- ─────────────────────────────────────
+function panning:parse_color(value)
+	local hex = type(value) == "string" and value:match("^#(%x%x%x%x%x%x)$")
+	if hex then
+		return { tonumber(hex:sub(1, 2), 16), tonumber(hex:sub(3, 4), 16), tonumber(hex:sub(5, 6), 16) }
+	end
+end
+
+-- ─────────────────────────────────────
+function panning:color_hex(color)
+	return string.format("#%02x%02x%02x", math.floor(color[1]), math.floor(color[2]), math.floor(color[3]))
+end
+
+-- ─────────────────────────────────────
+function panning:source_colors()
+	return self.custom_colors.source_color or pd.gop_color(), self.custom_colors.source_text_color or pd.fg_color()
+end
+
+-- ─────────────────────────────────────
+function panning:display_colors()
+	local bg = pd.bg_color()
+	local fg = pd.fg_color()
+	local custom = self.custom_colors
+	local source, source_text = self:source_colors()
+	return {
+		background_color = custom.background_color or bg,
+		circle_color = custom.circle_color or {
+			math.min(255, bg[1] + 8),
+			math.min(255, bg[2] + 8),
+			math.min(255, bg[3] + 8),
+		},
+		grid_color = custom.grid_color or {
+			fg[1] * 0.25 + bg[1] * 0.75,
+			fg[2] * 0.25 + bg[2] * 0.75,
+			fg[3] * 0.25 + bg[3] * 0.75,
+		},
+		source_color = source,
+		source_text_color = source_text,
+		speaker_color = custom.speaker_color or pd.sel_color(),
+		text_color = custom.text_color or fg,
+	}
+end
+
+-- ─────────────────────────────────────
+function panning:mark_patch_dirty()
+	local canvas = self.canvas and self:canvas()
+	local document = canvas and canvas.document and canvas:document()
+	if document then
+		document:send("dirty", { 1 })
+	end
+end
+
+-- ─────────────────────────────────────
+function panning:set_display_property(name, value, previous)
+	if value ~= previous and self["in_1_" .. name](self, { value }) ~= false then
+		self:mark_patch_dirty()
+	end
+end
+
+-- ─────────────────────────────────────
+function panning:set_color_property(name, color)
+	local old_color = self:display_colors()[name]
+	if self:color_hex(color) ~= self:color_hex(old_color) then
+		self.custom_colors[name] = color
+		self:update_args()
+		self:mark_patch_dirty()
+		self:repaint()
+	end
+end
+
+-- ─────────────────────────────────────
+function panning:property_yzview(value)
+	self:set_display_property("yzview", value, self.yzview and 1 or 0)
+end
+
+-- ─────────────────────────────────────
+function panning:property_size(value)
+	self:set_display_property("size", value, self.plan_size)
+end
+
+-- ─────────────────────────────────────
+function panning:property_sources(value)
+	self:set_display_property("sources", value, self.sources_size)
+end
+
+-- ─────────────────────────────────────
+function panning:property_numspeakers(value)
+	self:set_display_property("numspeakers", value, self.nspeakers)
+end
+
+-- ─────────────────────────────────────
+function panning:property_background_color(color)
+	self:set_color_property("background_color", color)
+end
+
+-- ─────────────────────────────────────
+function panning:property_circle_color(color)
+	self:set_color_property("circle_color", color)
+end
+
+-- ─────────────────────────────────────
+function panning:property_grid_color(color)
+	self:set_color_property("grid_color", color)
+end
+
+-- ─────────────────────────────────────
+function panning:property_source_color(color)
+	self:set_color_property("source_color", color)
+end
+
+-- ─────────────────────────────────────
+function panning:property_source_text_color(color)
+	self:set_color_property("source_text_color", color)
+end
+
+-- ─────────────────────────────────────
+function panning:property_speaker_color(color)
+	self:set_color_property("speaker_color", color)
+end
+
+-- ─────────────────────────────────────
+function panning:property_text_color(color)
+	self:set_color_property("text_color", color)
+end
+
+-- ─────────────────────────────────────
 function panning:mouse_down(x, y)
 	local selected = false
 
@@ -507,15 +651,13 @@ function panning:mouse_up(_, _)
 	self:repaint(3)
 end
 
---╭─────────────────────────────────────╮
---│                PAINT                │
---╰─────────────────────────────────────╯
+-- ─────────────────────────────────────
 function panning:paint(g)
 	local old_radius = self:get_max_radius()
 	local width, height = self:get_size()
 	local columns = self.yzview and 2 or 1
 
-	self.plan_size = math.floor(math.min(height, width / columns))
+	self.plan_size = math.max(2 * self.margin + 1, math.floor(math.min(height, width / columns)))
 
 	local new_width = self.plan_size * columns
 	local new_height = self.plan_size
@@ -529,27 +671,7 @@ function panning:paint(g)
 	local radius = self:get_max_radius()
 	local diameter = size - 2 * self.margin
 
-	-- Update theme colors
-	local bg = pd.bg_color()
-	local fg = pd.fg_color()
-
-	self.colors = {
-		background1 = bg,
-		background2 = {
-			math.min(255, bg[1] + 8),
-			math.min(255, bg[2] + 8),
-			math.min(255, bg[3] + 8),
-		},
-		speakers = pd.sel_color(),
-		lines = {
-			fg[1] * 0.25 + bg[1] * 0.75,
-			fg[2] * 0.25 + bg[2] * 0.75,
-			fg[3] * 0.25 + bg[3] * 0.75,
-		},
-		text = fg,
-		sources = pd.gop_color(),
-		source_text = fg,
-	}
+	local colors = self:display_colors()
 
 	-- Update source positions after resizing
 	if old_radius > 0 and old_radius ~= radius then
@@ -560,15 +682,15 @@ function panning:paint(g)
 	end
 
 	-- Object outline (no fill)
-	g:set_color(table.unpack(self.colors.background1))
+	g:set_color(table.unpack(colors.background_color))
 	g:fill_all()
 
 	-- Circular background
-	g:set_color(table.unpack(self.colors.background2))
+	g:set_color(table.unpack(colors.circle_color))
 	g:fill_ellipse(self.margin, self.margin, diameter, diameter)
 
 	-- Radial lines
-	g:set_color(table.unpack(self.colors.lines))
+	g:set_color(table.unpack(colors.grid_color))
 
 	for angle = 0, 2 * math.pi, math.pi / 8 do
 		local x = center + math.cos(angle) * radius
@@ -591,24 +713,24 @@ function panning:paint(g)
 		if s then
 			local x, y = self:spherical_to_cartesian(s.azi, s.ele, radius)
 
-			g:set_color(table.unpack(self.colors.speakers))
+			g:set_color(table.unpack(colors.speaker_color))
 			g:fill_ellipse(x - 3, y - 3, 6, 6)
 
-			g:set_color(table.unpack(self.colors.text))
+			g:set_color(table.unpack(colors.text_color))
 			g:draw_text(tostring(i), x + 5, y - 5, 30, 10)
 		end
 	end
 
-	g:set_color(table.unpack(self.colors.text))
+	g:set_color(table.unpack(colors.text_color))
 	g:draw_text("xy view", 2, 2, 60, 10)
 
 	-- YZ view
 	if self.yzview then
 		local cx = size + center
 		local cy = center
-		g:set_color(table.unpack(self.colors.background2))
+		g:set_color(table.unpack(colors.circle_color))
 		g:fill_ellipse(size + self.margin, self.margin, diameter, diameter)
-		g:set_color(table.unpack(self.colors.lines))
+		g:set_color(table.unpack(colors.grid_color))
 
 		-- View separator
 		g:draw_line(size, 0, size, size, 1)
@@ -626,15 +748,14 @@ function panning:paint(g)
 			g:stroke_ellipse(cx - r, cy - r, r * 2, r * 2, 1)
 		end
 
-		g:set_color(table.unpack(self.colors.text))
+		g:set_color(table.unpack(colors.text_color))
 		g:draw_text("yz view", size + 2, 2, 60, 10)
 	end
 end
 
 -- ─────────────────────────────────────
 function panning:paint_layer_2(g)
-	local fg = pd.fg_color()
-	local color = pd.gop_color()
+	local color, text = self:source_colors()
 
 	for i, source in pairs(self.sources) do
 		if not source.selected then
@@ -643,19 +764,19 @@ function panning:paint_layer_2(g)
 			local size = source.size
 			local r = size / 2
 
-			g:set_color(table.unpack(source.color or color))
+			g:set_color(table.unpack(color))
 			g:stroke_ellipse(x - r, y - r, size, size, 1)
 
-			g:set_color(table.unpack(fg))
+			g:set_color(table.unpack(text))
 			g:draw_text(tostring(i), x + r + 3, y - 5, 30, 10)
 
 			if self.yzview then
 				local yz_x, yz_y = self:spherical_to_yz_screen(source.azi, source.ele, source.radius)
 
-				g:set_color(table.unpack(source.color or color))
+				g:set_color(table.unpack(color))
 				g:stroke_ellipse(yz_x - r, yz_y - r, size, size, 1)
 
-				g:set_color(table.unpack(fg))
+				g:set_color(table.unpack(text))
 				g:draw_text(tostring(i), yz_x + r + 3, yz_y - 5, 30, 10)
 			end
 		end
@@ -664,8 +785,7 @@ end
 
 -- ─────────────────────────────────────
 function panning:paint_layer_3(g)
-	local fg = pd.fg_color()
-	local color = pd.gop_color()
+	local color, text = self:source_colors()
 
 	for i, source in pairs(self.sources) do
 		if source.selected then
@@ -674,19 +794,19 @@ function panning:paint_layer_3(g)
 			local size = source.size
 			local r = size / 2
 
-			g:set_color(table.unpack(source.color or color))
+			g:set_color(table.unpack(color))
 			g:fill_ellipse(x - r, y - r, size, size)
 			g:stroke_ellipse(x - r, y - r, size, size, 1)
 
-			g:set_color(table.unpack(fg))
+			g:set_color(table.unpack(text))
 			g:draw_text(string.format("%d %.0f° %.0f°", i, source.azi, source.ele), x + r + 3, y - 5, 120, 10)
 
 			if self.yzview then
 				local yz_x, yz_y = self:spherical_to_yz_screen(source.azi, source.ele, source.radius)
-				g:set_color(table.unpack(source.color or color))
+				g:set_color(table.unpack(color))
 				g:fill_ellipse(yz_x - r, yz_y - r, size, size)
 				g:stroke_ellipse(yz_x - r, yz_y - r, size, size, 1)
-				g:set_color(table.unpack(fg))
+				g:set_color(table.unpack(text))
 				g:draw_text(tostring(i), yz_x + r + 3, yz_y - 5, 30, 10)
 			end
 		end

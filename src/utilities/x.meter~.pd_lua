@@ -147,59 +147,86 @@ end
 --╭─────────────────────────────────────╮
 --│                PAINT                │
 --╰─────────────────────────────────────╯
+-- ─────────────────────────────────────
+function mcmeter:update_geometry()
+	local w, h = self:get_size()
+
+	self.width = math.floor(w)
+	self.height = math.floor(h)
+	self.meter_width = self.width / math.max(1, self.inchans)
+end
+
+-- ─────────────────────────────────────
+function mcmeter:channel_bounds(ch)
+	local x1 = math.floor((ch - 1) * self.meter_width + 0.5)
+	local x2 = math.floor(ch * self.meter_width + 0.5)
+
+	local gap = self.meter_width >= 3 and 1 or 0
+
+	x1 = math.max(1, x1 + gap)
+	x2 = math.min(self.width - 1, x2)
+
+	return x1, math.max(0, x2 - x1)
+end
 
 -- ─────────────────────────────────────
 function mcmeter:paint(g)
+	self:update_geometry()
+
 	g:set_color(table.unpack(pd.bg_color()))
 	g:fill_all()
+
 	g:set_color(table.unpack(pd.fg_color()))
-	g:stroke_rect(0, 0, self.width, self.height, 2)
-	self:repaint(2)
+	g:stroke_rect(0, 0, self.width, self.height, 1)
 end
 
 -- ─────────────────────────────────────
 function mcmeter:paint_layer_2(g)
-	local pos_v = 0
+	self:update_geometry()
 
-	g:set_color(table.unpack(pd.fg_color()))
-	for _ = 1, self.inchans do
-		g:stroke_rect(pos_v, 0, self.meter_width, self.height, 1)
-		pos_v = pos_v + self.meter_width
+	-- Hide separators when channels are too narrow.
+	if self.meter_width < 3 then
+		return
 	end
 
-	pos_v = 0
-	g:set_color(table.unpack(pd.sel_color()))
-	for _ = 1, self.inchans do
-		g:fill_rect(pos_v + 1, self.height - 2, self.meter_width - 2, 1)
+	g:set_color(table.unpack(pd.fg_color()))
 
-		pos_v = pos_v + self.meter_width
+	for ch = 1, self.inchans - 1 do
+		local x = math.floor(ch * self.meter_width + 0.5)
+
+		g:fill_rect(x, 1, 1, self.height - 2)
 	end
 end
 
 -- ─────────────────────────────────────
 function mcmeter:paint_layer_3(g)
+	self:update_geometry()
+
 	if not self.meters then
 		return
 	end
 
-	local pos_v = 0
 	local selection = pd.sel_color()
 	local peak_color = pd.gop_color()
-	local base_y = self.height - 3
+
+	local available_height = math.max(0, self.height - 2)
+
 	for ch = 1, self.inchans do
-		local rms_value = self.meters[ch].rms or 0
-		local clamped_rms = math.min(math.max(rms_value, 0), 1)
-		local meter_height = math.min(self.height * clamped_rms, self.height - 2)
-		meter_height = math.max(meter_height, 0)
-		local fill_y = self.height - meter_height - 1
-		g:set_color(theme.mix(selection, peak_color, clamped_rms))
-		if meter_height > 0 then
-			g:fill_rect(pos_v + 1, fill_y, self.meter_width - 2, meter_height)
+		local meter = self.meters[ch]
+		local rms = meter and meter.rms or 0
+
+		rms = math.min(math.max(rms, 0), 1)
+
+		local x, w = self:channel_bounds(ch)
+
+		local h = math.floor(available_height * rms + 0.5)
+		h = math.min(available_height, math.max(2, h))
+
+		local y = self.height - h - 1
+
+		if w > 0 and h > 0 then
+			g:set_color(theme.mix(selection, peak_color, rms))
+			g:fill_rect(x, y, w, h)
 		end
-		g:fill_rect(pos_v + 1, base_y, self.meter_width - 2, 2)
-		if meter_height >= 2 then
-			g:fill_rect(pos_v + 1, base_y, self.meter_width - 2, 1)
-		end
-		pos_v = pos_v + self.meter_width
 	end
 end

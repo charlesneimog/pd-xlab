@@ -10090,6 +10090,225 @@
             "x.ambisonics~"
         ]
     },
+    "x.spat.panning": {
+        "category": "spatial-audio",
+        "description": "Draws an interactive XY panner for sources and speakers with an optional YZ view for source elevation.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "-size",
+                "type": "float",
+                "optional": true,
+                "default": 200,
+                "min": 11,
+                "unit": "px",
+                "description": "Side length of each square view. Fractional sizes are rounded down."
+            },
+            {
+                "name": "-nsources",
+                "type": "float",
+                "optional": true,
+                "default": 3,
+                "min": 0,
+                "description": "Initial number of sources. Fractions are rounded down. A flag with no valid count uses 5."
+            },
+            {
+                "name": "-yzview",
+                "type": "float",
+                "optional": true,
+                "default": 0,
+                "values": [
+                    "0 = show XY view only",
+                    "1 = show XY and YZ views"
+                ],
+                "description": "Adds the YZ view to the right of the XY view."
+            },
+            {
+                "name": "-nspeakers",
+                "type": "float",
+                "optional": true,
+                "default": 0,
+                "min": 0,
+                "description": "Initial number of evenly spaced speakers. Fractions are rounded down."
+            },
+            {
+                "name": "-background_color",
+                "type": "symbol",
+                "optional": true,
+                "description": "RGB color for the background in #RRGGBB format."
+            },
+            {
+                "name": "-circle_color",
+                "type": "symbol",
+                "optional": true,
+                "description": "RGB color inside each circle in #RRGGBB format."
+            },
+            {
+                "name": "-grid_color",
+                "type": "symbol",
+                "optional": true,
+                "description": "RGB color for the grid lines and view divider in #RRGGBB format."
+            },
+            {
+                "name": "-source_color",
+                "type": "symbol",
+                "optional": true,
+                "description": "RGB color for source markers in #RRGGBB format."
+            },
+            {
+                "name": "-source_text_color",
+                "type": "symbol",
+                "optional": true,
+                "description": "RGB color for source labels in #RRGGBB format."
+            },
+            {
+                "name": "-speaker_color",
+                "type": "symbol",
+                "optional": true,
+                "description": "RGB color for speaker markers in #RRGGBB format."
+            },
+            {
+                "name": "-text_color",
+                "type": "symbol",
+                "optional": true,
+                "description": "RGB color for view and speaker labels in #RRGGBB format."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "message",
+                "description": "Sets source and speaker positions or configures the display."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "message",
+                "description": "Outputs num_sources changes and source messages with index, azimuth, and elevation. Dragging a source also outputs its distance."
+            },
+            {
+                "type": "message",
+                "description": "Outputs numspeakers changes and speaker messages with index, azimuth, and elevation."
+            }
+        ],
+        "methods": {
+            "size": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "side",
+                        "type": "float",
+                        "min": 11,
+                        "unit": "px"
+                    }
+                ],
+                "description": "Resizes each square view. Fractional sizes are rounded down."
+            },
+            "yzview": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "float",
+                        "values": [
+                            "0 = show XY view only",
+                            "1 = show XY and YZ views"
+                        ]
+                    }
+                ],
+                "description": "Toggles the YZ view for dragging sources vertically. Any value other than 1 hides the YZ view."
+            },
+            "sources": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "count",
+                        "type": "float",
+                        "min": 0
+                    }
+                ],
+                "description": "Sets the source count and places the sources at evenly spaced azimuths. Fractions are rounded down."
+            },
+            "numspeakers": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "count",
+                        "type": "float",
+                        "min": 0
+                    }
+                ],
+                "description": "Sets the speaker count and places the speakers at evenly spaced azimuths. Fractions are rounded down."
+            },
+            "source": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "index",
+                        "type": "float",
+                        "min": 1,
+                        "description": "Whole-number source index. A higher index expands the source count."
+                    },
+                    {
+                        "name": "azimuth",
+                        "type": "float",
+                        "unit": "degrees",
+                        "range": "any finite angle"
+                    },
+                    {
+                        "name": "elevation",
+                        "type": "float",
+                        "unit": "degrees",
+                        "range": "any finite angle"
+                    },
+                    {
+                        "name": "distance",
+                        "type": "float",
+                        "optional": true,
+                        "default": 0.8,
+                        "range": "any finite number",
+                        "description": "Radius relative to the view. 0 is the center and 1 is the boundary. The YZ view caps the radius at 1 before projection."
+                    }
+                ],
+                "description": "Positions a source. Azimuth 0 faces forward and positive elevation points up."
+            },
+            "speaker": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "index",
+                        "type": "float",
+                        "range": "positive integers up to the speaker count for visible markers"
+                    },
+                    {
+                        "name": "azimuth",
+                        "type": "float",
+                        "unit": "degrees",
+                        "range": "any finite angle"
+                    },
+                    {
+                        "name": "elevation",
+                        "type": "float",
+                        "unit": "degrees",
+                        "range": "any finite angle"
+                    },
+                    {
+                        "name": "distance",
+                        "type": "float",
+                        "optional": true,
+                        "default": 1,
+                        "range": "any finite number",
+                        "description": "Stores a distance value. Speaker markers are drawn at unit radius."
+                    }
+                ],
+                "description": "Positions a speaker in the XY view."
+            }
+        },
+        "technical_notes": [
+            "Open Properties from the object's context menu to change the display, counts, and colors.",
+            "The creation arguments record the view size, source and speaker counts, YZ switch as 0 or 1, and all seven current colors when updated. These arguments are saved with the patch.",
+            "Colors default to the Pd theme. Source marker and label colors apply in both views, including while dragging."
+        ]
+    },
     "x.ambisonics~": {
         "category": "spatial-audio",
         "description": "Spatializes a mono source using Ambisonic encoding and speaker or binaural decoding.",
