@@ -85,7 +85,6 @@ local function latest_version()
 		file:close()
 		local version = response:match('"tag_name"%s*:%s*"([^"]+)"')
 
-		pd.post(version)
 		if version and is_newer_version(version) then
 			pd.error("[xlab] New version available: " .. version)
 			pd.error("[xlab] Update via Deken.")
