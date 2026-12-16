@@ -9,6 +9,11 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(PD_BUILD_STATIC_OBJECTS OFF)
 set(POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS ON)
+set(CMAKE_COLOR_DIAGNOSTICS ON)
+set(CMAKE_COLOR_MAKEFILE ON)
 
 option(IAMCHARLES "Use local checkouts for packages that are not stored in pd-xlab" OFF)
 
@@ -88,13 +93,15 @@ if(NOT EXISTS "${FFTW3_FILE}")
 endif()
 
 add_subdirectory(${CMAKE_BINARY_DIR}/fftw-3.3.10 ${CMAKE_BINARY_DIR}/fftw-3.3.10-build EXCLUDE_FROM_ALL)
+set(ENABLE_FLOAT ON)
+add_subdirectory(${CMAKE_BINARY_DIR}/fftw-3.3.10 ${CMAKE_BINARY_DIR}/fftw-3.3.10-float-build EXCLUDE_FROM_ALL)
+unset(ENABLE_FLOAT)
 get_property(
     all_targets
     DIRECTORY ${CMAKE_BINARY_DIR}/fftw-3.3.10
     PROPERTY BUILDSYSTEM_TARGETS)
 
-set_target_properties(fftw3 PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-set_target_properties(fftw3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(fftw3 fftw3f PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR} POSITION_INDEPENDENT_CODE ON)
 include_directories("${CMAKE_BINARY_DIR}/fftw-3.3.10/api/")
 
 # ╭──────────────────────────────────────╮
@@ -179,22 +186,6 @@ pd_add_external(x.perlin-noise "${CMAKE_CURRENT_SOURCE_DIR}/src/others/x.perlin-
 set_target_properties(x.perlin-noise PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
 
 # ╭──────────────────────────────────────╮
-# │              OpenScofo               │
-# ╰──────────────────────────────────────╯
-set(OPENSCOFO_BUILD_ALL
-    OFF
-    CACHE BOOL "" FORCE)
-set(OPENSCOFO_BUILD_TESTS
-    OFF
-    CACHE BOOL "" FORCE)
-set(OPENSCOFO_RUN_TESTS_ON_BUILD
-    OFF
-    CACHE BOOL "" FORCE)
-set(OPENSCOFO_UPDATE_LANGUAGE
-    OFF
-    CACHE BOOL "" FORCE)
-
-# ╭──────────────────────────────────────╮
 # │                 stk                  │
 # ╰──────────────────────────────────────╯
 set(BUILD_SHARED
@@ -259,28 +250,24 @@ set_target_properties(
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
 target_include_directories(loris PRIVATE ${CMAKE_BINARY_DIR}/fftw-3.3.10/api)
-
-# freeze
-pd_add_external(x.pitchshift.formant~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.pitchshift.formant~.c")
-pd_add_external(x.loris.freeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.loris.freeze~.cpp" LINK_LIBRARIES loris)
-pd_add_external(x.vb.freeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.vb.freeze~.c" LINK_LIBRARIES fftw3f)
-pd_add_external(x.depth~ "${CMAKE_CURRENT_SOURCE_DIR}/src/space/x.depth~.c")
 set_target_properties(
-    x.loris.freeze_tilde
-    PROPERTIES CXX_STANDARD 14
+    loris
+    PROPERTIES CXX_STANDARD 98
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
-if(NOT EMSCRIPTEN)
-    find_package(Threads REQUIRED)
-    target_link_libraries(x.loris.freeze_tilde PRIVATE Threads::Threads)
-endif()
 
-# include_directories(${CMAKE_BINARY_DIR}/)
+pd_add_external(x.pitchshift.formant~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.pitchshift.formant~.c")
+
+# freeze
+pd_add_external(x.pvoc.freeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.pvoc.freeze~.c" LINK_LIBRARIES fftw3f)
+pd_add_external(x.vb.freeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/fft/x.vb.freeze~.c" LINK_LIBRARIES fftw3f)
+pd_add_external(x.depth~ "${CMAKE_CURRENT_SOURCE_DIR}/src/space/x.depth~.c")
 pd_add_external(x.grain~ "${CMAKE_CURRENT_SOURCE_DIR}/src/granulador/x.grain~.c")
 pd_add_external(x.click~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.click~.cpp")
 pd_add_external(x.autofit "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.autofit.c")
 pd_add_external(x.curve~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.curve~.cpp")
 pd_add_external(x.denoise~ "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.denoise~.cpp")
+
 set_target_properties(
     x.curve_tilde
     PROPERTIES CXX_STANDARD 17
@@ -295,11 +282,6 @@ pd_add_external(x.rev.gverb~ "${NW_GVERB_SOURCES}" TARGET x.rev.gverb_tilde)
 cpmaddpackage("gh:schellingb/TinySoundFont#main")
 pd_add_external(x.soundfont~ "${CMAKE_CURRENT_SOURCE_DIR}/src/synth/x.soundfont~.cpp")
 target_include_directories(x.soundfont_tilde PRIVATE ${TinySoundFont_SOURCE_DIR}/)
-set_target_properties(
-    x.soundfont_tilde
-    PROPERTIES CXX_STANDARD 17
-               CXX_STANDARD_REQUIRED ON
-               CXX_EXTENSIONS OFF)
 
 # Single objects maintained as part of xlab.
 if(NOT EMSCRIPTEN)
@@ -328,6 +310,17 @@ if(NOT TARGET x.onset_tilde)
 endif()
 pd_add_external(x.yin~ "${CMAKE_CURRENT_SOURCE_DIR}/src/mir/x.yin~.c")
 pd_add_external(x.message-delay "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/x.message-delay.c")
+
+# ╭──────────────────────────────────────╮
+# │                 P2P                  │
+# ╰──────────────────────────────────────╯
+cpmaddpackage("gh:charlesneimog/p2p#main")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src/gem")
+
+# ╭──────────────────────────────────────╮
+# │                Reverb                │
+# ╰──────────────────────────────────────╯
+cpmaddpackage("gh:PelleJuul/zita-rev1#master")
 
 # ╭──────────────────────────────────────╮
 # │             DDDD Package             │
@@ -382,6 +375,14 @@ else()
         pd_add_external(x.loris.dilate "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.dilate.cpp" LINK_LIBRARIES loris)
         pd_add_external(x.loris.morph "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.morph.cpp" LINK_LIBRARIES loris)
         pd_add_external(x.loris.synth~ "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.synth~.cpp" LINK_LIBRARIES loris)
+
+        pd_add_external(x.loris.freeze~ "${CMAKE_CURRENT_SOURCE_DIR}/src/loris/x.loris.freeze~.cpp" LINK_LIBRARIES
+                        loris)
+        set_target_properties(
+            x.loris.freeze_tilde
+            PROPERTIES CXX_STANDARD 14
+                       CXX_STANDARD_REQUIRED ON
+                       CXX_EXTENSIONS OFF)
     endif()
 endif()
 
@@ -463,7 +464,12 @@ add_dependencies(
     x.play.file_tilde
     x.rev.dragonfly_tilde
     x.bessel-drum_tilde
-    x.soundfont_tilde)
+    x.soundfont_tilde
+    # p2p
+    p2p_pd_config
+    p2p_pd_s_audio
+    p2p_pd_r_audio
+    p2p_pd_r_video)
 
 if(NOT EMSCRIPTEN)
     add_dependencies(edit_files x.ambisonics_tilde py4pd lua)
