@@ -1,5 +1,4 @@
 #include "m_pd.h"
-#include <fftw3.h>
 #include <math.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -8,7 +7,7 @@
 #include <string.h>
 
 /* vb.freezer~ by Volker Boehm, 2011, version 1.1.2.
- * Pure Data port: mono garray, pthread worker and Pd clock.
+ * Pure Data port: mono garray, native Pd real FFT, pthread worker and Pd clock.
  */
 #define MAXFFTSIZE 16777216
 #define MY_PI 3.14159265f
@@ -25,13 +24,12 @@ typedef struct _xvb_freeze_class {
 
     int n, nrec, index;
     double rec_ms, sr;
-    float *ringbuf, *wind;
-    float *in, *out;
-    fftwf_complex *spec;
-    fftwf_plan pIN, pOUT;
+    t_sample *ringbuf, *wind;
+    t_sample *fft;
     float thresh, bgain, fgain;
 
-    /* The worker owns the FFT workspace until it signals completion. */
+    /* Only phase randomization runs in the worker. Pd FFT calls run on
+       the scheduler because the backend may use shared workspaces. */
     pthread_t thread;
     atomic_int done;
     int busy;
@@ -39,10 +37,6 @@ typedef struct _xvb_freeze_class {
     t_symbol *job_bufname;
     uint32_t rng;
 } t_xvb_freeze_class;
-
-// ─────────────────────────────────────
-/* Serialize FFTW planning/destruction between instances of this external. */
-static pthread_mutex_t planner_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 // ─────────────────────────────────────
 static float clamp_gain(float f) {
@@ -91,20 +85,8 @@ static t_garray *get_array(t_xvb_freeze_class *x, t_symbol *name, int *frames, t
 
 // ─────────────────────────────────────
 static void freeFFT(t_xvb_freeze_class *x) {
-    pthread_mutex_lock(&planner_mutex);
-    if (x->pIN) {
-        fftwf_destroy_plan(x->pIN);
-    }
-    if (x->pOUT) {
-        fftwf_destroy_plan(x->pOUT);
-    }
-    pthread_mutex_unlock(&planner_mutex);
-    fftwf_free(x->in);
-    fftwf_free(x->out);
-    fftwf_free(x->spec);
-    x->pIN = x->pOUT = NULL;
-    x->in = x->out = NULL;
-    x->spec = NULL;
+    free(x->fft);
+    x->fft = NULL;
     x->n = 0;
 }
 
@@ -116,32 +98,24 @@ static int allocMem(t_xvb_freeze_class *x, int n) {
     if (n > MAXFFTSIZE) {
         n = MAXFFTSIZE;
     }
-    if (n == x->n && x->pIN && x->pOUT) {
+
+    /* Pd's native FFT requires a power-of-two size (minimum 4). */
+    int size = 4;
+    while (size < n) {
+        size <<= 1;
+    }
+    if (size == x->n && x->fft) {
         return 1;
     }
 
-    freeFFT(x);
-    x->in = fftwf_malloc((size_t)n * sizeof(*x->in));
-    x->out = fftwf_malloc((size_t)n * sizeof(*x->out));
-    x->spec = fftwf_malloc((size_t)(n / 2 + 1) * sizeof(*x->spec));
-    if (!x->in || !x->out || !x->spec) {
-        goto fail;
+    t_sample *fft = realloc(x->fft, (size_t)size * sizeof(*fft));
+    if (!fft) {
+        pd_error(x, "vb.freezer~: could not allocate FFT workspace");
+        return 0;
     }
-
-    pthread_mutex_lock(&planner_mutex);
-    x->pIN = fftwf_plan_dft_r2c_1d(n, x->in, x->spec, FFTW_ESTIMATE);
-    x->pOUT = fftwf_plan_dft_c2r_1d(n, x->spec, x->out, FFTW_ESTIMATE);
-    pthread_mutex_unlock(&planner_mutex);
-    if (!x->pIN || !x->pOUT) {
-        goto fail;
-    }
-    x->n = n;
+    x->fft = fft;
+    x->n = size;
     return 1;
-
-fail:
-    freeFFT(x);
-    pd_error(x, "vb.freezer~: could not allocate FFT workspace");
-    return 0;
 }
 
 // ─────────────────────────────────────
@@ -152,8 +126,8 @@ static int allocRecMem(t_xvb_freeze_class *x, double sr) {
         x->sr = sr;
         return 1;
     }
-    float *ring = (float *)calloc((size_t)n, sizeof(*ring));
-    float *wind = (float *)malloc((size_t)n * sizeof(*wind));
+    t_sample *ring = calloc((size_t)n, sizeof(*ring));
+    t_sample *wind = malloc((size_t)n * sizeof(*wind));
     if (!ring || !wind) {
         free(ring);
         free(wind);
@@ -224,29 +198,30 @@ static void vbfreeze_clear(t_xvb_freeze_class *x) {
 }
 
 // ─────────────────────────────────────
-/* Worker thread: only private buffers, FFTW and atomic completion flag. */
+/* Worker thread: only private buffers and atomic completion flag.
+   Pd's packed real FFT stores Re[k] at k and -Im[k] at N-k. */
 static void *do_freeze(void *arg) {
     t_xvb_freeze_class *x = (t_xvb_freeze_class *)arg;
     int n = x->n;
-    int last = (n - 1) / 2;
-    fftwf_complex *spec = x->spec;
+    t_sample *fft = x->fft;
 
-    fftwf_execute(x->pIN);
-    for (int i = 1; i <= last; ++i) {
-        float re = spec[i][0], im = spec[i][1];
-        float mag = sqrtf(re * re + im * im);
+    for (int i = 1; i < n / 2; ++i) {
+        t_sample re = fft[i];
+        t_sample im = -fft[n - i];
+        t_sample mag = (t_sample)sqrt((double)re * re + (double)im * im);
         float rnd = getRand(x) * MY_PI;
+
         if (mag < x->job_thresh) {
             mag = 0;
         }
-        spec[i][0] = mag * fastCosine(rnd);
-        spec[i][1] = mag * fastSine(rnd);
+        fft[i] = mag * fastCosine(rnd);
+        fft[n - i] = -mag * fastSine(rnd);
     }
-    spec[0][0] = spec[0][1] = 0;
-    if (!(n & 1)) {
-        spec[n / 2][0] = spec[n / 2][1] = 0;
-    }
-    fftwf_execute(x->pOUT);
+
+    /* DC and Nyquist must be purely real; remove both as before. */
+    fft[0] = 0;
+    fft[n / 2] = 0;
+
     atomic_store_explicit(&x->done, 1, memory_order_release);
     return NULL;
 }
@@ -262,15 +237,18 @@ static void output_info(t_xvb_freeze_class *x) {
     }
     pthread_join(x->thread, NULL);
 
+    /* Pd's inverse real FFT is unnormalized and operates in place. */
+    mayer_realifft(x->n, x->fft);
+
     int frames;
     t_word *vec;
     t_garray *a = get_array(x, x->job_bufname, &frames, &vec);
     int n = x->n;
     if (a) {
         int count = frames < n ? frames : n;
-        float scale = 1.f / n;
+        t_sample scale = (t_sample)1 / n;
         for (int i = 0; i < count; ++i) {
-            vec[i].w_float = vec[i].w_float * x->job_bgain + x->out[i] * scale * x->job_fgain;
+            vec[i].w_float = vec[i].w_float * x->job_bgain + x->fft[i] * scale * x->job_fgain;
         }
         garray_redraw(a);
     }
@@ -285,6 +263,9 @@ static void output_info(t_xvb_freeze_class *x) {
 
 // ─────────────────────────────────────
 static void start_thread(t_xvb_freeze_class *x) {
+    /* Transform on Pd's scheduler, not on the worker. */
+    mayer_realfft(x->n, x->fft);
+
     x->job_bufname = x->bufname;
     x->job_thresh = x->thresh;
     x->job_bgain = x->bgain;
@@ -314,10 +295,10 @@ static void vbfreeze_bang(t_xvb_freeze_class *x) {
     if (!allocMem(x, frames)) {
         return;
     }
-    memset(x->in, 0, (size_t)x->n * sizeof(*x->in));
+    memset(x->fft, 0, (size_t)x->n * sizeof(*x->fft));
     int index = x->index;
     for (int i = 0; i < x->nrec; ++i) {
-        x->in[i] = x->wind[i] * x->ringbuf[index];
+        x->fft[i] = x->wind[i] * x->ringbuf[index];
         if (++index == x->nrec) {
             index = 0;
         }
@@ -340,10 +321,10 @@ static void vbfreeze_freezeBuf(t_xvb_freeze_class *x) {
     if (!allocMem(x, frames)) {
         return;
     }
-    memset(x->in, 0, (size_t)x->n * sizeof(*x->in));
+    memset(x->fft, 0, (size_t)x->n * sizeof(*x->fft));
     int count = frames < x->n ? frames : x->n;
     for (int i = 0; i < count; ++i) {
-        x->in[i] = vec[i].w_float;
+        x->fft[i] = vec[i].w_float;
     }
     start_thread(x);
 }
@@ -355,7 +336,7 @@ static t_int *vbfreeze_perform(t_int *w) {
     int n = (int)w[3];
     int index = x->index;
     while (n--) {
-        x->ringbuf[index] = (float)*in++;
+        x->ringbuf[index] = *in++;
         if (++index == x->nrec) {
             index = 0;
         }
@@ -392,6 +373,11 @@ static void vbfreeze_free(t_xvb_freeze_class *x) {
 static void *vbfreeze_new(t_symbol *s, t_floatarg rec_ms) {
     t_xvb_freeze_class *x = (t_xvb_freeze_class *)pd_new(xvb_freeze_class);
     x->bufname = s;
+    x->clock = NULL;
+    x->fft = NULL;
+    x->ringbuf = x->wind = NULL;
+    x->n = x->nrec = x->index = x->busy = 0;
+    x->thresh = 0;
     x->rec_ms = isfinite(rec_ms) && rec_ms > 0 ? rec_ms : 250.;
     x->bgain = x->fgain = 1.f;
     x->rng = (uint32_t)(uintptr_t)x ^ UINT32_C(0x9e3779b9);
