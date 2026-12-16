@@ -14,7 +14,7 @@
 #X obj 290 190 samplerate~;
 #X obj 290 160 loadbang;
 #X obj 290 213 nbx 5 18 -1e999 1e999 0 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000 0 256;
-#X obj 347 159 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
+#X obj 364 160 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #X obj 6 213 t f f, f 18;
 #X obj 111 260 *, f 9;
 #X obj 111 283 /, f 20;

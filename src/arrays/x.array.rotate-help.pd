@@ -25,12 +25,12 @@
 #A width 2;
 #X coords 0 1 100 -1 130 50 1;
 #X restore 370 189 graph;
-#X obj 90 184 x.array.rotate rotation;
-#X obj 90 70 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
-#X obj 90 140 nbx 5 18 -1e999 1e999 0 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000 0 256;
-#X obj 90 117 expr random(-90 \, 90) * 0.01;
-#X obj 90 94 metro 50;
-#X obj 111 69 x.docs.step;
+#X obj 139 182 x.array.rotate rotation;
+#X obj 139 68 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
+#X obj 139 146 nbx 5 18 -1e999 1e999 0 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000 0 256;
+#X obj 139 123 expr random(-90 \, 90) * 0.01;
+#X obj 139 100 metro 50;
+#X obj 160 67 x.docs.step;
 #X obj 0 245 x.docs.seealso x.array.rotate;
 #N canvas 0 0 588 100 META 0;
 #X text 12 12 DESCRIPTION Shifts array values left and writes a list into the freed positions at the end., f 92;

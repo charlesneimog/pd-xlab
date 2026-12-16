@@ -7,7 +7,7 @@ static t_class *t_arraysum;
 class arraysum {
   public:
     t_object obj;
-    unsigned sumlast;
+    int sumlast;
     std::string arrayname;
     t_outlet *out;
 };
@@ -37,6 +37,14 @@ static void arraysum_sum(arraysum *x) {
 }
 
 // ─────────────────────────────────────
+static void arraysum_sum_float(arraysum *x, t_float f) {
+    t_float old = x->sumlast;
+    x->sumlast = f;
+    arraysum_sum(x);
+    x->sumlast = old;
+}
+
+// ─────────────────────────────────────
 static void *arraysum_new(t_symbol *s, t_float f) {
     arraysum *x = (arraysum *)pd_new(t_arraysum);
     x->arrayname = s->s_name;
@@ -51,4 +59,5 @@ extern "C" void setup_x0x2earray0x2esum(void) {
                            A_SYMBOL, A_FLOAT, 0);
 
     class_addbang(t_arraysum, (t_method)arraysum_sum);
+    class_addfloat(t_arraysum, (t_method)arraysum_sum_float);
 }

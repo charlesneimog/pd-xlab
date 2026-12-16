@@ -2851,7 +2851,7 @@
     },
     "x.array.rotate": {
         "category": "arrays",
-        "description": "Shifts array values left and writes a list into the freed positions at the end.",
+        "description": "Shifts array values left, discarding the first and appending the input value.",
         "status": "stable",
         "arguments": [
             {
@@ -4651,13 +4651,13 @@
     },
     "x.dddd2loris": {
         "category": "loris",
-        "description": "Converts a dddd partial analysis into a stream of Loris messages.",
+        "description": "Converts a dddd partial or PartialList into a stream of Loris messages.",
         "status": "experimental",
         "arguments": [],
         "inlets": [
             {
                 "type": "dddd/message",
-                "description": "A PartialList from x.loris2dddd or x.loris.partials, or playback controls."
+                "description": "A PartialList from x.loris2dddd or x.loris.partials, a single partial, or playback controls."
             }
         ],
         "outlets": [
@@ -4675,7 +4675,7 @@
                         "type": "dddd"
                     }
                 ],
-                "description": "Outputs the partials and their breakpoint data for objects such as x.loris.synth~."
+                "description": "Outputs the partials and their breakpoint data for x.loris.synth~ or either partial input of x.loris.morph."
             },
             "reload": {
                 "inlet": 1,
@@ -4687,7 +4687,7 @@
             "Each breakpoint is sent as time in seconds, frequency in Hz, amplitude, phase in radians, and bandwidth."
         ],
         "references": [],
-        "seealso": ["x.loris2dddd", "x.loris.analyzer", "x.loris.synth~", "x.loris.partials"]
+        "seealso": ["x.loris2dddd", "x.loris.analyzer", "x.loris.synth~", "x.loris.morph", "x.loris.partials"]
     },
     "x.loris.partials": {
         "category": "loris",
@@ -6940,9 +6940,32 @@
     },
     "x.convolve~": {
         "category": "spectral-processing",
-        "description": "Convolves two incoming signal blocks using FFT overlap-add.",
+        "description": "Applies time-varying convolution to two live signals with independent freeze controls.",
         "status": "experimental",
-        "arguments": [],
+        "arguments": [
+            {
+                "name": "partition_size",
+                "type": "float",
+                "optional": true,
+                "default": 64,
+                "min": 1,
+                "max": 2147483647,
+                "unit": "samples",
+                "range": "The FFT size, twice the effective partition size, must fit in a signed 32-bit integer.",
+                "description": "A one-sample partition selects direct convolution. Larger partitions use FFT overlap-add."
+            },
+            {
+                "name": "filter_size",
+                "type": "float",
+                "optional": true,
+                "default": 1024,
+                "min": 1,
+                "max": 2147483647,
+                "unit": "samples",
+                "range": "The effective size after rounding must fit in a signed 32-bit integer.",
+                "description": "Length of the stored history for each input."
+            }
+        ],
         "inlets": [
             {
                 "type": "signal",
@@ -6951,6 +6974,18 @@
             {
                 "type": "signal",
                 "description": "Second convolution input."
+            },
+            {
+                "type": "signal/float",
+                "description": "Controls updates to the first input history. A signal can switch updates for each sample.",
+                "default": 1,
+                "values": ["0 or less = hold stored samples", "greater than 0 = update"]
+            },
+            {
+                "type": "signal/float",
+                "description": "Controls updates to the second input history. A signal can switch updates for each sample.",
+                "default": 1,
+                "values": ["0 or less = hold stored samples", "greater than 0 = update"]
             }
         ],
         "outlets": [
@@ -6961,9 +6996,18 @@
         ],
         "methods": {},
         "technical_notes": [
-            "Both inputs are taken from the current DSP block. The overlap from each convolution carries into the next block."
+            "Fractional parts of sizes are discarded. The sizes are swapped if the partition exceeds the filter length. In FFT mode, both sizes are rounded to the nearest power of two, with ties rounded up.",
+            "Direct convolution adds no processing delay. FFT convolution adds one partition of delay. Partition boundaries are independent of Pd's DSP block size.",
+            "Freezing an input holds its stored samples while convolution continues. Both histories start at zero."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Øyvind Brandtsegg, Sigurd Saue, and Victor Lazzarini",
+                "year": 2018,
+                "title": "Live Convolution with Time-Varying Filters",
+                "doi": "10.3390/app8010103"
+            }
+        ],
         "seealso": [
             "x.pitchshift.formant~",
             "x.unmask~",
@@ -7612,33 +7656,93 @@
     },
     "x.loris.morph": {
         "category": "loris",
-        "description": "Morphs the partials of two Pd arrays and resynthesizes into a destination array.",
+        "description": "Channelizes, distills, and morphs Loris partials using a constant amount or linear envelope.",
         "status": "experimental",
         "arguments": [
             {
                 "name": "source",
                 "type": "symbol",
-                "description": "Optional source array."
+                "optional": true,
+                "description": "Source Pd array used when inlet 2 has no analysis."
             },
             {
                 "name": "target",
                 "type": "symbol",
-                "description": "Optional target array."
+                "optional": true,
+                "description": "Target Pd array used when inlet 3 has no analysis."
             },
             {
                 "name": "destination",
                 "type": "symbol",
-                "description": "Optional output array."
+                "optional": true,
+                "description": "Pd array for the rendered audio."
             }
         ],
         "inlets": [
             {
+                "type": "float/list/message",
+                "description": "A constant amount, an envelope as time/amount pairs, or a bang to render with the current setting. Also accepts preparation and synthesis controls."
+            },
+            {
                 "type": "message",
-                "description": "Array names and morph settings."
+                "description": "Source partial stream from x.dddd2loris or x.loris.analyzer. Stores the analysis on finish. Send clear to discard it."
+            },
+            {
+                "type": "message",
+                "description": "Target partial stream from x.dddd2loris or x.loris.analyzer. Stores the analysis on finish. Send clear to discard it."
             }
         ],
-        "outlets": [],
+        "outlets": [
+            {
+                "type": "message",
+                "description": "Morphed or distilled partial stream. Connect to x.loris.synth~ to hear it or x.loris2dddd to convert it to a PartialList."
+            }
+        ],
         "methods": {
+            "float": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "amount",
+                        "type": "float",
+                        "min": 0,
+                        "max": 1,
+                        "description": "0 selects the source and 1 selects the target."
+                    }
+                ],
+                "description": "Renders with one constant amount for frequency, amplitude, and bandwidth."
+            },
+            "envelope": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "time",
+                        "type": "float",
+                        "min": 0,
+                        "unit": "s",
+                        "description": "Time on the shared timeline after dilation."
+                    },
+                    {
+                        "name": "amount",
+                        "type": "float",
+                        "min": 0,
+                        "max": 1,
+                        "description": "0 selects the source and 1 selects the target."
+                    },
+                    {
+                        "name": "more time/amount pairs",
+                        "type": "list",
+                        "optional": true,
+                        "description": "Each time must be strictly greater than the previous time."
+                    }
+                ],
+                "description": "Renders using a shared linear envelope for frequency, amplitude, and bandwidth. Accepts the pairs as a bare list too. Holds the first and last amounts outside the envelope."
+            },
+            "bang": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Renders the stored inputs with the last amount or envelope. The initial amount is 0.5."
+            },
             "source": {
                 "inlet": 1,
                 "arguments": [
@@ -7647,7 +7751,7 @@
                         "type": "symbol"
                     }
                 ],
-                "description": "Sets the first input array."
+                "description": "Sets the source array used when inlet 2 has no analysis."
             },
             "target": {
                 "inlet": 1,
@@ -7657,17 +7761,115 @@
                         "type": "symbol"
                     }
                 ],
-                "description": "Sets the second input array."
+                "description": "Sets the target array used when inlet 3 has no analysis."
             },
             "destination": {
                 "inlet": 1,
                 "arguments": [
                     {
                         "name": "array",
-                        "type": "symbol"
+                        "type": "symbol",
+                        "optional": true
                     }
                 ],
-                "description": "Sets the output array."
+                "description": "Also renders the audio into this array. Send destination by itself to remove the array."
+            },
+            "channelize": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "input",
+                        "type": "symbol",
+                        "description": "source or target."
+                    },
+                    {
+                        "name": "minimum",
+                        "type": "float",
+                        "min": 1,
+                        "unit": "Hz",
+                        "optional": true,
+                        "description": "Use this frequency as a constant reference when maximum is omitted."
+                    },
+                    {
+                        "name": "maximum",
+                        "type": "float",
+                        "range": "at least the minimum",
+                        "unit": "Hz",
+                        "optional": true,
+                        "description": "An equal minimum and maximum selects a constant reference. Otherwise, Loris estimates F0 within these bounds."
+                    },
+                    {
+                        "name": "interval",
+                        "type": "float",
+                        "range": "greater than 0",
+                        "unit": "s",
+                        "default": 0.01,
+                        "optional": true,
+                        "description": "Time between F0 estimates."
+                    }
+                ],
+                "description": "Sets the reference for harmonic channelization before distilling or morphing. Send just the input name to restore automatic channelization of unlabeled inputs over 40 to 2000 Hz."
+            },
+            "distill": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "input",
+                        "type": "symbol",
+                        "description": "source or target."
+                    }
+                ],
+                "description": "Outputs one input after channelization and distillation, before pitch shifting and time alignment."
+            },
+            "shiftpitch": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "input",
+                        "type": "symbol",
+                        "description": "source or target."
+                    },
+                    {
+                        "name": "cents",
+                        "type": "float",
+                        "range": "finite values with a representable positive frequency ratio",
+                        "unit": "cents",
+                        "default": 0,
+                        "description": "A negative amount lowers pitch. Send 0 to reset the shift."
+                    }
+                ],
+                "description": "Sets a constant pitch shift to apply after channelization and distillation."
+            },
+            "dilate": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "input",
+                        "type": "symbol",
+                        "description": "source or target."
+                    },
+                    {
+                        "name": "original time",
+                        "type": "float",
+                        "min": 0,
+                        "unit": "s",
+                        "optional": true
+                    },
+                    {
+                        "name": "aligned time",
+                        "type": "float",
+                        "min": 0,
+                        "unit": "s",
+                        "optional": true
+                    },
+                    {
+                        "name": "more original/aligned pairs",
+                        "type": "list",
+                        "optional": true,
+                        "description": "The original times and the aligned times must each strictly increase."
+                    }
+                ],
+                "description": "Sets Loris time alignment for one input before morphing. Send just the input name to reset the alignment."
             },
             "morph": {
                 "inlet": 1,
@@ -7695,6 +7897,16 @@
                 ],
                 "description": "Starts an asynchronous morph. Send one amount to use it for frequency, amplitude, and bandwidth, or send three separate amounts."
             },
+            "synthesize": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "array",
+                        "type": "symbol"
+                    }
+                ],
+                "description": "Renders the most recent completed morph into the named Pd array at the configured sample rate."
+            },
             "samplerate": {
                 "inlet": 1,
                 "arguments": [
@@ -7705,7 +7917,7 @@
                         "unit": "Hz"
                     }
                 ],
-                "description": "Sets the analysis and synthesis sample rate."
+                "description": "Sets the sample rate for analyzing or rendering Pd arrays."
             },
             "resolution": {
                 "inlet": 1,
@@ -7717,12 +7929,18 @@
                         "unit": "Hz"
                     }
                 ],
-                "description": "Sets the Loris frequency resolution."
+                "description": "Sets the frequency resolution when analyzing Pd arrays."
             }
         },
-        "technical_notes": ["Processing runs asynchronously and writes the result into the destination array."],
+        "technical_notes": [
+            "Send both analyses to inlets 2 and 3 before sending a number or envelope to inlet 1. Processing runs asynchronously.",
+            "For a morph from source to target between 0.6 and 2 seconds, send 0.6 0 2 1 to inlet 1.",
+            "Loris estimates F0 and uses it as channel 1, then distills each harmonic channel to one partial. An input with explicit labels uses those labels unless you set a channelization reference. Partials without a correspondence crossfade in amplitude.",
+            "The morph runs after distillation, pitch shifting, and time alignment. The clarinet-to-flute example uses channelize source 350 450 0.01, channelize target 250 320 0.01, shiftpitch source -600, dilate source 0.2 0.3 1 1.2, and dilate target 0.4 0.3 1 1.2."
+        ],
         "references": [],
         "seealso": [
+            "x.dddd2loris",
             "x.loris.dilate",
             "x.loris.analyzer",
             "x.loris.synth~",

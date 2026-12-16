@@ -14,6 +14,7 @@ class arrayrotate {
     std::string arrayname;
 };
 
+// ─────────────────────────────────────
 static void arrayrotate_redraw(arrayrotate *x, t_float f) {
     x->redrawat = f;
     return;
@@ -47,7 +48,6 @@ static void arrayrotate_rotate(arrayrotate *x, t_symbol *s, int argc, t_atom *ar
         inBuffer.push_back(vec[i].w_float);
     }
     std::rotate(inBuffer.begin(), inBuffer.begin() + argc, inBuffer.end());
-
     for (int i = 0; i < vecsize; i++) {
         vec[i].w_float = inBuffer[i];
     }
