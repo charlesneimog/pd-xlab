@@ -7023,6 +7023,119 @@
             "x.elements~"
         ]
     },
+    "x.pvoc.freeze~": {
+        "category": "spectral-processing",
+        "description": "Freezes a live audio snapshot using a phase-locked phase vocoder.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "fft_size",
+                "type": "float",
+                "optional": true,
+                "default": 4096,
+                "min": 64,
+                "max": 32768,
+                "unit": "samples",
+                "description": "Power-of-two Hann analysis frame size."
+            },
+            {
+                "name": "overlap",
+                "type": "float",
+                "optional": true,
+                "default": 4,
+                "min": 2,
+                "range": "Power of two from 2 through the FFT size",
+                "description": "The hop is the FFT size divided by the overlap."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "signal/message",
+                "description": "Mono audio to record and messages to control the freeze."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "signal",
+                "description": "Mono frozen audio. The outlet is silent while the freeze is inactive."
+            }
+        ],
+        "methods": {
+            "freeze": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "float",
+                        "values": ["0 = release", "1 = capture and sustain"]
+                    }
+                ],
+                "description": "Captures the latest input or releases the current freeze. An early capture request waits for one frame plus one hop of recorded audio."
+            },
+            "lock": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "enabled",
+                        "type": "float",
+                        "default": 1,
+                        "values": ["0 = independent bin phases", "1 = neighboring-bin phase locking"]
+                    }
+                ],
+                "description": "Controls phase locking for subsequent synthesis frames."
+            },
+            "fade": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "duration",
+                        "type": "float",
+                        "default": 20,
+                        "min": 0,
+                        "unit": "milliseconds",
+                        "range": "Finite duration, limited to 2147483647 samples at the current sample rate"
+                    }
+                ],
+                "description": "Sets the length of subsequent fade-ins and fade-outs. The duration rounds up to a whole number of samples. Zero switches the gain immediately."
+            },
+            "clear": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Erases the recording history, cancels pending capture, and silences the output immediately."
+            }
+        },
+        "technical_notes": [
+            "The object caches two Hann-windowed spectra one hop apart. Each new synthesis frame propagates the phases and contributes to normalized overlap-add. The recording buffer continues to update during a freeze.",
+            "Capturing again during an active freeze blends the previous overlap with the newly captured frames.",
+            "Puckette-style neighboring-bin phase locking sums complex phase corrections from each bin and its immediate neighbors. Laroche–Dolson identity phase locking detects spectral peaks and preserves the analysis phase offsets of bins assigned to each peak."
+        ],
+        "references": [
+            {
+                "authors": "Victor Lazzarini",
+                "title": "Csound mincer",
+                "description": "Original phase propagation in OOps/pvlock.c.",
+                "url": "https://csound.com/docs/manual/mincer.html"
+            },
+            {
+                "authors": "Paul Batchelor",
+                "title": "Soundpipe mincer port",
+                "url": "https://github.com/PaulBatchelor/Soundpipe/blob/master/modules/mincer.c"
+            },
+            {
+                "authors": "Miller Puckette",
+                "year": 1995,
+                "title": "Phase-locked Vocoder",
+                "url": "https://msp.ucsd.edu/Publications/mohonk95.pdf"
+            },
+            {
+                "authors": "Jean Laroche and Mark Dolson",
+                "year": 1999,
+                "title": "Improved Phase Vocoder Time-Scale Modification of Audio",
+                "doi": "10.1109/89.759041"
+            }
+        ],
+        "seealso": ["x.loris.freeze~", "x.pitchshift.stretch~", "x.pitchshift.formant~", "x.convolve~"]
+    },
     "x.loris.freeze~": {
         "category": "spectral-processing",
         "description": "Freezes audio by resynthesizing partials analyzed with Loris.",

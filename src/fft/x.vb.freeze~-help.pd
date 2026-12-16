@@ -26,7 +26,7 @@
 #X restore 2 68 pd META;
 #X obj 116 96 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #X obj 116 160 x.vb.freeze~ frozen 250;
-#X obj 262 160 array define frozen 48000;
+#X obj 308 160 array define frozen 48000;
 #X obj 145 97 adc~ 1;
 #X obj 145 120 *~ 4;
 #X obj 237 210 tabplay~ frozen;

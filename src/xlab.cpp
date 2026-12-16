@@ -292,9 +292,7 @@ extern "C" void xlab_setup() {
     xlab_load_dependency(canvas, "py4pd");
     xlab_load_dependency(canvas, "x.autofit");
     xlab_load_dependency(canvas, "x.luaconf");
-    post("[xlab] version %d.%d.%d built on %s %s", XLAB_VERSION_MAJOR, XLAB_VERSION_MINOR,
-         XLAB_VERSION_PATCH, __DATE__, __TIME__);
-
+    xlab_load_dependency(canvas, "p2p");
     post("[xlab] version %d.%d.%d built on %s %s", XLAB_VERSION_MAJOR, XLAB_VERSION_MINOR,
          XLAB_VERSION_PATCH, __DATE__, __TIME__);
 }

@@ -62,6 +62,37 @@ else()
 
         set(OPENBLAS_HEADER_PATH "${CMAKE_BINARY_DIR}/generated" "${CMAKE_BINARY_DIR}")
         set(OPENBLAS_LIBRARY openblas)
+
+        function(disable_warnings directory)
+            get_property(
+                targets
+                DIRECTORY "${directory}"
+                PROPERTY BUILDSYSTEM_TARGETS)
+
+            foreach(target IN LISTS targets)
+                get_target_property(type ${target} TYPE)
+
+                if(NOT type MATCHES "INTERFACE_LIBRARY|UTILITY")
+                    if(MSVC)
+                        target_compile_options(${target} PRIVATE /w)
+                    else()
+                        target_compile_options(${target} PRIVATE -w)
+                    endif()
+                endif()
+            endforeach()
+
+            get_property(
+                subdirs
+                DIRECTORY "${directory}"
+                PROPERTY SUBDIRECTORIES)
+
+            foreach(subdir IN LISTS subdirs)
+                disable_warnings("${subdir}")
+            endforeach()
+        endfunction()
+
+        disable_warnings("${OpenBLAS_SOURCE_DIR}")
+
     endif()
 endif()
 
@@ -85,6 +116,10 @@ cpmaddpackage(
     OPTIONS
     "SAF_BUILD_TESTS OFF"
     "SAF_BUILD_EXAMPLES ON")
+
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(saf PRIVATE -Wno-calloc-transposed-args -Wno-maybe-uninitialized)
+endif()
 
 find_package(Threads REQUIRED)
 

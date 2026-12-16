@@ -25,8 +25,10 @@ function b_partials:in_1_dddd(atoms)
 	local ok, dddd = pcall(bhack.dddd.new_from_atoms, bhack.dddd, self, atoms)
 	local data = ok and dddd and dddd:get_table()
 	local partials = type(data) == "table" and (data.partials or data)
-	if type(partials) ~= "table" or (#partials == 0 and next(partials) ~= nil) then
-		return self:error("[x.dddd2loris] Expected a dddd PartialList")
+	if type(partials) == "table" and type(partials.breakpoints) == "table" then
+		partials = { partials }
+	elseif type(partials) ~= "table" or (#partials == 0 and next(partials) ~= nil) then
+		return self:error("[x.dddd2loris] Expected a dddd partial or PartialList")
 	end
 
 	stream.send(self, 1, partials, data._playback)
