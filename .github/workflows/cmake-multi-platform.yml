@@ -30,6 +30,7 @@ jobs:
               run: |
                   brew install pd
                   brew install boost
+                  brew install meson
             - name: Build
               run: |
                   cmake . -B build -DPD_OUTPUT_PATH="${{ github.workspace }}/xlab" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DPD_FLOATSIZE=${{ matrix.precision }} -DPYVERSION=${{env.PYVERSION}}
@@ -61,6 +62,7 @@ jobs:
                   sudo add-apt-repository ppa:pure-data/pure-data -y
                   sudo apt install puredata -y
                   sudo apt install libpipewire-0.3-dev -y
+                  sudo apt install -y meson ninja-build
                   sudo apt install libfreetype6-dev libx11-dev libxext-dev libxinerama-dev libxcursor-dev libxrandr-dev libxcomposite-dev libglib2.0-dev libgtk-3-dev libasound2-dev libpulse-dev libcurl4-openssl-dev libssl-dev libfftw3-dev libsndfile1-dev libsqlite3-dev libz-dev libboost-dev -y
             - name: Install compiler
               id: compiler
@@ -119,7 +121,8 @@ jobs:
               uses: msys2/setup-msys2@v2
               with:
                   msystem: mingw64
-                  install: make mingw-w64-x86_64-gcc mingw64/mingw-w64-x86_64-cmake mingw-w64-x86_64-gcc-fortran mingw-w64-x86_64-boost
+                  install: make mingw-w64-x86_64-gcc mingw64/mingw-w64-x86_64-cmake mingw-w64-x86_64-gcc-fortran mingw-w64-x86_64-boost mingw-w64-x86_64-meson mingw-w64-x86_64-ninja mingw-w64-x86_64-make
+
                   update: false
             - name: Download Pure Data Float 32
               if: matrix.precision == '32'
