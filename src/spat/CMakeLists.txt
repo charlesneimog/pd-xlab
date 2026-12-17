@@ -2,8 +2,13 @@
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(SAF_BUILD_TESTS OFF)
+
+foreach(target fftw3 fftw3f)
+    target_include_directories(${target} INTERFACE "$<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/fftw-3.3.10/api>")
+endforeach()
+
 if(APPLE)
-    set(SAF_PERFORMANCE_LIB SAF_USE_APPLE_ACCELERATE_ILP64)
+    set(SAF_PERFORMANCE_LIB SAF_USE_APPLE_ACCELERATE_LP64)
 else()
     set(SAF_PERFORMANCE_LIB SAF_USE_OPEN_BLAS_AND_LAPACKE)
     cpmaddpackage(
@@ -26,6 +31,8 @@ else()
         set(OPENBLAS_HEADER_PATH "${CMAKE_CURRENT_BINARY_DIR}" "${OpenBLAS_SOURCE_DIR}/lapack-netlib/CBLAS/include")
         file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cblas_mangling.h" "")
         set(OPENBLAS_LIBRARY "${CMAKE_CURRENT_BINARY_DIR}/libopenblas.a")
+        set(LAPACKE_LIBRARY "${CMAKE_CURRENT_BINARY_DIR}/libopenblas.a")
+
         file(
             DOWNLOAD
             "https://raw.githubusercontent.com/charlesneimog/pd4web/5f0c862d0555d712bd4ff1ef6b446219abc9a9f2/Resources/Wasm/libopenblas.a"
@@ -62,6 +69,7 @@ else()
 
         set(OPENBLAS_HEADER_PATH "${CMAKE_BINARY_DIR}/generated" "${CMAKE_BINARY_DIR}")
         set(OPENBLAS_LIBRARY openblas)
+        set(LAPACKE_LIBRARY openblas)
 
         function(disable_warnings directory)
             get_property(

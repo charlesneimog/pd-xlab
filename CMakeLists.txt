@@ -282,6 +282,7 @@ pd_add_external(x.rev.gverb~ "${NW_GVERB_SOURCES}" TARGET x.rev.gverb_tilde)
 cpmaddpackage("gh:schellingb/TinySoundFont#main")
 pd_add_external(x.soundfont~ "${CMAKE_CURRENT_SOURCE_DIR}/src/synth/x.soundfont~.cpp")
 target_include_directories(x.soundfont_tilde PRIVATE ${TinySoundFont_SOURCE_DIR}/)
+target_compile_features(x.soundfont_tilde PRIVATE cxx_std_17)
 
 # Single objects maintained as part of xlab.
 if(NOT EMSCRIPTEN)

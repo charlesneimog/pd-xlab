@@ -62,6 +62,7 @@ jobs:
                   sudo add-apt-repository ppa:pure-data/pure-data -y
                   sudo apt install puredata -y
                   sudo apt install libpipewire-0.3-dev -y
+                  sudo apt-get install -y libva-dev libdrm-dev
                   python -m pip install --upgrade "meson>=1.4" ninja
                   sudo apt install libfreetype6-dev libx11-dev libxext-dev libxinerama-dev libxcursor-dev libxrandr-dev libxcomposite-dev libglib2.0-dev libgtk-3-dev libasound2-dev libpulse-dev libcurl4-openssl-dev libssl-dev libfftw3-dev libsndfile1-dev libsqlite3-dev libz-dev libboost-dev -y
             - name: Install compiler
@@ -121,7 +122,7 @@ jobs:
               uses: msys2/setup-msys2@v2
               with:
                   msystem: mingw64
-                  install: make mingw-w64-x86_64-gcc mingw64/mingw-w64-x86_64-cmake mingw-w64-x86_64-gcc-fortran mingw-w64-x86_64-boost mingw-w64-x86_64-meson mingw-w64-x86_64-ninja mingw-w64-x86_64-make
+                  install: make mingw-w64-x86_64-gcc mingw64/mingw-w64-x86_64-cmake mingw-w64-x86_64-gcc-fortran mingw-w64-x86_64-boost mingw-w64-x86_64-meson mingw-w64-x86_64-ninja mingw-w64-x86_64-make           perl
 
                   update: false
             - name: Download Pure Data Float 32
@@ -165,6 +166,7 @@ jobs:
                     -DPD_OUTPUT_PATH="$PD_OUT" \
                     -DCMAKE_BUILD_TYPE=Release \
                     -DPYVERSION=${{ env.PYVERSION }} \
+                    -DOPENSSL_CONFIGURE_TOOL="$(cygpath -m /usr/bin/perl.exe)" \
                     -DTARGET=CORE2 \
                     "${pd_paths[@]}"
                   cmake --build build --parallel
