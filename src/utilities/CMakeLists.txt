@@ -8,4 +8,5 @@ pd_add_external(x.message-delay x.message-delay.c)
 pd_add_external(x.ms2samp x.ms2samp.c)
 pd_add_external(x.record.infinite~ x.record.infinite~.cpp)
 pd_add_external(x.samp2ms x.samp2ms.c)
-pd_add_external(x.process x.process.cpp)
+
+# PD pd_add_external(x.process x.process.cpp)

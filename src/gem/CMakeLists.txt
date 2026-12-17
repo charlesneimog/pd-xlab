@@ -194,6 +194,11 @@ endif()
 
 separate_arguments(GSTREAMER_LDFLAGS NATIVE_COMMAND "${GSTREAMER_LDFLAGS}")
 
+if(APPLE)
+    # Keep each framework name with its linker flag so CMake passes them together.
+    string(REGEX REPLACE "(^|;)-framework;([^;]+)" "\\1-Wl,-framework,\\2" GSTREAMER_LDFLAGS "${GSTREAMER_LDFLAGS}")
+endif()
+
 # ─────────────────────────────────────
 # Resolve locally installed static archives
 set(GSTREAMER_LINK_LIBRARIES)
