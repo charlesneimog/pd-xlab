@@ -1,4 +1,3 @@
-#include <filesystem>
 #include <string>
 
 #include <m_pd.h>
@@ -12,8 +11,6 @@
 #include <AmbisonicDecoder.h>
 #include <AmbisonicEncoderDist.h>
 #include <BFormat.h>
-
-namespace fs = std::filesystem;
 
 using spaudio::AmbisonicAllRAD;
 using spaudio::AmbisonicBinauralizer;
@@ -240,6 +237,16 @@ static bool ambi_speakerconfig(ambi_tilde *x) {
 }
 
 // ─────────────────────────────────────
+static bool ambi_hrtf_readable(const std::string &path) {
+    FILE *file = sys_fopen(path.c_str(), "rb");
+    if (!file) {
+        return false;
+    }
+    sys_fclose(file);
+    return true;
+}
+
+// ─────────────────────────────────────
 static void ambi_binauralconfig(ambi_tilde *x, t_symbol *s, int argc,
                                 t_atom *argv) {
     if (argc == 2) {
@@ -268,7 +275,7 @@ static void ambi_binauralconfig(ambi_tilde *x, t_symbol *s, int argc,
             }
             std::string file =
                 x->patchDir + "/" + atom_getsymbol(argv + 2)->s_name;
-            if (fs::exists(file)) {
+            if (ambi_hrtf_readable(file)) {
                 x->hrtfPath = file;
             } else {
                 pd_error(x, "[x.ambisonics~]: HRTF file not found");
@@ -652,7 +659,7 @@ static void *ambi_new(t_symbol *s, int argc, t_atom *argv) {
     x->hrtfPath = x->exterDir + "/nh906.sofa";
 
     // Check if the file exists
-    if (!fs::exists(x->hrtfPath)) {
+    if (!ambi_hrtf_readable(x->hrtfPath)) {
         pd_error(x, "[x.ambisonics~]: Default HRTF not file found: %s",
                  x->hrtfPath.c_str());
     }

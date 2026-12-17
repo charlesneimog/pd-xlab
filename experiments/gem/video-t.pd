@@ -1,0 +1,16 @@
+#N canvas 0 0 548 228 12;
+#X declare -lib Gem -lib xlab;
+#X obj 14 86 gemwin;
+#X obj 14 56 r gemwin;
+#X obj 14 23 declare -lib Gem -lib xlab;
+#X obj 297 16 gemhead 20;
+#X obj 297 92 pix_texture;
+#X obj 297 164 rectangle 4 2;
+#X obj 131 138 loadbang;
+#X msg 131 163 \; pd dsp 1;
+#X obj 297 54 pix_share_read B 1920 1080 RGBA;
+#X connect 1 0 0 0;
+#X connect 3 0 8 0;
+#X connect 4 0 5 0;
+#X connect 6 0 7 0;
+#X connect 8 0 4 0;
