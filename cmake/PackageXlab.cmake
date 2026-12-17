@@ -71,5 +71,8 @@ add_dependencies(
 if(NOT EMSCRIPTEN)
     add_dependencies(edit_files x.ambisonics_tilde py4pd lua)
 endif()
+if(TARGET x.process_tilde)
+    add_dependencies(edit_files x.process_tilde)
+endif()
 
 add_dependencies(xlab edit_files x.autofit)

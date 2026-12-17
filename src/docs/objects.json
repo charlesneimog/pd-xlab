@@ -10450,6 +10450,68 @@
             "x.pitchshift.formant~"
         ]
     },
+    "x.process~": {
+        "category": "utilities",
+        "description": "Runs a patch in a private Pd instance with one signal input and one signal output.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "patch",
+                "type": "symbol",
+                "optional": true,
+                "description": "Patch to open when the object is created."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "signal",
+                "description": "Audio for the embedded patch's adc~ 1. Also accepts open, close, and send messages."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "signal",
+                "description": "Audio from the embedded patch's dac~ 1. Host blocks that do not align with libpd's 64-sample blocks add 64 samples of latency."
+            }
+        ],
+        "methods": {
+            "open": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "patch",
+                        "type": "symbol"
+                    }
+                ],
+                "description": "Resolves the patch through the host canvas and opens it in the private instance. The private instance inherits the host canvas's current search paths and can load Pd abstractions. It uses its own built-in Pd classes."
+            },
+            "close": {
+                "inlet": 1,
+                "description": "Closes the embedded patch."
+            },
+            "send": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "receiver",
+                        "type": "symbol"
+                    },
+                    {
+                        "name": "selector",
+                        "type": "symbol",
+                        "optional": true
+                    },
+                    {
+                        "name": "arguments",
+                        "type": "list",
+                        "optional": true,
+                        "description": "Zero or more floats and symbols. The receiver determines the supported values."
+                    }
+                ],
+                "description": "Sends a message to a receiver in the private instance. A receiver alone gets a bang. When the selector is omitted, one float is sent as a float and a sequence beginning with a float is sent as a list."
+            }
+        }
+    },
     "x.play.file~": {
         "category": "sampling",
         "description": "Loads and plays multichannel audio files, with an option to copy the decoded samples to a Pd array.",
