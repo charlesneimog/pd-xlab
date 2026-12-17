@@ -118,6 +118,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     list(APPEND GSTREAMER_OPTIONS -Dgst-plugins-bad:va=enabled)
 endif()
 
+if(MINGW)
+    # auto_features=disabled also disables glib-networking's automatic TLS backends.
+    list(APPEND GSTREAMER_OPTIONS -Dglib-networking:gnutls=enabled)
+endif()
+
 # ─────────────────────────────────────
 # Build static GStreamer
 if(NOT EXISTS "${GSTREAMER_PKGCONFIG_DIR}/gstreamer-full-1.0.pc")

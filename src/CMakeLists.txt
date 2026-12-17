@@ -28,7 +28,6 @@ add_subdirectory(gem)
 include("${xlab_SOURCE_DIR}/cmake/ExternalPackages.cmake")
 if(NOT EMSCRIPTEN)
     add_subdirectory(lua)
-
     # Rebuild startup libraries when their package copies are missing.
     set_target_properties(xlab x.autofit lua py4pd PROPERTIES LIBRARY_OUTPUT_DIRECTORY "$<1:${PD_OUTPUT_PATH}>"
                                                               RUNTIME_OUTPUT_DIRECTORY "$<1:${PD_OUTPUT_PATH}>")
