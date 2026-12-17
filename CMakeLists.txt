@@ -102,7 +102,13 @@ get_property(
     PROPERTY BUILDSYSTEM_TARGETS)
 
 set_target_properties(fftw3 fftw3f PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR} POSITION_INDEPENDENT_CODE ON)
-include_directories("${CMAKE_BINARY_DIR}/fftw-3.3.10/api/")
+
+# Publish only fftw3.h so FFTW's private api.h cannot shadow Opus's API.h.
+set(FFTW3_PUBLIC_INCLUDE_DIR "${CMAKE_BINARY_DIR}/fftw-3.3.10-include")
+configure_file("${CMAKE_BINARY_DIR}/fftw-3.3.10/api/fftw3.h" "${FFTW3_PUBLIC_INCLUDE_DIR}/fftw3.h" COPYONLY)
+foreach(target fftw3 fftw3f)
+    target_include_directories(${target} INTERFACE "$<BUILD_INTERFACE:${FFTW3_PUBLIC_INCLUDE_DIR}>")
+endforeach()
 
 # ╭──────────────────────────────────────╮
 # │                Files                 │
@@ -249,7 +255,6 @@ set_target_properties(
     PROPERTIES POSITION_INDEPENDENT_CODE ON
                CXX_STANDARD_REQUIRED ON
                CXX_EXTENSIONS OFF)
-target_include_directories(loris PRIVATE ${CMAKE_BINARY_DIR}/fftw-3.3.10/api)
 set_target_properties(
     loris
     PROPERTIES CXX_STANDARD 98

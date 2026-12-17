@@ -3,9 +3,8 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(SAF_BUILD_TESTS OFF)
 
-foreach(target fftw3 fftw3f)
-    target_include_directories(${target} INTERFACE "$<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/fftw-3.3.10/api>")
-endforeach()
+# Reuse the bundled single-precision library if SAF's FFTW backend is enabled.
+set(FFTW_LIBRARY fftw3f)
 
 if(APPLE)
     set(SAF_PERFORMANCE_LIB SAF_USE_APPLE_ACCELERATE_LP64)
