@@ -1,6 +1,16 @@
+if(IAMCHARLES)
+    set(pdlua_SOURCE_DIR "${xlab_SOURCE_DIR}/../pd-lua")
+else()
+    cpmaddpackage(
+        NAME pdlua
+        GITHUB_REPOSITORY EL-LOCUS-SOLUS/pd-lua
+        GIT_TAG main
+        DOWNLOAD_ONLY YES)
+endif()
+
 # Upstream's CMake build always builds both Lua and LuaJIT. Use only its
 # regular-Lua wrapper, which includes the bundled interpreter and Lua headers.
-set(PDLUA_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/pdlua-nojit")
+set(PDLUA_BUILD_DIR "${CMAKE_BINARY_DIR}/pdlua-nojit")
 file(MAKE_DIRECTORY "${PDLUA_BUILD_DIR}/luas")
 configure_file("${pdlua_SOURCE_DIR}/luas/lua.c" "${PDLUA_BUILD_DIR}/luas/lua.c" COPYONLY)
 
