@@ -94,11 +94,17 @@ static void kl_bang(kl *x) {
 }
 
 // ─────────────────────────────────────
-static void kl_setbeta(kl *x, t_floatarg f) { x->Beta = f; }
+static void kl_setbeta(kl *x, t_floatarg f) {
+    x->Beta = f;
+}
 // ─────────────────────────────────────
-static void kl_expo(kl *x, t_floatarg f) { x->Exp = f; }
+static void kl_expo(kl *x, t_floatarg f) {
+    x->Exp = f;
+}
 // ─────────────────────────────────────
-static void kl_tick(kl *x) { outlet_float(x->Out, x->Diversity); }
+static void kl_tick(kl *x) {
+    outlet_float(x->Out, x->Diversity);
+}
 // ─────────────────────────────────────
 static void kl_norm(kl *x, t_floatarg f) {
     if (f == 1) {
@@ -206,8 +212,8 @@ static void *kl_free(kl *x) {
 
 // ─────────────────────────────────────
 extern "C" void setup_x0x2edivergence0x2ekl(void) {
-    neimog_kl =
-        class_new(gensym("x.divergence.kl"), (t_newmethod)kl_new, (t_method)kl_free, sizeof(kl), 0, A_GIMME, 0);
+    neimog_kl = class_new(gensym("x.divergence.kl"), (t_newmethod)kl_new, (t_method)kl_free,
+                          sizeof(kl), 0, A_GIMME, 0);
     class_addcreator((t_newmethod)kl_new, gensym("x.divergence.kl~"), A_GIMME, 0);
     CLASS_MAINSIGNALIN(neimog_kl, kl, Sample);
     class_addmethod(neimog_kl, (t_method)kl_dsp, gensym("dsp"), A_CANT, 0);

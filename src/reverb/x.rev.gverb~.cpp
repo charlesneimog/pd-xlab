@@ -154,10 +154,10 @@ static t_int *gverb_perform(t_int *w) {
         lastout_L = val_wet1;
         lastout_R = val_wet2;
 
-        *out_wet1 = (t_sample)(1.2 * x9R - 0.6 * x12R + 0.6 * x13R - 0.6 * x9L -
-                               0.6 * x12L - 0.6 * x13L);
-        *out_wet2 = (t_sample)(1.2 * x9L - 0.6 * x12L + 0.6 * x13L - 0.6 * x9R -
-                               0.6 * x12R - 0.6 * x13R);
+        *out_wet1 =
+            (t_sample)(1.2 * x9R - 0.6 * x12R + 0.6 * x13R - 0.6 * x9L - 0.6 * x12L - 0.6 * x13L);
+        *out_wet2 =
+            (t_sample)(1.2 * x9L - 0.6 * x12L + 0.6 * x13L - 0.6 * x9R - 0.6 * x12R - 0.6 * x13R);
 
         ++in_dry;
         ++in_decay;
@@ -350,4 +350,3 @@ extern "C" void setup_x0x2erev0x2egverb_tilde(void) {
     class_addfloat(gverb_class, gverb_float);
     class_addmethod(gverb_class, (t_method)gverb_getinfo, gensym("getinfo"), A_NULL);
 }
-

@@ -75,8 +75,6 @@ static t_class *grainer_tilde_class;
 // ─────────────────────────────────────
 // Macros
 /*conversions*/
-/*dB value from linear value*/
-#define LIN2dB(x) (double)(20. * log10(x))
 /*compute oscilator increment from frequency*/
 #define ITOF(frec, L, sr) frec *((t_float)L / (t_float)sr)
 /*compute an increment of s semitones*/
@@ -262,8 +260,9 @@ static t_float select_list_value(t_grainer_tilde *x, int what) {
     case CYC: {
         index = x->lsel[what].cont;
         x->lsel[what].cont += add;
-        if (x->lsel[what].cont == x->lsel[what].size)
+        if (x->lsel[what].cont == x->lsel[what].size) {
             x->lsel[what].cont = 0;
+        }
         break;
     }
     case SHU: {
@@ -283,15 +282,17 @@ static t_float select_list_value(t_grainer_tilde *x, int what) {
         }
         index = x->lsel[what].cont;
         x->lsel[what].cont += add;
-        if (x->lsel[what].cont == x->lsel[what].size)
+        if (x->lsel[what].cont == x->lsel[what].size) {
             x->lsel[what].cont = 0;
+        }
         break;
     }
     }
-    if (what != PSES)
+    if (what != PSES) {
         return (x->lsel[what].data[index]);
-    else
+    } else {
         return ((float)index);
+    }
 }
 // ─────────────────────────────────────
 static void set_selection_list(t_grainer_tilde *x, t_int argc, t_atom *argv, int what,
@@ -304,8 +305,9 @@ static void set_selection_list(t_grainer_tilde *x, t_int argc, t_atom *argv, int
         x->lsel[what].type = 0;
         x->lsel[what].size = 0;
         x->lsel[what].cont = 0;
-        if (x->post_ctrl)
+        if (x->post_ctrl) {
             post(" x.grain~: %s list unset", whats);
+        }
         return;
     }
 
@@ -319,18 +321,21 @@ static void set_selection_list(t_grainer_tilde *x, t_int argc, t_atom *argv, int
     } else {
         x->lsel[what].size = argc - 1;
         x->lsel[what].cont = 0;
-        if (strcmp(temp->s_name, "CYC") == 0)
+        if (strcmp(temp->s_name, "CYC") == 0) {
             x->lsel[what].type = CYC;
-        if (strcmp(temp->s_name, "SHU") == 0)
+        }
+        if (strcmp(temp->s_name, "SHU") == 0) {
             x->lsel[what].type = SHU;
+        }
     }
 
     // if the list is larger than MAX_TABLES (24 elements), then do extra memory allocation, if
     // needed
     if (x->lsel[what].size > MAX_AUDIO_TABLES) {
 
-        if (x->lsel[what].data)
+        if (x->lsel[what].data) {
             free(x->lsel[what].data);
+        }
         x->lsel[what].data = (t_float *)getbytes(sizeof(t_float) * x->lsel[what].size);
     }
     // load the data in the corresponding array
@@ -353,9 +358,10 @@ static void set_selection_list(t_grainer_tilde *x, t_int argc, t_atom *argv, int
         }
     }
 
-    if (x->post_ctrl)
+    if (x->post_ctrl) {
         post(" x.grain~: %s list set size=%d stype=(%d)", whats, x->lsel[what].size,
              x->lsel[what].type);
+    }
 
     return;
 }
@@ -463,10 +469,11 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
         }
         x->pause = i;
         if (x->post_ctrl) {
-            if (i)
+            if (i) {
                 post(" x.grain~: paused");
-            else
+            } else {
                 post(" x.grain~: resumed");
+            }
         }
         return;
     }
@@ -474,8 +481,9 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
     /*seed*/
     if (strcmp(string->s_name, "seed") == 0) {
         f = atom_getfloat(&argv[0]);
-        if (x->post_ctrl)
+        if (x->post_ctrl) {
             post(" x.grain~: seeding with %f", f);
+        }
         srand(f);
         return;
     }
@@ -547,8 +555,9 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
         }
         x->loop_type = (int)f;
         x->loop_direction = 0;
-        if (x->post_ctrl)
+        if (x->post_ctrl) {
             post(" x.grain~: loop type set to: %d", (int)f);
+        }
         return;
     }
     /*glissando added by Damián Anache, 06/01/2016*/
@@ -559,8 +568,9 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
             return;
         }
         x->gli = f;
-        if (x->post_ctrl)
+        if (x->post_ctrl) {
             post(" x.grain~: new glissandi multiplier: %f", f);
+        }
         return;
     }
     /*glissando random deviation added by Damián Anache, 06/01/2016*/
@@ -573,8 +583,9 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
             return;
         }
         x->glir = f;
-        if (x->post_ctrl)
+        if (x->post_ctrl) {
             post(" x.grain~: new glissandi random deviation: %f", f);
+        }
         return;
     }
     /*grain amp */
@@ -685,10 +696,11 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
             return;
         }
         x->post_ctrl = i;
-        if (i)
+        if (i) {
             post("x.grain~: console posts are enable");
-        else
+        } else {
             post("x.grain~: console posts are disable");
+        }
         return;
     }
 
@@ -700,8 +712,9 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
                  "default value (340 m/s)",
                  x->sound_speed, MIN_SOUND_SPEED);
             x->sound_speed = SOUND_SPEED;
-        } else
+        } else {
             post("x.grain~: sound speed changed, now is %f m/s", x->sound_speed);
+        }
         return;
     }
     /*distance exponent*/
@@ -711,8 +724,9 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
             post("x.grain~: illegal distance exponent requested (%f), using default value (1)",
                  x->dist_exp);
             x->dist_exp = 1.;
-        } else
+        } else {
             post("x.grain~: distance exponent changed, now is %f", x->dist_exp);
+        }
         return;
     }
     /*delay on-off*/
@@ -724,10 +738,11 @@ static void grainer_tilde_message(t_grainer_tilde *x, t_symbol *string, t_int ar
             return;
         }
         x->delflag = i;
-        if (i)
+        if (i) {
             post("x.grain~: distance delay simulation on");
-        else
+        } else {
             post("x.grain~: distance delay simulation off");
+        }
         return;
     }
 
@@ -767,9 +782,10 @@ static void grainer_tilde_tables(t_grainer_tilde *x, t_symbol *name, int which, 
         }
     }
     if (chflag && *table_count == MAX_AUDIO_TABLES) {
-        if (x->post_ctrl)
+        if (x->post_ctrl) {
             post(" x.grain~: maximal number of audio tables (%d) reached, no action taken ",
                  MAX_AUDIO_TABLES);
+        }
         return;
     }
 
@@ -803,22 +819,26 @@ static void grainer_tilde_tables(t_grainer_tilde *x, t_symbol *name, int which, 
     if (chflag) {
         *active_table = *table_count;
         *table_count += 1;
-        if (x->post_ctrl)
+        if (x->post_ctrl) {
             post(" x.grain~: new %s table loaded is %s, %d samples ", type,
                  tables[tloc].name->s_name, tables[tloc].size);
-        if (x->post_ctrl)
+        }
+        if (x->post_ctrl) {
             post("              the number of active %s tables is %d, the current active table is "
                  "%d (%s) ",
                  type, *table_count, *active_table, tables[tloc].name->s_name);
+        }
 
     } else {
-        if (x->post_ctrl)
+        if (x->post_ctrl) {
             post(" x.grain~: warning, %s table %s, overwritten %d samples ", type,
                  tables[tloc].name->s_name, tables[tloc].size);
-        if (x->post_ctrl)
+        }
+        if (x->post_ctrl) {
             post("              the number of active %s tables is %d, the current active table is "
                  "%d (%s) ",
                  type, *table_count, *active_table, tables[tloc].name->s_name);
+        }
     }
 
     grainer_tilde_activate_if_ready(x);
@@ -849,8 +869,9 @@ static t_int *grainer_tilde_perform_ambi3(t_int *w) {
     t_sample *rsend = (t_sample *)(w[18]);
     int n = (int)(w[19]);
 
-    if (!x->audio_table_count || !x->envelope_table_count || !x->active)
+    if (!x->audio_table_count || !x->envelope_table_count || !x->active) {
         goto zero;
+    }
 
     while (n--) {
         process_grains(&x->g, x);
@@ -911,8 +932,9 @@ static t_int *grainer_tilde_perform_ambi2(t_int *w) {
     t_sample *rsend = (t_sample *)(w[11]);
     int n = (int)(w[12]);
 
-    if (!x->audio_table_count || !x->envelope_table_count || !x->active)
+    if (!x->audio_table_count || !x->envelope_table_count || !x->active) {
         goto zero;
+    }
 
     while (n--) {
         process_grains(&x->g, x);
@@ -954,8 +976,9 @@ static t_int *grainer_tilde_perform_ambi(t_int *w) {
     t_sample *rsend = (t_sample *)(w[6]);
     int n = (int)(w[7]);
 
-    if (!x->audio_table_count || !x->envelope_table_count || !x->active)
+    if (!x->audio_table_count || !x->envelope_table_count || !x->active) {
         goto zero;
+    }
 
     while (n--) {
         process_grains(&x->g, x);
@@ -985,8 +1008,9 @@ static t_int *grainer_tilde_perform_ipan(t_int *w) {
     t_sample *rsend = (t_sample *)(w[4]);
     int n = (int)(w[5]);
 
-    if (!x->audio_table_count || !x->envelope_table_count || !x->active)
+    if (!x->audio_table_count || !x->envelope_table_count || !x->active) {
         goto zero;
+    }
 
     while (n--) {
         process_grains(&x->g, x);
@@ -1011,8 +1035,9 @@ static t_int *grainer_tilde_perform_mono(t_int *w) {
     t_sample *rsend = (t_sample *)(w[3]);
     int n = (int)(w[4]);
 
-    if (!x->audio_table_count || !x->envelope_table_count || !x->active)
+    if (!x->audio_table_count || !x->envelope_table_count || !x->active) {
         goto zero;
+    }
 
     while (n--) {
         process_grains(&x->g, x);
@@ -1146,14 +1171,16 @@ static void *grainer_tilde_new(t_floatarg f) {
 static void grainer_tilde_free(t_grainer_tilde *x) {
     int i;
     for (i = 0; i < x->ng; ++i) {
-        if (x->g[i]->delbuf)
+        if (x->g[i]->delbuf) {
             freebytes(x->g[i]->delbuf, sizeof(t_float) * x->g[i]->delsi);
+        }
     }
     for (i = 0; i < NLSELS; ++i) {
         free(x->lsel[i].data);
     }
-    if (x->g)
+    if (x->g) {
         freebytes(x->g, sizeof(GRAIN) * x->ng);
+    }
 }
 
 // ─────────────────────────────────────
@@ -1202,10 +1229,12 @@ static t_float read_audio_table(OSCIL *oscil, t_float amp, t_grainer_tilde *x) {
     /*put the oscillator index in range according its loop type*/
     switch (oscil->LT) {
     case NOLOOP: {
-        while (oscil->index >= (double)x->audio_tables[oscil->nt].size)
+        while (oscil->index >= (double)x->audio_tables[oscil->nt].size) {
             oscil->index -= x->audio_tables[oscil->nt].size;
-        while (oscil->index < 0.)
+        }
+        while (oscil->index < 0.) {
             oscil->index += (double)x->audio_tables[oscil->nt].size;
+        }
         curr = (int)oscil->index;
         next = (int)oscil->index == x->audio_tables[oscil->nt].size - 1 ? 0 : (int)oscil->index + 1;
         break;
@@ -1219,10 +1248,12 @@ static t_float read_audio_table(OSCIL *oscil, t_float amp, t_grainer_tilde *x) {
             x->loop_type = NOLOOP;
             return (0.);
         }
-        while (oscil->index >= (double)oscil->ends)
+        while (oscil->index >= (double)oscil->ends) {
             oscil->index -= (double)oscil->durs;
-        while (oscil->index < (double)oscil->fros)
+        }
+        while (oscil->index < (double)oscil->fros) {
             oscil->index += (double)oscil->durs;
+        }
         curr = (int)oscil->index;
         next = (int)oscil->index == oscil->ends - 1 ? oscil->fros : (int)oscil->index + 1;
         break;
@@ -1237,16 +1268,20 @@ static t_float read_audio_table(OSCIL *oscil, t_float amp, t_grainer_tilde *x) {
             return (0.);
         }
         if (oscil->Ldir == 0) {
-            if (oscil->index + oscil->incr >= oscil->ends - 1.)
+            if (oscil->index + oscil->incr >= oscil->ends - 1.) {
                 oscil->Ldir = 1;
+            }
         } else {
-            if (oscil->index - oscil->incr <= oscil->fros)
+            if (oscil->index - oscil->incr <= oscil->fros) {
                 oscil->Ldir = 0;
+            }
         }
-        while (oscil->index >= (double)oscil->ends)
+        while (oscil->index >= (double)oscil->ends) {
             oscil->index -= (double)oscil->durs;
-        while (oscil->index < (double)oscil->fros)
+        }
+        while (oscil->index < (double)oscil->fros) {
             oscil->index += (double)oscil->durs;
+        }
         curr = (int)oscil->index;
         next = (int)oscil->index == oscil->ends - 1 ? oscil->fros : (int)oscil->index + 1;
         break;
@@ -1260,10 +1295,11 @@ static t_float read_audio_table(OSCIL *oscil, t_float amp, t_grainer_tilde *x) {
              ((oscil->index - (double)curr) * (x->audio_tables[oscil->nt].table[next].w_float -
                                                x->audio_tables[oscil->nt].table[curr].w_float));
 
-    if (oscil->Ldir)
+    if (oscil->Ldir) {
         oscil->index -= oscil->incr;
-    else
+    } else {
         oscil->index += oscil->incr;
+    }
 
     if (oscil->gliss != 1.) {
         oscil->incr += oscil->gliss;
@@ -1281,10 +1317,12 @@ static t_float read_envelope_table(OSCIL *oscil, t_float amp, t_grainer_tilde *x
         return (0.);
     }
 
-    while (oscil->index >= (double)x->envelope_tables[oscil->nt].size)
+    while (oscil->index >= (double)x->envelope_tables[oscil->nt].size) {
         oscil->index -= (double)x->envelope_tables[oscil->nt].size;
-    while (oscil->index < 0.)
+    }
+    while (oscil->index < 0.) {
         oscil->index += (double)x->envelope_tables[oscil->nt].size;
+    }
     curr = (int)oscil->index;
     next =
         (int)oscil->index == x->envelope_tables[oscil->nt].size - 1 ? curr : (int)oscil->index + 1;
@@ -1300,8 +1338,9 @@ static t_float read_envelope_table(OSCIL *oscil, t_float amp, t_grainer_tilde *x
 // ─────────────────────────────────────
 static t_float randomize_value(t_float base, t_float rdev) {
     t_float val;
-    if (rdev <= 0.)
+    if (rdev <= 0.) {
         return (base);
+    }
     val = base + BIRAND_FLOAT(rdev);
     val = val <= 0. ? base : val;
     return (val);
@@ -1333,16 +1372,20 @@ static void compute_channel_gains(t_grainer_tilde *x, GRAIN *g) {
         /*compute and check angles first*/
         /*keep in range for Ambisonic azimuth*/
         g->azi -= DEG90;
-        while (g->azi < 0.)
+        while (g->azi < 0.) {
             g->azi += PI2; /*wrap around azimuth angle if needed*/
-        while (g->azi > PI2)
+        }
+        while (g->azi > PI2) {
             g->azi -= PI2;
+        }
         /*compute grain elevation angle*/
         g->ele = x->elgr + BIRAND_FLOAT(x->elgrnd);
-        while (g->ele < 0.)
+        while (g->ele < 0.) {
             g->ele += PI2; /*wrap around elevation angle if needed*/
-        while (g->ele > PI2)
+        }
+        while (g->ele > PI2) {
             g->ele -= PI2;
+        }
 
         /*pre-compute the gains for each ambisonic first order B Format signal
         we use here the FuMa channel ordering with SN3D normalization factors for encoding
@@ -1363,8 +1406,9 @@ static void compute_channel_gains(t_grainer_tilde *x, GRAIN *g) {
         g->gch[1] = (cosazi * cosele); /*X signal*/
         g->gch[2] = (sinazi * cosele); /*Y signal*/
         g->gch[3] = sinele;            /*Z signal*/
-        if (x->nch == AMBI)
+        if (x->nch == AMBI) {
             return;
+        }
 
         /*Ditto, pre-compute and add the remaining gains for each ambisonic second order B Format
          * signal*/
@@ -1385,8 +1429,9 @@ static void compute_channel_gains(t_grainer_tilde *x, GRAIN *g) {
         g->gch[6] = (sinazi * sin2ele);          /*T signal*/
         g->gch[7] = (cos(azi2) * coselepow2);    /*U signal*/
         g->gch[8] = (sin(azi2) * coselepow2);    /*V signal*/
-        if (x->nch == AMBI2)
+        if (x->nch == AMBI2) {
             return;
+        }
 
         /*Ditto, pre-compute and add the remaining gains for each ambisonic third order B Format
          * signal*/
@@ -1441,10 +1486,12 @@ static GRAIN *create_grain(t_grainer_tilde *x) {
 
         faux = x->lsel[DURS].size ? randomize_value(select_list_value(x, DURS), x->sgrnd)
                                   : randomize_value(x->sgr, x->sgrnd);
-        if (faux == 0.)
+        if (faux == 0.) {
             faux = MIN_DUR;
-        if (faux < 0.)
+        }
+        if (faux < 0.) {
             faux *= -1.;
+        }
         g->size = floor(faux * (t_float)x->sr);
         /*compute phase offset for the grain table lookup from stgr*/
         if (x->lsel[PSTS].size) {
@@ -1457,10 +1504,12 @@ static GRAIN *create_grain(t_grainer_tilde *x) {
     } else {
         aux = (int)select_list_value(x, PSES);
         faux = randomize_value(x->lsel[PSES].data[aux + 1], x->sgrnd);
-        if (faux == 0.)
+        if (faux == 0.) {
             faux = MIN_DUR;
-        if (faux < 0.)
+        }
+        if (faux < 0.) {
             faux *= -1.;
+        }
         g->size = floor(faux * (t_float)x->sr);
         from = randomize_value(x->lsel[PSES].data[aux], x->stgrnd);
         loop_type = NOLOOP; /*overwrite the loop type variable here*/
@@ -1469,8 +1518,9 @@ static GRAIN *create_grain(t_grainer_tilde *x) {
 
     /*check here some possibly wrong conditions*/
     /*from can't be less than zero neither >= tabledur*/
-    if (from < 0. || from >= tabledur)
+    if (from < 0. || from >= tabledur) {
         from = 0.;
+    }
     /*compute end for the grain table lookup from engr*/
     end = (x->engr + BIRAND_FLOAT(x->engrnd));
     /*end can't be <= 0. neither >=tabledur, neither <=from*/
@@ -1559,15 +1609,17 @@ static void synthesize_grain(GRAIN *g, t_grainer_tilde *x) {
             if (g->s_count > g->delsi) {
                 g->send = read_audio_table(g->gosc, read_envelope_table(g->aosc, g->amp, x),
                                            x); /*send signal with neither amp scaling nor delay*/
-                if (++g->delpo >= g->delsi)
+                if (++g->delpo >= g->delsi) {
                     g->delpo = 0;
+                }
                 g->dry = g->delbuf[g->delpo] /
                          g->distaten; /*dry signal with both distance scaling and delay*/
                 g->delbuf[g->delpo] = g->send;
                 return;
             } else {
-                if (++g->delpo >= g->delsi)
+                if (++g->delpo >= g->delsi) {
                     g->delpo = 0;
+                }
                 g->dry = g->delbuf[g->delpo] / g->distaten;
                 g->delbuf[g->delpo] = 0.;
                 return;
@@ -1584,10 +1636,12 @@ static void compute_gap(t_grainer_tilde *x) {
     aux = x->lsel[GAPS].size ? randomize_value(select_list_value(x, GAPS), x->gagrnd)
                              : randomize_value(x->gagr, x->gagrnd);
 
-    if (aux == 0.)
+    if (aux == 0.) {
         aux = MIN_GAP;
-    if (aux < 0.)
+    }
+    if (aux < 0.) {
         aux = -aux;
+    }
 
     x->gap_samps = floor(aux * (t_float)x->sr);
 
@@ -1681,8 +1735,9 @@ static inline void process_grains(GRAIN ***g, t_grainer_tilde *x) {
         if (!x->gap_count--) {            /*we do!*/
             for (i = 0; i < x->ng; ++i) { /*try to find out an unused GRAIN pointer*/
                 if (!(*g)[i]->s_count) {  /*gotcha*/
-                    if ((*g)[i]->delflag)
+                    if ((*g)[i]->delflag) {
                         free((*g)[i]->delbuf);
+                    }
                     free((*g)[i]);             /*free it*/
                     (*g)[i] = create_grain(x); /*use its pointer to create new grain*/
                     new = TRUE;
@@ -1732,14 +1787,16 @@ static void print_grainer_state(t_grainer_tilde *x) {
 
     post("\nx.grain~ actual parameters **********************************");
 
-    if (x->active)
+    if (x->active) {
         post("  grainer is active \t\t\t");
-    else
+    } else {
         post("  grainer is stopped \t\t\t");
-    if (x->pause)
+    }
+    if (x->pause) {
         post("  state: paused \t\t\t");
-    else
+    } else {
         post("  state: running \t\t\t");
+    }
 
     post("  sampling rate \t\t\t%f", x->sr);
 
@@ -1748,11 +1805,12 @@ static void print_grainer_state(t_grainer_tilde *x) {
         post("  Last active audio table \t\t\t%s",
              x->audio_tables[x->active_audio_table].name->s_name);
         for (i = 0; i < x->audio_table_count; i++) {
-            if (x->audio_tables[i].size)
+            if (x->audio_tables[i].size) {
                 post("  Audio table   \t\t\t#%d is %s (%d samples)", i,
                      x->audio_tables[i].name->s_name, x->audio_tables[i].size);
-            else
+            } else {
                 post("  Deleted Audio table   \t\t\t#%d is %s", i, x->audio_tables[i].name->s_name);
+            }
         }
     }
     post("  Allocated envelope tables \t\t\t%d", x->envelope_table_count);
@@ -1761,12 +1819,13 @@ static void print_grainer_state(t_grainer_tilde *x) {
              x->envelope_tables[x->active_envelope_table].name->s_name);
 
         for (i = 0; i < x->envelope_table_count; i++) {
-            if (x->envelope_tables[i].size)
+            if (x->envelope_tables[i].size) {
                 post("  Envelope table   \t\t\t#%d is %s (%d samples)", i,
                      x->envelope_tables[i].name->s_name, x->envelope_tables[i].size);
-            else
+            } else {
                 post("  Deleted envelope table   \t\t\t#%d is %s", i,
                      x->envelope_tables[i].name->s_name);
+            }
         }
     }
 
@@ -1871,15 +1930,16 @@ static void format_float_array(int size, t_float *data, char *str) {
 static void reset_gap(t_grainer_tilde *x) /*added by Damián Anache, 06/01/2016*/
 {
     x->gap_count = x->gap_samps;
-    if (x->post_ctrl)
+    if (x->post_ctrl) {
         post(" x.grain~ gap counter is restarted");
+    }
 }
 
 // ─────────────────────────────────────
 void setup_x0x2egrain_tilde(void) {
-    grainer_tilde_class = class_new(gensym("x.grain~"), (t_newmethod)grainer_tilde_new,
-                                    (t_method)grainer_tilde_free, sizeof(t_grainer_tilde),
-                                    CLASS_DEFAULT, A_DEFFLOAT, 0);
+    grainer_tilde_class =
+        class_new(gensym("x.grain~"), (t_newmethod)grainer_tilde_new, (t_method)grainer_tilde_free,
+                  sizeof(t_grainer_tilde), CLASS_DEFAULT, A_DEFFLOAT, 0);
 
     class_addmethod(grainer_tilde_class, (t_method)grainer_tilde_dsp, gensym("dsp"), A_CANT, 0);
     class_addmethod(grainer_tilde_class, (t_method)grainer_tilde_use_audio_table,

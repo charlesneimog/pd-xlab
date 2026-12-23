@@ -199,8 +199,8 @@ static void decoder_tilde_set(t_decoder_tilde *x, t_symbol *s, int argc, t_atom 
         } else if (loudspeakercount >= index - 1) {
             ambi_dec_setLoudspeakerAzi_deg(x->hAmbi, index, azi);
             ambi_dec_setLoudspeakerElev_deg(x->hAmbi, index, elev);
-            logpost(x, 3, "[x.spat.decoder~] Setting loudspeaker position %d to %f %f", index + 1, azi,
-                    elev);
+            logpost(x, 3, "[x.spat.decoder~] Setting loudspeaker position %d to %f %f", index + 1,
+                    azi, elev);
 
             int lowfreq = ambi_dec_getDecMethod(x->hAmbi, 0);
             int highfreq = ambi_dec_getDecMethod(x->hAmbi, 1);
@@ -213,9 +213,10 @@ static void decoder_tilde_set(t_decoder_tilde *x, t_symbol *s, int argc, t_atom 
             }
 
         } else {
-            pd_error(x,
-                     "[x.spat.decoder~] Trying to set loudspeaker position %d, but only %d available.",
-                     (int)index + 1, (int)loudspeakercount);
+            pd_error(
+                x,
+                "[x.spat.decoder~] Trying to set loudspeaker position %d, but only %d available.",
+                (int)index + 1, (int)loudspeakercount);
             return;
         }
     } else if (strcmp(method, "hrirpreproc") == 0) {
@@ -294,9 +295,9 @@ static void decoder_tilde_set(t_decoder_tilde *x, t_symbol *s, int argc, t_atom 
             return;
         }
         if (!x->multichannel && speakers != x->nFlagSpeakers) {
-            pd_error(x,
-                     "[x.spat.decoder~] Cannot change the number of outlets after creation; use the "
-                     "'-m' flag for a variable speaker count");
+            pd_error(
+                x, "[x.spat.decoder~] Cannot change the number of outlets after creation; use the "
+                   "'-m' flag for a variable speaker count");
             return;
         }
 

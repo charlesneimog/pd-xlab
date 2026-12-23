@@ -7,7 +7,7 @@
  * Dudas (2002): optional, approximate floating-formant correction.
  *
  */
-#include "m_pd.h"
+#include "../xlab.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,11 +49,6 @@ typedef struct _gizmo {
 } t_gizmo;
 
 // ─────────────────────────────────────
-static double gizmo_tilde_clamp(double v, double lo, double hi) {
-    return v < lo ? lo : (v > hi ? hi : v);
-}
-
-// ─────────────────────────────────────
 static void gizmo_tilde_reset(t_gizmo *x) {
     if (!x->ready) {
         return;
@@ -69,21 +64,21 @@ static void gizmo_tilde_reset(t_gizmo *x) {
 // ─────────────────────────────────────
 static void gizmo_tilde_ratio(t_gizmo *x, t_floatarg f) {
     if (isfinite(f) && f > 0) {
-        x->ratio = (t_float)gizmo_tilde_clamp(f, GIZMO_MIN_RATIO, GIZMO_MAX_RATIO);
+        x->ratio = (t_float)xlab_clamp(f, GIZMO_MIN_RATIO, GIZMO_MAX_RATIO);
     }
 }
 
 // ─────────────────────────────────────
 static void gizmo_tilde_semitones(t_gizmo *x, t_floatarg f) {
     if (isfinite(f)) {
-        gizmo_tilde_ratio(x, (t_float)exp2(gizmo_tilde_clamp(f, -36, 36) / 12.0));
+        gizmo_tilde_ratio(x, (t_float)exp2(xlab_clamp(f, -36, 36) / 12.0));
     }
 }
 
 // ─────────────────────────────────────
 static void gizmo_tilde_formant(t_gizmo *x, t_floatarg f) {
     if (isfinite(f)) {
-        x->formant = (t_float)gizmo_tilde_clamp(f, 0, 1);
+        x->formant = (t_float)xlab_clamp(f, 0, 1);
     }
 }
 
@@ -233,7 +228,7 @@ static double gizmo_tilde_peak_frequency(const double *mag, int k, int half) {
     if (d >= -1e-12) {
         return k;
     }
-    return k + gizmo_tilde_clamp(0.5 * (a - c) / d, -0.5, 0.5);
+    return k + xlab_clamp(0.5 * (a - c) / d, -0.5, 0.5);
 }
 
 // ─────────────────────────────────────
@@ -306,7 +301,7 @@ static double gizmo_tilde_envelope_value(const double *freq, const double *amp, 
         }
     }
     double t = (k - freq[lo]) / (freq[hi] - freq[lo]);
-    return amp[lo] + t * (amp[hi] - amp[lo]);
+    return xlab_lerp(amp[lo], amp[hi], t);
 }
 
 /*
@@ -370,7 +365,7 @@ static double gizmo_tilde_formant_gain(t_gizmo *x, double src, double dst, doubl
     double after = gizmo_tilde_envelope_value(x->env_warp, x->env_y, x->env_count, dst);
     double gain = fmax(after, x->env_floor) / fmax(before, x->env_floor);
     /* Limit correction to +/- 12 dB to avoid amplifying spectral holes. */
-    return pow(gizmo_tilde_clamp(gain, 0.25, 4.0), amount);
+    return pow(xlab_clamp(gain, 0.25, 4.0), amount);
 }
 
 // ─────────────────────────────────────
@@ -515,11 +510,6 @@ static void gizmo_tilde_free(t_gizmo *x) {
 }
 
 // ─────────────────────────────────────
-static int gizmo_tilde_power_of_two(int n) {
-    return n > 0 && !(n & (n - 1));
-}
-
-// ─────────────────────────────────────
 static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     (void)s;
     t_gizmo *x = (t_gizmo *)pd_new(gizmo_tilde_class);
@@ -545,17 +535,19 @@ static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
         gizmo_tilde_ratio(x, atom_getfloat(argv));
     }
     if (argc > 1) {
-        double v = atom_getfloat(argv + 1);
-        if (v >= 256 && v <= 32768 && v == floor(v) && gizmo_tilde_power_of_two((int)v)) {
-            x->n = (int)v;
+        const int n = xlab_power_of_two_arg(atom_getfloat(argv + 1), 256, 32768);
+        if (n) {
+            x->n = n;
         } else {
-            pd_error(x, "x.pitchshift.formant~: FFT size must be a power of two (256..32768); using 2048");
+            pd_error(
+                x,
+                "x.pitchshift.formant~: FFT size must be a power of two (256..32768); using 2048");
         }
     }
     if (argc > 2) {
-        double v = atom_getfloat(argv + 2);
-        if (v >= 4 && v <= 32 && v == floor(v) && gizmo_tilde_power_of_two((int)v)) {
-            x->overlap = (int)v;
+        const int overlap = xlab_power_of_two_arg(atom_getfloat(argv + 2), 4, 32);
+        if (overlap) {
+            x->overlap = overlap;
         } else {
             pd_error(x, "x.pitchshift.formant~: overlap must be 4, 8, 16 or 32; using 4");
         }
@@ -575,8 +567,8 @@ static void *gizmo_tilde_new(t_symbol *s, int argc, t_atom *argv) {
 // ─────────────────────────────────────
 void setup_x0x2epitchshift0x2eformant_tilde(void) {
     gizmo_tilde_class =
-        class_new(gensym("x.pitchshift.formant~"), (t_newmethod)gizmo_tilde_new, (t_method)gizmo_tilde_free,
-                  sizeof(t_gizmo), CLASS_DEFAULT, A_GIMME, 0);
+        class_new(gensym("x.pitchshift.formant~"), (t_newmethod)gizmo_tilde_new,
+                  (t_method)gizmo_tilde_free, sizeof(t_gizmo), CLASS_DEFAULT, A_GIMME, 0);
     CLASS_MAINSIGNALIN(gizmo_tilde_class, t_gizmo, f);
     class_addmethod(gizmo_tilde_class, (t_method)gizmo_tilde_dsp, gensym("dsp"), A_CANT, 0);
     class_addmethod(gizmo_tilde_class, (t_method)gizmo_tilde_ratio, gensym("ratio"), A_FLOAT, 0);

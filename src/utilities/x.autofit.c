@@ -19,7 +19,9 @@ typedef struct _autofit_geometry {
 } t_autofit_geometry;
 
 // ─────────────────────────────────────
-static int max(int a, int b) { return a > b ? a : b; }
+static int max(int a, int b) {
+    return a > b ? a : b;
+}
 
 // ─────────────────────────────────────
 static void autofit_collect(t_canvas *canvas, t_autofit_geometry **list) {

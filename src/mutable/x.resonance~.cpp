@@ -1,9 +1,7 @@
 // x.resonance~ — Pure Data wrapper for Mutable Instruments Rings.
 // The Rings DSP sources are Copyright (c) Emilie Gillet, MIT licensed.
 // Include their original copyright and license notices when distributing.
-extern "C" {
-#include "m_pd.h"
-}
+#include "../xlab.h"
 
 #include <cstring>
 #include <xmmintrin.h>
@@ -57,16 +55,6 @@ typedef struct _resonance {
 // ╭─────────────────────────────────────╮
 // │               Methods               │
 // ╰─────────────────────────────────────╯
-static float resonance_limit(float value, float low, float high) {
-    if (value < low) {
-        return low;
-    }
-    if (value > high) {
-        return high;
-    }
-    return value;
-}
-
 static void resonance_notes(t_resonance *x, t_symbol *s, int argc, t_atom *argv) {
     if (argc < 1 || argc > MAX_STRINGS) {
         pd_error(x, "[x.ressonance~] expected 1 to %d notes", MAX_STRINGS);
@@ -81,8 +69,8 @@ static void resonance_notes(t_resonance *x, t_symbol *s, int argc, t_atom *argv)
     }
 
     for (int i = 0; i < argc; i++) {
-        float note = atom_getfloat(argv + i);
-        float frequency = 440.0f * powf(2.0f, (note - 69.0f) / 12.0f);
+        const t_float note = atom_getfloat(argv + i);
+        const t_float frequency = mtof(note);
 
         x->notes[i] = note;
         x->strings[i].set_frequency(frequency / rings::kSampleRate);
@@ -92,7 +80,7 @@ static void resonance_notes(t_resonance *x, t_symbol *s, int argc, t_atom *argv)
 }
 
 static void resonance_note(t_resonance *x, t_floatarg value) {
-    x->performance.note = resonance_limit(value, 0.0f, 127.0f);
+    x->performance.note = xlab_clampf(value, 0.0f, 127.0f);
 }
 
 static void resonance_chord(t_resonance *x, t_floatarg value) {
@@ -107,27 +95,27 @@ static void resonance_chord(t_resonance *x, t_floatarg value) {
 }
 
 static void resonance_structure(t_resonance *x, t_floatarg value) {
-    x->patch.structure = resonance_limit(value, 0.0f, 1.0f);
+    x->patch.structure = xlab_clampf(value, 0.0f, 1.0f);
 }
 
 static void resonance_brightness(t_resonance *x, t_floatarg value) {
-    x->patch.brightness = resonance_limit(value, 0.0f, 1.0f);
+    x->patch.brightness = xlab_clampf(value, 0.0f, 1.0f);
 }
 
 static void resonance_damping(t_resonance *x, t_floatarg value) {
-    x->patch.damping = resonance_limit(value, 0.0f, 1.0f);
+    x->patch.damping = xlab_clampf(value, 0.0f, 1.0f);
 }
 
 static void resonance_position(t_resonance *x, t_floatarg value) {
-    x->patch.position = resonance_limit(value, 0.0f, 1.0f);
+    x->patch.position = xlab_clampf(value, 0.0f, 1.0f);
 }
 
 static void resonance_wet(t_resonance *x, t_floatarg value) {
-    x->wet = resonance_limit(value, 0.0f, 1.0f);
+    x->wet = xlab_clampf(value, 0.0f, 1.0f);
 }
 
 static void resonance_gain(t_resonance *x, t_floatarg value) {
-    x->gain = resonance_limit(value, 0.0f, 4.0f);
+    x->gain = xlab_clampf(value, 0.0f, 4.0f);
 }
 
 static void resonance_autostrum(t_resonance *x, t_floatarg value) {
@@ -283,7 +271,7 @@ static void *resonance_new(t_symbol *, int argc, t_atom *argv) {
     x->performance.internal_note = true;
     x->performance.tonic = 0.0f;
     x->performance.note = argc > 0 && argv[0].a_type == A_FLOAT
-                              ? resonance_limit(atom_getfloat(argv), 0.0f, 127.0f)
+                              ? xlab_clampf(atom_getfloat(argv), 0.0f, 127.0f)
                               : 60.0f;
     x->performance.fm = 0.0f;
     x->performance.chord = 0;

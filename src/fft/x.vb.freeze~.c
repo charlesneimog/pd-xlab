@@ -1,4 +1,4 @@
-#include "m_pd.h"
+#include "../xlab.h"
 #include <math.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -39,17 +39,8 @@ typedef struct _xvb_freeze_class {
 } t_xvb_freeze_class;
 
 // ─────────────────────────────────────
-static float clamp_gain(float f) {
-    return f > 1.f ? 1.f : (f > 0.f ? f : 0.f);
-}
-
-// ─────────────────────────────────────
 static float getRand(t_xvb_freeze_class *x) {
-    uint32_t r = x->rng;
-    r ^= r << 13;
-    r ^= r >> 17;
-    r ^= r << 5;
-    x->rng = r;
+    const uint32_t r = xlab_xorshift32(&x->rng);
     return (float)(r >> 8) * (2.f / 16777215.f) - 1.f;
 }
 
@@ -100,10 +91,7 @@ static int allocMem(t_xvb_freeze_class *x, int n) {
     }
 
     /* Pd's native FFT requires a power-of-two size (minimum 4). */
-    int size = 4;
-    while (size < n) {
-        size <<= 1;
-    }
+    const int size = (int)xlab_ceil_power_of_two(n < 4 ? 4 : (size_t)n);
     if (size == x->n && x->fft) {
         return 1;
     }
@@ -156,12 +144,12 @@ static void vbfreeze_info(t_xvb_freeze_class *x) {
 
 // ─────────────────────────────────────
 static void vbfreeze_bgain(t_xvb_freeze_class *x, t_floatarg f) {
-    x->bgain = clamp_gain(f);
+    x->bgain = xlab_clip_nan_low(f, 0.f, 1.f);
 }
 
 // ─────────────────────────────────────
 static void vbfreeze_fgain(t_xvb_freeze_class *x, t_floatarg f) {
-    x->fgain = clamp_gain(f);
+    x->fgain = xlab_clip_nan_low(f, 0.f, 1.f);
 }
 
 // ─────────────────────────────────────

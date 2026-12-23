@@ -2,7 +2,6 @@ local xguistep = pd.Class:new():register("x.docs.step")
 
 -- ─────────────────────────────────────
 function xguistep:initialize(_, args)
-	pd.post("correct")
 	self.inlets = 0
 	self.outlets = 0
 	self.args = args

@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <string.h>
 
-#include <m_pd.h>
+#include "../xlab.h"
 #include <panner.h>
 
 static t_class *panner_tilde_class;
@@ -215,7 +215,7 @@ static void panner_tilde_set(t_panner_tilde *x, t_symbol *s, int argc, t_atom *a
         }
         x->dtt = value;
     } else if (strcmp(method, "spread") == 0) {
-        x->spread = fminf(fmaxf(value, PANNER_SPREAD_MIN_VALUE), PANNER_SPREAD_MAX_VALUE);
+        x->spread = xlab_clip_nan_low(value, PANNER_SPREAD_MIN_VALUE, PANNER_SPREAD_MAX_VALUE);
     } else {
         if (strncmp(method, "flip", 4) == 0 && !panner_tilde_is_integer(argv, 0, 1)) {
             pd_error(x, "[x.spat.panner~] %s expects 0 or 1", method);
@@ -307,7 +307,8 @@ static void panner_tilde_dsp(t_panner_tilde *x, t_signal **sp) {
     } else if (!x->multichannel) {
         for (int i = 0; i < nInlets; i++) {
             if (sp[i]->s_nchans != 1) {
-                pd_error(x, "[x.spat.panner~] Inlet %d expects one channel. Use -m for multichannel",
+                pd_error(x,
+                         "[x.spat.panner~] Inlet %d expects one channel. Use -m for multichannel",
                          i + 1);
                 valid = false;
                 break;
@@ -372,7 +373,8 @@ static void *panner_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     int sources = 0;
     if (!multichannel) {
         if (!panner_tilde_is_integer(argv, 1, maxSources)) {
-            pd_error(NULL, "[x.spat.panner~] Expected -m or a source count from 1 to %d", maxSources);
+            pd_error(NULL, "[x.spat.panner~] Expected -m or a source count from 1 to %d",
+                     maxSources);
             return NULL;
         }
         sources = (int)atom_getfloat(argv);

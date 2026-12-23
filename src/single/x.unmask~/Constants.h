@@ -59,7 +59,6 @@
 #define _atkSpectrumSeconds 0.030f
 #define _relSpectrumSeconds 2.000f
 #define _overlapRatio 0.5f
-#define _mindBFS -100
 #define _relThreshLift -9.0f
 #define _relThreshBoost +4.0f
 #define _atqLift 1.6f

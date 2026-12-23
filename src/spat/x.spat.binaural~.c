@@ -341,8 +341,9 @@ void *binaural_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     } else {
         if (argv[0].a_type == A_SYMBOL) {
             if (strcmp(atom_getsymbol(argv)->s_name, "-m") != 0) {
-                pd_error(x, "[x.spat.binaural~] Expected '-m' in second argument. Multichannel mode "
-                            "will be activated anyway");
+                pd_error(x,
+                         "[x.spat.binaural~] Expected '-m' in second argument. Multichannel mode "
+                         "will be activated anyway");
             }
             x->multichannel = 1;
         } else {

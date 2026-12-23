@@ -1,6 +1,7 @@
 pd_add_external(x.array.dynamic x.array.dynamic.cpp)
 pd_add_external(x.autofit x.autofit.c)
 pd_add_external(x.click~ x.click~.cpp)
+pd_add_external(x.clone-object~ x.clone-object.cpp)
 pd_add_external(x.curve~ x.curve~.cpp)
 target_compile_features(x.curve_tilde PRIVATE cxx_std_17)
 pd_add_external(x.denoise~ x.denoise~.cpp)

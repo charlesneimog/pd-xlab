@@ -52,7 +52,8 @@ struct Object {
 // ─────────────────────────────────────
 static std::string helper_path() {
     Dl_info info{};
-    if (!dladdr(reinterpret_cast<void *>(&setup_x0x2emuse0x2dsampler_tilde), &info) || !info.dli_fname) {
+    if (!dladdr(reinterpret_cast<void *>(&setup_x0x2emuse0x2dsampler_tilde), &info) ||
+        !info.dli_fname) {
         return "mscore";
     }
     std::string file = info.dli_fname;
@@ -343,7 +344,9 @@ static void note(Object *x, t_floatarg pitch, t_floatarg velocity, t_floatarg ce
 }
 
 // ─────────────────────────────────────
-static void note_off(Object *x, t_floatarg pitch, t_floatarg) { note(x, pitch, 0, 0); }
+static void note_off(Object *x, t_floatarg pitch, t_floatarg) {
+    note(x, pitch, 0, 0);
+}
 static void list(Object *x, t_symbol *, int argc, t_atom *argv) {
     if (argc == 2 && argv[0].a_type == A_FLOAT && argv[1].a_type == A_FLOAT) {
         note(x, atom_getfloat(argv), atom_getfloat(argv + 1), 0);
@@ -351,7 +354,9 @@ static void list(Object *x, t_symbol *, int argc, t_atom *argv) {
 }
 
 // ─────────────────────────────────────
-static void reset(Object *x) { command(x, {msipc::RESET, 0, 0, 0}); }
+static void reset(Object *x) {
+    command(x, {msipc::RESET, 0, 0, 0});
+}
 
 // ─────────────────────────────────────
 static t_int *perform(t_int *w) {
@@ -431,8 +436,8 @@ static void destroy(Object *x) {
 
 // ─────────────────────────────────────
 extern "C" void setup_x0x2emuse0x2dsampler_tilde() {
-    museClass = class_new(gensym("x.muse-sampler~"), (t_newmethod)create, (t_method)destroy, sizeof(Object),
-                          CLASS_DEFAULT, A_GIMME, 0);
+    museClass = class_new(gensym("x.muse-sampler~"), (t_newmethod)create, (t_method)destroy,
+                          sizeof(Object), CLASS_DEFAULT, A_GIMME, 0);
     class_addmethod(museClass, (t_method)dsp, gensym("dsp"), A_CANT, 0);
     class_addmethod(museClass, (t_method)instruments, gensym("instruments"), A_NULL);
     class_addmethod(museClass, (t_method)get, gensym("get"), A_SYMBOL, 0);

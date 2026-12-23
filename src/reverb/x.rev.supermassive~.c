@@ -1,4 +1,4 @@
-#include <m_pd.h>
+#include "../xlab.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -66,9 +66,9 @@ typedef struct _sm_coeffs {
     uint32_t phase_step;
 } t_sm_coeffs;
 
-// ─────────────────────────────────────
-static float sm_clamp(float v, float lo, float hi) { return fminf(hi, fmaxf(lo, v)); }
-static float sm_flush(float v) { return fabsf(v) < 1e-25f ? 0.0f : v; }
+static float sm_flush(float v) {
+    return fabsf(v) < 1e-25f ? 0.0f : v;
+}
 static int sm_valid_mode(int mode) {
     return mode == 0 || mode == 2 || mode == 3 || mode == 4 || mode == 6 || mode == 19;
 }
@@ -78,7 +78,7 @@ static int sm_valid_mode(int mode) {
 // The enclosing recursive network supplies the extra sample of delay.
 static float sm_delay(t_supermassive *x, int i, float d, float input) {
     t_sm_line *line = &x->lines[i];
-    d = sm_clamp(d - 1.0f, 2.0f, 2.09f * x->sr);
+    d = xlab_clip_nan_low(d - 1.0f, 2.0f, 2.09f * x->sr);
 
     int id = (int)(d - 0.49999f);
     float fd = d - (float)id;
@@ -87,18 +87,21 @@ static float sm_delay(t_supermassive *x, int i, float d, float input) {
     line->buffer[line->write] = sm_flush(input);
 
     int current = line->write - id;
-    if (current < 0)
+    if (current < 0) {
         current += x->length;
+    }
 
     int previous = current - 1;
-    if (previous < 0)
+    if (previous < 0) {
         previous += x->length;
+    }
 
     float output = a * line->buffer[current] + line->buffer[previous] - a * line->previous;
     line->previous = sm_flush(output);
 
-    if (++line->write == x->length)
+    if (++line->write == x->length) {
         line->write = 0;
+    }
 
     return line->previous;
 }
@@ -181,8 +184,9 @@ static void sm_coefficients(t_supermassive *x, t_sm_coeffs *c) {
             break;
         }
         c->base[i] = dsmp * powf(ratio, (float)index) + 33.0f;
-        if (x->mode == 4 && i % 4 == 0)
+        if (x->mode == 4 && i % 4 == 0) {
             c->base[i] += 32.0f;
+        }
         c->cos_phase[i] = (float)cos(phase);
         c->sin_phase[i] = (float)sin(phase);
     }
@@ -203,8 +207,9 @@ static void sm_modulation(t_supermassive *x, const t_sm_coeffs *c, float *mods) 
     float msin = c->amount * x->lfo_output[0];
     float mcos = c->amount * x->lfo_output[1];
     int n = (x->mode == 6 || x->mode == 19) ? 4 : 16;
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
         mods[i] = msin * c->cos_phase[i] + mcos * c->sin_phase[i];
+    }
 }
 
 // ─────────────────────────────────────
@@ -246,14 +251,16 @@ static void sm_tick(t_supermassive *x, const t_sm_coeffs *c, float l, float r, f
         int n = x->mode == 0 ? 16 : 4;
         memcpy(v, x->network_prev, (size_t)n * sizeof(float));
 
-        if (x->mode != 19)
+        if (x->mode != 19) {
             sm_scatter(v, n, c->cs, c->sn);
+        }
 
         for (int i = 0; i < n; ++i) {
             float input = c->g * v[i] + c->injection * x->input_prev[i % 2];
             v[i] = sm_delay(x, i, c->base[i] + mods[i], input);
-            if (x->mode == 19)
+            if (x->mode == 19) {
                 v[i] = sm_cuts(&x->filters[i], v[i], c);
+            }
         }
 
         if (x->mode == 19) {
@@ -281,8 +288,9 @@ static void sm_tick(t_supermassive *x, const t_sm_coeffs *c, float l, float r, f
         v[1] = r;
         v[2] = l;
         v[3] = r;
-        for (int stage = 0; stage < count; ++stage)
+        for (int stage = 0; stage < count; ++stage) {
             sm_allpass(x, c, v, mods, stage, lanes, x->mode == 2);
+        }
 
         // Remove the instantaneous allpass feedthrough and add 32 samples.
         int p = x->latency_pos;
@@ -301,8 +309,9 @@ static void sm_tick(t_supermassive *x, const t_sm_coeffs *c, float l, float r, f
             v[i] = sm_delay(x, id, c->base[id] + mods[id], input);
         }
         sm_scatter(v, 4, c->cs, c->sn);
-        for (int stage = 1; stage < 4; ++stage)
+        for (int stage = 1; stage < 4; ++stage) {
             sm_allpass(x, c, v, mods, stage, 4, 1);
+        }
         memcpy(x->network_prev, v, 4 * sizeof(float));
         wet_l = v[0];
         wet_r = v[1];
@@ -323,8 +332,9 @@ static void sm_tick(t_supermassive *x, const t_sm_coeffs *c, float l, float r, f
 
 // ─────────────────────────────────────
 static void supermassive_clear(t_supermassive *x) {
-    if (x->memory)
+    if (x->memory) {
         memset(x->memory, 0, (size_t)SM_LINES * x->length * sizeof(float));
+    }
 
     for (int i = 0; i < SM_LINES; ++i) {
         x->lines[i].write = 0;
@@ -359,8 +369,7 @@ static void supermassive_mode(t_supermassive *x, t_floatarg f) {
 // ─────────────────────────────────────
 #define SM_PARAM(name, lo, hi)                                                                     \
     static void supermassive_##name(t_supermassive *x, t_floatarg f) {                             \
-        if (isfinite(f))                                                                           \
-            x->name = sm_clamp(f, lo, hi);                                                         \
+        if (isfinite(f)) x->name = xlab_clip_nan_low(f, lo, hi);                                   \
     }
 
 SM_PARAM(mix, 0, 1)
@@ -417,12 +426,14 @@ static void supermassive_dsp(t_supermassive *x, t_signal **sp) {
         x->sr = sr;
         x->length = length;
 
-        for (int i = 0; i < SM_LINES; ++i)
+        for (int i = 0; i < SM_LINES; ++i) {
             x->lines[i].buffer = memory ? memory + (size_t)i * length : NULL;
+        }
 
         supermassive_clear(x);
-        if (!memory)
+        if (!memory) {
             pd_error(x, "[x.rev.supermassive~] could not allocate delay lines");
+        }
     }
 
     dsp_add(supermassive_perform, 6, x, sp[0]->s_vec, sp[1]->s_vec, sp[2]->s_vec, sp[3]->s_vec,
@@ -449,8 +460,9 @@ static void *supermassive_new(t_symbol *s, int argc, t_atom *argv) {
     x->modrate = 0.5f;
     x->moddepth = 0.2f;
 
-    if (argc > 0)
+    if (argc > 0) {
         supermassive_mode(x, atom_getfloat(argv));
+    }
 
     x->in_r = signalinlet_new(&x->obj, 0);
     x->out_l = outlet_new(&x->obj, &s_signal);
@@ -460,7 +472,9 @@ static void *supermassive_new(t_symbol *s, int argc, t_atom *argv) {
 }
 
 // ─────────────────────────────────────
-static void supermassive_free(t_supermassive *x) { free(x->memory); }
+static void supermassive_free(t_supermassive *x) {
+    free(x->memory);
+}
 
 // ─────────────────────────────────────
 void setup_x0x2erev0x2esupermassive_tilde(void) {

@@ -33,8 +33,9 @@ typedef struct _xdarray {
 // ─────────────────────────────────────
 static t_xdarray_buffer *xdarray_find(t_xdarray *x, t_symbol *realname) {
     for (t_xdarray_buffer *buffer = x->buffers; buffer; buffer = buffer->next) {
-        if (buffer->realname == realname)
+        if (buffer->realname == realname) {
             return buffer;
+        }
     }
     return NULL;
 }
@@ -115,8 +116,9 @@ static void xdarray_create(t_xdarray *x, t_symbol *name, t_floatarg fsize) {
 static void xdarray_delete(t_xdarray *x, t_symbol *name) {
     t_symbol *realname = canvas_realizedollar(x->canvas, name);
     t_xdarray_buffer **link = &x->buffers;
-    while (*link && (*link)->realname != realname)
+    while (*link && (*link)->realname != realname) {
         link = &(*link)->next;
+    }
 
     if (!*link) {
         if (!x->nerror) {
@@ -127,8 +129,9 @@ static void xdarray_delete(t_xdarray *x, t_symbol *name) {
 
     t_xdarray_buffer *entry = *link;
     *link = entry->next;
-    if (x->current == entry)
+    if (x->current == entry) {
         x->current = x->buffers;
+    }
     canvas_free(entry->buffer);
     delete entry;
 }
@@ -196,8 +199,8 @@ static void xdarray_free(t_xdarray *x) {
 
 // ─────────────────────────────────────
 extern "C" void setup_x0x2earray0x2edynamic(void) {
-    xdarray_class = class_new(gensym("x.array.dynamic"), (t_newmethod)xdarray_new, (t_method)xdarray_free,
-                              sizeof(t_xdarray), CLASS_DEFAULT, A_GIMME, 0);
+    xdarray_class = class_new(gensym("x.array.dynamic"), (t_newmethod)xdarray_new,
+                              (t_method)xdarray_free, sizeof(t_xdarray), CLASS_DEFAULT, A_GIMME, 0);
 
     class_addmethod(xdarray_class, (t_method)xdarray_create, gensym("create"), A_SYMBOL, A_DEFFLOAT,
                     0);

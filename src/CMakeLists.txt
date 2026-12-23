@@ -34,3 +34,4 @@ if(NOT EMSCRIPTEN)
 endif()
 
 include("${xlab_SOURCE_DIR}/cmake/PackageXlab.cmake")
+include("${xlab_SOURCE_DIR}/cmake/Format.cmake")

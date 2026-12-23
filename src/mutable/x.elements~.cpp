@@ -164,11 +164,8 @@ static void *elements_tilde_new(void) {
     t_elements_tilde *x = (t_elements_tilde *)pd_new(elements_tilde_class);
 
     _MM_SET_FLUSH_ZERO_MODE(_MM_FLUSH_ZERO_ON);
-
     std::memset(x->in_silence, 0, sizeof(x->in_silence));
-
     x->part.Init(x->reverb_buffer);
-
     Patch *p = x->part.mutable_patch();
 
     // Minimal sane defaults (important — otherwise silence or instability)
@@ -186,7 +183,6 @@ static void *elements_tilde_new(void) {
 }
 
 // ─────────────────────────────────────
-
 extern "C" void setup_x0x2eelements_tilde(void) {
     elements_tilde_class = class_new(gensym("x.elements~"), (t_newmethod)elements_tilde_new, 0,
                                      sizeof(t_elements_tilde), CLASS_DEFAULT, A_NULL);

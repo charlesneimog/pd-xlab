@@ -5,7 +5,7 @@
  * Laroche–Dolson identity locking preserves analysis phase offsets
  * relative to detected spectral peaks.
  */
-#include <m_pd.h>
+#include "../xlab.h"
 #include <fftw3.h>
 #include <float.h>
 #include <limits.h>
@@ -301,28 +301,20 @@ static void xpvoc_fade(t_xpvoc *x, t_floatarg milliseconds) {
 }
 
 /* ───────────────────────────────────── */
-static int xpvoc_power_of_two(t_float value, int min, int max) {
-    if (!(value >= min && value <= max)) {
-        return 0;
-    }
-    const int n = (int)value;
-    return value == n && !(n & (n - 1)) ? n : 0;
-}
-
-/* ───────────────────────────────────── */
 static void *xpvoc_new(t_symbol *s, int argc, t_atom *argv) {
     (void)s;
     if (argc > 2) {
         pd_error(NULL, "[x.pvoc.freeze~] expected up to two arguments (FFT size and overlap)");
         return NULL;
     }
-    const int n = xpvoc_power_of_two(argc > 0 ? atom_getfloat(argv) : 4096, PVOC_MIN_N, PVOC_MAX_N);
+    const int n =
+        xlab_power_of_two_arg(argc > 0 ? atom_getfloat(argv) : 4096, PVOC_MIN_N, PVOC_MAX_N);
     if (!n) {
         pd_error(NULL, "[x.pvoc.freeze~] FFT size must be a power of two from %d to %d", PVOC_MIN_N,
                  PVOC_MAX_N);
         return NULL;
     }
-    const int overlap = xpvoc_power_of_two(argc > 1 ? atom_getfloat(argv + 1) : 4, 2, n);
+    const int overlap = xlab_power_of_two_arg(argc > 1 ? atom_getfloat(argv + 1) : 4, 2, n);
     if (!overlap) {
         pd_error(NULL, "[x.pvoc.freeze~] overlap must be a power of two from 2 to %d", n);
         return NULL;

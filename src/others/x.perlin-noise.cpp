@@ -1,4 +1,4 @@
-#include "m_pd.h"
+#include "../xlab.h"
 
 #include <algorithm>
 #include <cmath>
@@ -43,10 +43,9 @@ static inline double rperlin_gradient(int x, uint32_t seed) {
 }
 
 // ─────────────────────────────────────
-static inline double rperlin_fade(double t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
-
-// ─────────────────────────────────────
-static inline double rperlin_lerp(double a, double b, double t) { return a + t * (b - a); }
+static inline double rperlin_fade(double t) {
+    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+}
 
 // ─────────────────────────────────────
 static double rperlin_noise(double x, uint32_t seed) {
@@ -59,8 +58,8 @@ static double rperlin_noise(double x, uint32_t seed) {
     double n0 = g0 * local;
     double n1 = g1 * (local - 1.0);
     double u = rperlin_fade(local);
-    double value = rperlin_lerp(n0, n1, u) * 2.0;
-    return std::clamp(value, -1.0, 1.0);
+    double value = xlab_lerp(n0, n1, u) * 2.0;
+    return xlab_clamp(value, -1.0, 1.0);
 }
 
 // ─────────────────────────────────────

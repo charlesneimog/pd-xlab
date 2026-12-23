@@ -1,4 +1,4 @@
-#include <m_pd.h>
+#include "../xlab.h"
 #include <math.h>
 #include <string.h>
 
@@ -7,6 +7,7 @@
 
 static t_class *glass_class;
 
+// ─────────────────────────────────────
 typedef struct _glass_mode {
     double ratio;
     double gain;
@@ -14,6 +15,7 @@ typedef struct _glass_mode {
     double split;
 } t_glass_mode;
 
+// ─────────────────────────────────────
 typedef struct _glass_partial {
     double a;
     double b;
@@ -24,6 +26,7 @@ typedef struct _glass_partial {
     int active;
 } t_glass_partial;
 
+// ─────────────────────────────────────
 typedef struct _glass {
     t_object obj;
     t_float f;
@@ -51,14 +54,12 @@ typedef struct _glass {
    ratio, relative amplitude, T60 (seconds), mode splitting (Hz at 220 Hz).
    A split of zero produces one resonator instead of an orthogonal pair. */
 static const t_glass_mode glass_default_modes[] = {
-    {1.00, 1.00, 8.0, 0.8}, {2.32, 0.65, 5.0, 1.4}, {4.25, 0.35, 3.5, 2.2},
-    {6.63, 0.20, 2.0, 3.4}, {9.38, 0.10, 1.0, 5.0},
+    {1.00, 1.00, 8.0, 0.8},
+    {2.32, 0.65, 5.0, 1.4},
+    {4.25, 0.35, 3.5, 2.2},
+    {6.63, 0.20, 2.0, 3.4},
+    {9.38, 0.10, 1.0, 5.0},
 };
-
-// ─────────────────────────────────────
-static double glass_clip(double v, double lo, double hi) {
-    return v < lo ? lo : (v > hi ? hi : v);
-}
 
 // ╭─────────────────────────────────────╮
 // │               Methods               │
@@ -89,7 +90,7 @@ static void glass_update(t_glass *x) {
         /* Approximate modal shape: top strikes favor higher modes.
            Angular coupling uses orthogonal standing-wave patterns. */
         const double top = 0.08 + 0.92 * (1.0 - exp(-0.55 * i));
-        const double height = 1.0 + x->position * (top - 1.0);
+        const double height = xlab_lerp(1.0, top, x->position);
 
         for (int j = 0; j < 2; ++j) {
             t_glass_partial *p = &x->partials[2 * i + j];
@@ -129,7 +130,7 @@ static void glass_strike(t_glass *x, t_floatarg velocity) {
     const double duration = 0.00015 + 0.00585 * (1.0 - x->hardness);
     x->strike_length = (int)fmax(2.0, round(duration * x->sr));
     x->strike_index = 0;
-    x->strike_gain = 2.0 * glass_clip(velocity, 0.0, 1.0) / x->strike_length;
+    x->strike_gain = 2.0 * xlab_clamp(velocity, 0.0, 1.0) / x->strike_length;
 }
 
 // ─────────────────────────────────────
@@ -142,14 +143,14 @@ static void glass_frequency(t_glass *x, t_floatarg f) {
     if (!isfinite(f) || f <= 0.0) {
         return;
     }
-    x->frequency = glass_clip(f, 20.0, 12000.0);
+    x->frequency = xlab_clamp(f, 20.0, 12000.0);
     glass_update(x);
 }
 
 // ─────────────────────────────────────
 static void glass_hardness(t_glass *x, t_floatarg f) {
     if (isfinite(f)) {
-        x->hardness = glass_clip(f, 0.0, 1.0);
+        x->hardness = xlab_clamp(f, 0.0, 1.0);
     }
 }
 
@@ -158,7 +159,7 @@ static void glass_position(t_glass *x, t_floatarg f) {
     if (!isfinite(f)) {
         return;
     }
-    x->position = glass_clip(f, 0.0, 1.0);
+    x->position = xlab_clamp(f, 0.0, 1.0);
     glass_update(x);
 }
 
@@ -176,21 +177,21 @@ static void glass_damping(t_glass *x, t_floatarg f) {
     if (!isfinite(f)) {
         return;
     }
-    x->damping = glass_clip(f, 0.0, 1.0);
+    x->damping = xlab_clamp(f, 0.0, 1.0);
     glass_update(x);
 }
 
 // ─────────────────────────────────────
 static void glass_gain(t_glass *x, t_floatarg f) {
     if (isfinite(f)) {
-        x->gain = glass_clip(f, 0.0, 10.0);
+        x->gain = xlab_clamp(f, 0.0, 10.0);
     }
 }
 
 // ─────────────────────────────────────
 static void glass_input_gain(t_glass *x, t_floatarg f) {
     if (isfinite(f)) {
-        x->input_gain = glass_clip(f, 0.0, 100.0);
+        x->input_gain = xlab_clamp(f, 0.0, 100.0);
     }
 }
 
@@ -247,7 +248,6 @@ static void glass_reset(t_glass *x) {
 // ╭─────────────────────────────────────╮
 // │                 DSP                 │
 // ╰─────────────────────────────────────╯
-
 static t_int *glass_perform(t_int *w) {
     t_glass *x = (t_glass *)w[1];
     const t_sample *in = (const t_sample *)w[2];
@@ -317,7 +317,6 @@ static void glass_dsp(t_glass *x, t_signal **sp) {
 // ╭─────────────────────────────────────╮
 // │            Instanciation            │
 // ╰─────────────────────────────────────╯
-
 static void *glass_new(t_floatarg f) {
     t_glass *x = (t_glass *)pd_new(glass_class);
 
@@ -327,7 +326,7 @@ static void *glass_new(t_floatarg f) {
         x->sr = 48000.0;
     }
 
-    x->frequency = isfinite(f) && f > 0.0 ? glass_clip(f, 20.0, 12000.0) : 220.0;
+    x->frequency = isfinite(f) && f > 0.0 ? xlab_clamp(f, 20.0, 12000.0) : 220.0;
     x->hardness = 0.8;
     x->position = 0.0;
     x->angle = 30.0;
@@ -367,7 +366,7 @@ void setup_x0x2eglass_tilde(void) {
     class_addmethod(glass_class, (t_method)glass_reset, gensym("reset"), A_NULL);
 }
 
-/* Convenient entry point for a statically linked external collection. */
-void x_glass_tilde_setup(void) {
-    setup_x0x2eglass_tilde();
-}
+// /* Convenient entry point for a statically linked external collection. */
+// void x_glass_tilde_setup(void) {
+//     setup_x0x2eglass_tilde();
+// }

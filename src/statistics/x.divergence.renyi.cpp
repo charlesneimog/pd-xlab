@@ -6,7 +6,6 @@ static t_class *renyi_class;
 // ─────────────────────────────────────
 class renyi {
   public:
-
     t_object Obj;
     t_sample Sample;
 
@@ -77,11 +76,17 @@ static void renyi_bang(renyi *x) {
 }
 
 // ─────────────────────────────────────
-static void renyi_alpha(renyi *x, t_floatarg f) { x->Alpha = f; }
+static void renyi_alpha(renyi *x, t_floatarg f) {
+    x->Alpha = f;
+}
 // ─────────────────────────────────────
-static void renyi_expo(renyi *x, t_floatarg f) { x->Exp = f; }
+static void renyi_expo(renyi *x, t_floatarg f) {
+    x->Exp = f;
+}
 // ─────────────────────────────────────
-static void renyi_tick(renyi *x) { outlet_float(x->Out, x->Diversity); }
+static void renyi_tick(renyi *x) {
+    outlet_float(x->Out, x->Diversity);
+}
 // ─────────────────────────────────────
 static void renyi_norm(renyi *x, t_floatarg f) {
     if (f == 1) {
@@ -176,8 +181,8 @@ static void *renyi_new(t_symbol *s, int argc, t_atom *argv) {
 
 // ─────────────────────────────────────
 extern "C" void setup_x0x2edivergence0x2erenyi(void) {
-    renyi_class =
-        class_new(gensym("x.divergence.renyi"), (t_newmethod)renyi_new, 0, sizeof(renyi), 0, A_GIMME, 0);
+    renyi_class = class_new(gensym("x.divergence.renyi"), (t_newmethod)renyi_new, 0, sizeof(renyi),
+                            0, A_GIMME, 0);
     class_addcreator((t_newmethod)renyi_new, gensym("x.divergence.renyi~"), A_GIMME, 0);
     CLASS_MAINSIGNALIN(renyi_class, renyi, Sample);
     class_addmethod(renyi_class, (t_method)renyi_dsp, gensym("dsp"), A_CANT, 0);

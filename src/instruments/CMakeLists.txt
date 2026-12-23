@@ -12,26 +12,5 @@ else()
     target_link_libraries(x.bessel-drum_tilde PRIVATE Boost::headers)
 endif()
 
-set(BUILD_SHARED OFF CACHE BOOL "" FORCE)
-set(BUILD_STATIC ON CACHE BOOL "" FORCE)
-set(COMPILE_PROJECTS OFF CACHE BOOL "" FORCE)
-set(REALTIME OFF CACHE BOOL "" FORCE)
-set(INSTALL_HEADERS OFF CACHE BOOL "" FORCE)
-
-cpmaddpackage("gh:thestk/stk#master")
-
-if(TARGET stk)
-    set_target_properties(stk PROPERTIES POSITION_INDEPENDENT_CODE ON)
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        target_compile_definitions(stk PRIVATE __OS_LINUX__)
-    elseif(APPLE)
-        target_compile_definitions(stk PRIVATE __OS_MACOSX__)
-    elseif(WIN32)
-        target_compile_definitions(stk PRIVATE __OS_WINDOWS__)
-    endif()
-endif()
-
-pd_add_external(x.clarinet~ x.clarinet~.cpp LINK_LIBRARIES stk)
-target_include_directories(x.clarinet_tilde PRIVATE "${stk_SOURCE_DIR}/include")
-
+pd_add_external(x.clarinet~ x.clarinet~.c)
 pd_add_external(x.glass~ x.glass~.c)

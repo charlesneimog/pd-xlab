@@ -4,7 +4,7 @@
 #include <cstring>
 #include <fftw3.h>
 #include <limits>
-#include <m_pd.h>
+#include "../xlab.h"
 
 static t_class *xconv_class;
 
@@ -34,16 +34,6 @@ typedef struct _xconv {
     XConvInput inputs[2];
     XConvFFT fft;
 } t_xconv;
-
-// ─────────────────────────────────────
-static size_t xconv_round_power_of_two(size_t size) {
-    size_t upper = 1;
-    while (upper < size) {
-        upper *= 2;
-    }
-    const size_t lower = upper / 2;
-    return size - lower < upper - size ? lower : upper;
-}
 
 // ─────────────────────────────────────
 static void xconv_free(t_xconv *x) {
@@ -224,8 +214,8 @@ static void *xconv_new(t_symbol *, int argc, t_atom *argv) {
         std::swap(partitionSize, filterSize);
     }
     if (partitionSize > 1) {
-        partitionSize = xconv_round_power_of_two(partitionSize);
-        filterSize = xconv_round_power_of_two(filterSize);
+        partitionSize = xlab_round_power_of_two(partitionSize);
+        filterSize = xlab_round_power_of_two(filterSize);
     }
     if (partitionSize > INT_MAX / 2 || filterSize > INT_MAX) {
         pd_error(nullptr, "[x.convolve~] partition or filter size is too large after rounding");

@@ -1,17 +1,17 @@
-#N canvas 0 0 650 520 10;
+#N canvas 0 0 674 832 10;
 #X declare -lib xlab;
 #X obj 0 17 x.docs.header x.pvoc.freeze~;
 #X obj 470 80 x.docs.status x.pvoc.freeze~;
-#N canvas 0 0 520 130 inlets 0;
+#N canvas 0 0 534 100 inlets 0;
 #X obj 4 4 x.docs.inlets x.pvoc.freeze~;
 #X restore 2 111 pd inlets;
-#N canvas 0 0 520 100 outlets 0;
+#N canvas 0 0 534 100 outlets 0;
 #X obj 4 4 x.docs.outlets x.pvoc.freeze~;
 #X restore 2 129 pd outlets;
-#N canvas 0 0 532 180 technical 0;
+#N canvas 0 0 534 216 technical 0;
 #X obj 4 4 x.docs.technical x.pvoc.freeze~;
 #X restore 2 147 pd technical;
-#N canvas 0 0 542 200 references 0;
+#N canvas 0 0 534 277 references 0;
 #X obj 4 4 x.docs.references x.pvoc.freeze~;
 #X restore 2 165 pd references;
 #X obj 0 314 x.docs.methods x.pvoc.freeze~;
@@ -30,7 +30,7 @@
 #X text 125 271 Enable DSP then freeze a tone and change the input frequency.;
 #X obj 439 245 x.docs.step 1;
 #X obj 243 215 x.loris.synth~;
-#N canvas 0 50 450 300 array 0;
+#N canvas 0 50 395 235 array 0;
 #N canvas 0 50 450 250 (subpatch) 0;
 #X array in 391011 float 4;
 #A color 0;
@@ -45,7 +45,7 @@
 #X restore 442 113 pd array;
 #X obj 538 147 declare -lib xlab;
 #X obj 125 147 tabplay~ in;
-#X obj 125 113 bng 25 250 50 0 empty empty empty 0 -10 0 10 #252525 #e8e8e8 #b0b0b0;
+#X obj 125 98 bng 18 250 50 0 empty empty empty 0 -9 0 10 #fcfcfc #000000 #000000;
 #X connect 8 0 9 0;
 #X connect 9 0 15 0;
 #X connect 10 0 11 0;
@@ -53,7 +53,6 @@
 #X connect 12 0 13 0;
 #X connect 13 0 15 0;
 #X connect 14 0 15 0;
-#X connect 15 0 16 0;
 #X connect 15 0 16 1;
 #X connect 24 0 15 0;
 #X connect 24 0 16 0;

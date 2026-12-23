@@ -110,8 +110,9 @@ static void pv_tilde_free(pv_tilde *x) {
 
 // ─────────────────────────────────────
 extern "C" void setup_x0x2epitchshift0x2estretch_tilde(void) {
-    pv_tilde_class = class_new(gensym("x.pitchshift.stretch~"), (t_newmethod)pv_tilde_new, (t_method)pv_tilde_free,
-                               sizeof(pv_tilde), CLASS_DEFAULT, A_GIMME, A_NULL);
+    pv_tilde_class =
+        class_new(gensym("x.pitchshift.stretch~"), (t_newmethod)pv_tilde_new,
+                  (t_method)pv_tilde_free, sizeof(pv_tilde), CLASS_DEFAULT, A_GIMME, A_NULL);
     CLASS_MAINSIGNALIN(pv_tilde_class, pv_tilde, s);
     class_addmethod(pv_tilde_class, (t_method)pv_tilde_dsp, gensym("dsp"), A_CANT, 0);
     class_addfloat(pv_tilde_class, (t_method)pv_tilde_float);

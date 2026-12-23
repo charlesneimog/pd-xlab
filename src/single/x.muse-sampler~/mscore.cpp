@@ -237,7 +237,8 @@ struct Engine {
     std::optional<std::vector<TextArticulation>> text_articulations;
     long long position = 0;
     int sample_rate;
-    explicit Engine(Api &a, int sr) : api(a), sample_rate(sr) {}
+    explicit Engine(Api &a, int sr) : api(a), sample_rate(sr) {
+    }
     void clear() {
         if (sampler) {
             if (track) {
@@ -254,7 +255,9 @@ struct Engine {
         text_articulations.reset();
         position = 0;
     }
-    ~Engine() { clear(); }
+    ~Engine() {
+        clear();
+    }
     const std::vector<TextArticulation> &available_text_articulations() {
         if (!text_articulations) {
             text_articulations = read_text_articulations(api, instrument);
@@ -356,18 +359,21 @@ static void list_articulations(Engine &engine) {
             fprintf(stderr, "[x.muse-sampler~] no text articulations for instrument %d\n",
                     engine.instrument);
         } else {
-            fprintf(stderr, "[x.muse-sampler~] text articulations for instrument %d\n", engine.instrument);
+            fprintf(stderr, "[x.muse-sampler~] text articulations for instrument %d\n",
+                    engine.instrument);
             for (const auto &entry : available) {
-                fprintf(stderr, "[x.muse-sampler~]   set articulation text %s%s%s\n", entry.preset.c_str(),
-                        entry.preset.empty() ? "" : "|", entry.name.c_str());
+                fprintf(stderr, "[x.muse-sampler~]   set articulation text %s%s%s\n",
+                        entry.preset.c_str(), entry.preset.empty() ? "" : "|", entry.name.c_str());
             }
         }
     } else {
-        fprintf(stderr, "[x.muse-sampler~] this MuseSampler library does not report text articulations\n");
+        fprintf(stderr,
+                "[x.muse-sampler~] this MuseSampler library does not report text articulations\n");
     }
 
-    fprintf(stderr, "[x.muse-sampler~] note articulations for 'set articulation' (availability varies by "
-                    "instrument)\n");
+    fprintf(stderr,
+            "[x.muse-sampler~] note articulations for 'set articulation' (availability varies by "
+            "instrument)\n");
     std::string line = "none";
     for (const auto &flag : note_articulations) {
         if (line.size() + flag.name.size() + 1 > 100) {

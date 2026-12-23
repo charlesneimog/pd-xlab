@@ -59,23 +59,14 @@ typedef struct _lufs {
 // ╰─────────────────────────────────────╯
 
 // ITU-R BS.1770 reference coefficients at 48 kHz.
-static const double lufs_48k_b1[3] = {
-    1.53512485958697, -2.69169618940638, 1.19839281085285
-};
-static const double lufs_48k_a1[3] = {
-    1.0, -1.69065929318241, 0.73248077421585
-};
-static const double lufs_48k_b2[3] = {
-    1.0, -2.0, 1.0
-};
-static const double lufs_48k_a2[3] = {
-    1.0, -1.99004745483398, 0.99007225036621
-};
+static const double lufs_48k_b1[3] = {1.53512485958697, -2.69169618940638, 1.19839281085285};
+static const double lufs_48k_a1[3] = {1.0, -1.69065929318241, 0.73248077421585};
+static const double lufs_48k_b2[3] = {1.0, -2.0, 1.0};
+static const double lufs_48k_a2[3] = {1.0, -1.99004745483398, 0.99007225036621};
 
 // Adapt the reference biquad to the current sample rate.
 // Equivalent to the supplied MIR::InitITURFilters().
-static void lufs_init_filter(t_lufs_biquad *filter,
-                            const double *b, const double *a, double sr) {
+static void lufs_init_filter(t_lufs_biquad *filter, const double *b, const double *a, double sr) {
     double denominator = a[2] - a[1] + 1.0;
 
     double k_over_q = (2.0 - 2.0 * a[2]) / denominator;
@@ -84,8 +75,7 @@ static void lufs_init_filter(t_lufs_biquad *filter,
 
     double vb = (b[0] - b[2]) / (1.0 - a[2]);
     double vh = (b[0] - b[1] + b[2]) / denominator;
-    double vl = (b[0] + b[1] + b[2]) /
-                (a[1] + a[2] + 1.0);
+    double vl = (b[0] + b[1] + b[2]) / (a[1] + a[2] + 1.0);
 
     double knew = tan(atan(k) * 48000.0 / sr);
     double k2 = knew * knew;
@@ -102,13 +92,10 @@ static void lufs_init_filter(t_lufs_biquad *filter,
 }
 
 // ─────────────────────────────────────
-static inline double lufs_filter(const t_lufs_biquad *filter,
-                                 t_lufs_filter_state *state, double input) {
-    double output = filter->b[0] * input
-                  + filter->b[1] * state->x1
-                  + filter->b[2] * state->x2
-                  - filter->a[1] * state->y1
-                  - filter->a[2] * state->y2;
+static inline double lufs_filter(const t_lufs_biquad *filter, t_lufs_filter_state *state,
+                                 double input) {
+    double output = filter->b[0] * input + filter->b[1] * state->x1 + filter->b[2] * state->x2 -
+                    filter->a[1] * state->y1 - filter->a[2] * state->y2;
 
     state->x2 = state->x1;
     state->x1 = input;
@@ -120,10 +107,18 @@ static inline double lufs_filter(const t_lufs_biquad *filter,
 
 // ─────────────────────────────────────
 static void lufs_flush_denormals(t_lufs_filter_state *state) {
-    if (fabs(state->x1) < 1e-20) state->x1 = 0.0;
-    if (fabs(state->x2) < 1e-20) state->x2 = 0.0;
-    if (fabs(state->y1) < 1e-20) state->y1 = 0.0;
-    if (fabs(state->y2) < 1e-20) state->y2 = 0.0;
+    if (fabs(state->x1) < 1e-20) {
+        state->x1 = 0.0;
+    }
+    if (fabs(state->x2) < 1e-20) {
+        state->x2 = 0.0;
+    }
+    if (fabs(state->y1) < 1e-20) {
+        state->y1 = 0.0;
+    }
+    if (fabs(state->y2) < 1e-20) {
+        state->y2 = 0.0;
+    }
 }
 
 // ╭─────────────────────────────────────╮
@@ -134,8 +129,9 @@ static void lufs_tick(t_lufs *x) {
     // Send the number of channels before the index/value pairs.
     outlet_float(x->out_channels, (t_float)x->nchannels);
 
-    if (!x->ready)
+    if (!x->ready) {
         return;
+    }
 
     for (int ch = 0; ch < x->nchannels; ++ch) {
         double mean_square = x->channels[ch].measurement;
@@ -144,8 +140,9 @@ static void lufs_tick(t_lufs *x) {
         if (isfinite(mean_square) && mean_square > 0.0) {
             value = -0.691 + 10.0 * log10(mean_square);
 
-            if (value < LUFS_FLOOR)
+            if (value < LUFS_FLOOR) {
                 value = LUFS_FLOOR;
+            }
         }
 
         t_atom atoms[2];
@@ -164,8 +161,12 @@ static void lufs_interval(t_lufs *x, t_floatarg ms) {
     }
 
     double interval = ms;
-    if (interval < 1.0) interval = 1.0;
-    if (interval > 60000.0) interval = 60000.0;
+    if (interval < 1.0) {
+        interval = 1.0;
+    }
+    if (interval > 60000.0) {
+        interval = 60000.0;
+    }
 
     x->interval_ms = interval;
 
@@ -180,13 +181,11 @@ static void lufs_reset(t_lufs *x) {
     clock_unset(x->clock);
 
     if (x->channels) {
-        memset(x->channels, 0,
-               (size_t)x->nchannels * sizeof(*x->channels));
+        memset(x->channels, 0, (size_t)x->nchannels * sizeof(*x->channels));
     }
 
     if (x->history) {
-        memset(x->history, 0,
-               (size_t)x->nchannels * x->window * sizeof(*x->history));
+        memset(x->history, 0, (size_t)x->nchannels * x->window * sizeof(*x->history));
     }
 
     x->position = 0;
@@ -231,8 +230,9 @@ static t_int *lufs_perform(t_int *w) {
         for (int i = 0; i < n; ++i) {
             double sample = input[i];
 
-            if (!isfinite(sample))
+            if (!isfinite(sample)) {
                 sample = 0.0;
+            }
 
             double s1 = lufs_filter(&x->stage1, &channel->s1, sample);
             double s2 = lufs_filter(&x->stage2, &channel->s2, s1);
@@ -248,8 +248,9 @@ static t_int *lufs_perform(t_int *w) {
             energy += square - history[position];
             history[position] = square;
 
-            if (++position == x->window)
+            if (++position == x->window) {
                 position = 0;
+            }
         }
 
         channel->energy = fmax(0.0, energy);
@@ -268,12 +269,10 @@ static t_int *lufs_perform(t_int *w) {
     // Wait for a complete 400 ms window, then report every interval.
     x->elapsed += (size_t)n;
 
-    if (x->filled == x->window &&
-        (!x->ready || x->elapsed >= x->period)) {
+    if (x->filled == x->window && (!x->ready || x->elapsed >= x->period)) {
 
         for (int ch = 0; ch < x->nchannels; ++ch) {
-            x->channels[ch].measurement =
-                x->channels[ch].energy / (double)x->window;
+            x->channels[ch].measurement = x->channels[ch].energy / (double)x->window;
         }
 
         x->elapsed %= x->period;
@@ -294,8 +293,7 @@ static void lufs_dsp(t_lufs *x, t_signal **sp) {
 
     clock_unset(x->clock);
 
-    if (nchannels < 1 || n < 1 || !isfinite(sr) ||
-        sr < 4000.0 || sr > 1000000.0) {
+    if (nchannels < 1 || n < 1 || !isfinite(sr) || sr < 4000.0 || sr > 1000000.0) {
         pd_error(x, "[x.lufs~] invalid DSP configuration");
         lufs_free_buffers(x);
         clock_delay(x->clock, 0);
@@ -305,8 +303,7 @@ static void lufs_dsp(t_lufs *x, t_signal **sp) {
     size_t window = (size_t)round(sr * LUFS_WINDOW_MS / 1000.0);
 
     // Allocate only during DSP graph construction, never in perform().
-    if (x->nchannels != nchannels || x->sr != sr ||
-        !x->channels || !x->history) {
+    if (x->nchannels != nchannels || x->sr != sr || !x->channels || !x->history) {
         lufs_free_buffers(x);
 
         if ((size_t)nchannels > SIZE_MAX / window / sizeof(double) ||
@@ -364,8 +361,9 @@ static void *lufs_new(t_floatarg interval) {
     x->ready = 0;
     x->interval_ms = LUFS_DEFAULT_INTERVAL_MS;
 
-    if (isfinite(interval) && interval > 0.0)
+    if (isfinite(interval) && interval > 0.0) {
         lufs_interval(x, interval);
+    }
 
     x->out_lufs = outlet_new(&x->obj, &s_list);
     x->out_channels = outlet_new(&x->obj, &s_float);
@@ -388,20 +386,16 @@ static void lufs_free(t_lufs *x) {
 __declspec(dllexport)
 #endif
 void setup_x0x2elufs_tilde(void) {
-    lufs_class = class_new(gensym("x.lufs~"),
-        (t_newmethod)lufs_new, (t_method)lufs_free,
-        sizeof(t_lufs), CLASS_MULTICHANNEL, A_DEFFLOAT, 0);
+    lufs_class = class_new(gensym("x.lufs~"), (t_newmethod)lufs_new, (t_method)lufs_free,
+                           sizeof(t_lufs), CLASS_MULTICHANNEL, A_DEFFLOAT, 0);
 
     CLASS_MAINSIGNALIN(lufs_class, t_lufs, f);
 
-    class_addmethod(lufs_class, (t_method)lufs_dsp,
-                    gensym("dsp"), A_CANT, 0);
+    class_addmethod(lufs_class, (t_method)lufs_dsp, gensym("dsp"), A_CANT, 0);
 
-    class_addmethod(lufs_class, (t_method)lufs_interval,
-                    gensym("interval"), A_FLOAT, 0);
+    class_addmethod(lufs_class, (t_method)lufs_interval, gensym("interval"), A_FLOAT, 0);
 
-    class_addmethod(lufs_class, (t_method)lufs_reset,
-                    gensym("reset"), 0);
+    class_addmethod(lufs_class, (t_method)lufs_reset, gensym("reset"), 0);
 
     class_addbang(lufs_class, (t_method)lufs_tick);
 }

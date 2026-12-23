@@ -1,5 +1,4 @@
 #include <loris.h>
-#include <m_pd.h>
 
 #include <algorithm>
 #include <atomic>
@@ -516,10 +515,7 @@ static double lfreeze_tilde_synthesize_sample(lfreeze_tilde *x, double twopi_ove
     for (auto &node : x->interpNodes) {
         // Private random state keeps background rendering independent of other
         // instances and of Pd's random-number generators.
-        x->randomState ^= x->randomState << 13;
-        x->randomState ^= x->randomState >> 17;
-        x->randomState ^= x->randomState << 5;
-        double noise = double(x->randomState) * (2.0 / 4294967296.0) - 1.0;
+        double noise = 2.0 * xlab_random_uniform(&x->randomState) - 1.0;
         sample += node.amp.value * (cos(node.phase) + node.bw.value * noise * sin(node.phase));
         node.phase += node.freq.value * twopi_over_sr + node.phaseCorrection;
         if (node.phase > 2.0 * M_PI) {
@@ -884,7 +880,7 @@ static void *lfreeze_tilde_new(t_symbol *s, int argc, t_atom *argv) {
         return nullptr;
     }
     int frameSize = static_cast<int>(frameSizeArg);
-    if ((frameSize & (frameSize - 1)) != 0) {
+    if (!xlab_is_power_of_two(frameSize)) {
         pd_error(x, "[x.loris.freeze~] FrameSize (-f) must be power of two");
         pd_free(&x->xobj.ob_pd);
         return NULL;

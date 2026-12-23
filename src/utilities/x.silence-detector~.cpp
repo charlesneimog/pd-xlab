@@ -27,7 +27,9 @@ typedef struct _switch_control {
 } switch_control;
 
 // ─────────────────────────────────────
-static void switch_control_defer(switch_control *x) { x->run = 1; }
+static void switch_control_defer(switch_control *x) {
+    x->run = 1;
+}
 
 // ─────────────────────────────────────
 static void switch_control_bang(switch_control *x) {
@@ -47,8 +49,9 @@ static t_int *switch_control_perform(t_int *w) {
     t_sample *in = (t_sample *)(w[2]);
     int n = (int)(w[3]);
 
-    if (!x->run || n <= 0)
+    if (!x->run || n <= 0) {
         return (w + 4);
+    }
 
     // --- env~ style accumulation ---
     t_sample *sump;
@@ -92,10 +95,11 @@ static t_int *switch_control_perform(t_int *w) {
 
 // ─────────────────────────────────────
 static void switch_control_dsp(switch_control *x, t_signal **sp) {
-    if (x->x_period % sp[0]->s_n)
+    if (x->x_period % sp[0]->s_n) {
         x->x_realperiod = x->x_period + sp[0]->s_n - (x->x_period % sp[0]->s_n);
-    else
+    } else {
         x->x_realperiod = x->x_period;
+    }
 
     if (sp[0]->s_n > x->x_allocforvs) {
         void *xx = resizebytes(x->x_buf, (x->x_npoints + x->x_allocforvs) * sizeof(t_sample),
@@ -143,10 +147,12 @@ static void *switch_control_new(t_symbol *s, int argc, t_atom *argv) {
 
 // ─────────────────────────────────────
 static void switch_control_free(switch_control *x) {
-    if (x->x_buf)
+    if (x->x_buf) {
         freebytes(x->x_buf, (x->x_npoints + x->x_allocforvs) * sizeof(t_sample));
-    if (x->x_sumbuf)
+    }
+    if (x->x_sumbuf) {
         freebytes(x->x_sumbuf, (x->x_npoints / x->x_period + 2) * sizeof(t_sample));
+    }
     clock_free(x->x_defer);
     clock_free(x->x_tick);
 }

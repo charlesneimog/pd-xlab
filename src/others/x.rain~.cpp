@@ -1,4 +1,4 @@
-#include "m_pd.h"
+#include "../xlab.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -36,91 +36,61 @@ struct RainMaterial {
 
 static constexpr RainMaterial RAIN_MATERIALS[] = {
     {
-        "ground",          // Material name
+     "ground",  // Material name
         {470, 1130, 2190}, // Three resonance frequencies, in Hz
-        1,                 // Damping: multiplier of resonance decay time
-        1,                 // Tone gain: resonance amplitude multiplier
-        1,                 // Splash gain: noise splash amplitude multiplier
-        0.003,             // Splash decay time: 3 ms
-        0.0007,            // Attack time: 0.7 ms
-        0.8,               // Splash low-pass cutoff multiplier
-        0,                 // Splash high-pass cutoff, in Hz
-        0,                 // Crinkle amount
-        1,                 // Initial impact amplitude multiplier
+        1, // Damping: multiplier of resonance decay time
+        1, // Tone gain: resonance amplitude multiplier
+        1, // Splash gain: noise splash amplitude multiplier
+        0.003, // Splash decay time: 3 ms
+        0.0007, // Attack time: 0.7 ms
+        0.8, // Splash low-pass cutoff multiplier
+        0, // Splash high-pass cutoff, in Hz
+        0, // Crinkle amount
+        1, // Initial impact amplitude multiplier
         {1, 1, 1, 1, 1, 1} // Background noise weights, low to high frequencies
     },
     {"leaf",
      {1300, 2700, 4300},
-     0.7,
-     0.8,
-     1,
-     0.003,
-     0.0007,
-     1.2,
-     350,
-     0.3,
-     0.8,
-     {0.3, 0.5, 0.8, 1, 1, 0.8}},
+     0.7,                                          0.8,
+     1,                                                                0.003,
+     0.0007,                                                                                        1.2,
+     350,                                                                                                                 0.3,
+     0.8,                                                                                                                                     {0.3, 0.5, 0.8, 1, 1, 0.8}                                                    },
     {"roof",
      {310, 830, 1870},
-     2.5,
-     5,
-     0.4,
-     0.002,
-     0.00015,
-     1.1,
-     600,
-     0,
-     0.8,
-     {1.2, 1.3, 1, 0.7, 0.45, 0.25}},
+     2.5,                                          5,
+     0.4,                                                              0.002,
+     0.00015,                                                                                       1.1,
+     600,                                                                                                                 0,
+     0.8,                                                                                                                                     {1.2, 1.3, 1, 0.7, 0.45, 0.25}                                                },
     {"plastic",
      {680, 1540, 3260},
-     0.65,
-     1.6,
-     1.1,
-     0.010,
-     0.0002,
-     1.4,
-     1100,
-     0.9,
-     1,
-     {0.2, 0.4, 0.8, 1.2, 1.2, 1}},
+     0.65,                                         1.6,
+     1.1,                                                              0.010,
+     0.0002,                                                                                        1.4,
+     1100,                                                                                                                0.9,
+     1,                                                                                                                                       {0.2, 0.4, 0.8, 1.2, 1.2, 1}                                                  },
     {"wood",
      {240, 560, 1210},
-     1.1,
-     5,
-     0.35,
-     0.002,
-     0.00035,
-     0.5,
-     100,
-     0,
-     0.45,
-     {1, 1.1, 0.8, 0.4, 0.2, 0.1}},
+     1.1,                                          5,
+     0.35,                                                             0.002,
+     0.00035,                                                                                       0.5,
+     100,                                                                                                                 0,
+     0.45,                                                                                                                                    {1, 1.1, 0.8, 0.4, 0.2, 0.1}                                                  },
     {"dirt",
      {180, 390, 780},
-     0.35,
-     0.25,
-     0.65,
-     0.004,
-     0.0018,
-     0.3,
-     70,
-     0,
-     0.12,
-     {0.8, 1, 0.65, 0.25, 0.1, 0.05}},
+     0.35,                                         0.25,
+     0.65,                                                             0.004,
+     0.0018,                                                                                        0.3,
+     70,                                                                                                                  0,
+     0.12,                                                                                                                                    {0.8, 1, 0.65, 0.25, 0.1, 0.05}                                               },
     {"asphalt",
      {730, 1690, 3510},
-     0.3,
-     0.45,
-     1,
-     0.005,
-     0.00035,
-     1.15,
-     750,
-     0,
-     0.65,
-     {0.3, 0.55, 0.9, 1.1, 1, 0.7}},
+     0.3,                                          0.45,
+     1,                                                                0.005,
+     0.00035,                                                                                       1.15,
+     750,                                                                                                                 0,
+     0.65,                                                                                                                                    {0.3, 0.55, 0.9, 1.1, 1, 0.7}                                                 },
 };
 
 // ─────────────────────────────────────
@@ -153,8 +123,9 @@ struct RainRamp {
         }
     }
     void advance(double seconds) {
-        if (remaining <= 0)
+        if (remaining <= 0) {
             return;
+        }
         if (seconds >= remaining - 1e-12) {
             current = target;
             remaining = 0;
@@ -261,7 +232,7 @@ static void rain_advance_controls(t_rain_tilde *x, int frames) {
         const auto &from = x->material_from;
         const auto &to = RAIN_MATERIALS[x->material];
         auto &live = x->material_live;
-#define RAIN_MATERIAL_BLEND(name) live.name = from.name + t * (to.name - from.name);
+#define RAIN_MATERIAL_BLEND(name) live.name = xlab_lerp(from.name, to.name, t);
         RAIN_MATERIAL_BLEND(damping)
         RAIN_MATERIAL_BLEND(tone_gain)
         RAIN_MATERIAL_BLEND(splash_gain)
@@ -272,38 +243,28 @@ static void rain_advance_controls(t_rain_tilde *x, int frames) {
         RAIN_MATERIAL_BLEND(crinkle)
         RAIN_MATERIAL_BLEND(impact_gain)
 #undef RAIN_MATERIAL_BLEND
-        for (int i = 0; i < 3; ++i)
-            live.frequencies[i] =
-                from.frequencies[i] + t * (to.frequencies[i] - from.frequencies[i]);
-        for (int i = 0; i < TEXTURE_BANDS; ++i)
-            live.bed_weights[i] =
-                from.bed_weights[i] + t * (to.bed_weights[i] - from.bed_weights[i]);
+        for (int i = 0; i < 3; ++i) {
+            live.frequencies[i] = xlab_lerp(from.frequencies[i], to.frequencies[i], t);
+        }
+        for (int i = 0; i < TEXTURE_BANDS; ++i) {
+            live.bed_weights[i] = xlab_lerp(from.bed_weights[i], to.bed_weights[i], t);
+        }
     }
     if (x->cdf_mix.remaining > 0) {
         x->cdf_mix.advance(seconds);
-        for (int i = 0; i <= DROP_BINS; ++i)
-            x->cdf_live[i] =
-                x->cdf_from[i] + x->cdf_mix.current * (x->drop_cdf[i] - x->cdf_from[i]);
+        for (int i = 0; i <= DROP_BINS; ++i) {
+            x->cdf_live[i] = xlab_lerp(x->cdf_from[i], x->drop_cdf[i], x->cdf_mix.current);
+        }
     }
     if (x->water_mix.remaining > 0) {
         x->water_mix.advance(seconds);
         x->water_live_size = x->water_mix.remaining > 0
                                  ? std::max(x->water_from_size, x->water_size)
                                  : x->water_size;
-        for (int i = 0; i < std::max(x->water_from_size, x->water_size); ++i)
-            x->water_live[i] =
-                x->water_from[i] + x->water_mix.current * (x->water_delta[i] - x->water_from[i]);
+        for (int i = 0; i < std::max(x->water_from_size, x->water_size); ++i) {
+            x->water_live[i] = xlab_lerp(x->water_from[i], x->water_delta[i], x->water_mix.current);
+        }
     }
-}
-
-// ─────────────────────────────────────
-static double rain_uniform(t_rain_tilde *x) {
-    uint32_t s = x->rng;
-    s ^= s << 13;
-    s ^= s >> 17;
-    s ^= s << 5;
-    x->rng = s;
-    return s * (1.0 / 4294967296.0);
 }
 
 // Marshall-Palmer: N(D)=8000 exp(-Lambda D), Lambda=4.1 R^-0.21.
@@ -336,8 +297,9 @@ static void rain_prepare_drops(t_rain_tilde *x) {
     x->drop_flux = x->rain_rate > 0 ? 8000 * std::exp(-x->drop_lambda * lo) * total : 0;
     // Even a zero-width/zero-flux endpoint needs a normalized CDF while
     // crossfading. Otherwise upper_bound could sample beyond its last bin.
-    for (int i = 1; i <= DROP_BINS; ++i)
+    for (int i = 1; i <= DROP_BINS; ++i) {
         x->drop_cdf[i] = total > 0 ? x->drop_cdf[i] / total : double(i) / DROP_BINS;
+    }
     rain_update_density(x);
     if (x->smoothing_ready) {
         x->cdf_mix.reset(0);
@@ -349,10 +311,11 @@ static void rain_prepare_drops(t_rain_tilde *x) {
 }
 
 static double rain_drop_radius(t_rain_tilde *x) {
-    double u = rain_uniform(x);
+    double u = xlab_random_uniform(&x->rng);
     if (x->smoothed.radius_min.current == x->smoothed.radius_max.current ||
-        x->cdf_live[DROP_BINS] == 0)
+        x->cdf_live[DROP_BINS] == 0) {
         return x->smoothed.radius_min.current;
+    }
     const double *upper = std::upper_bound(x->cdf_live, x->cdf_live + DROP_BINS + 1, u);
     int bin = std::min(DROP_BINS - 1, int(upper - x->cdf_live) - 1);
     double fraction = (u - x->cdf_live[bin]) / (x->cdf_live[bin + 1] - x->cdf_live[bin]);
@@ -363,14 +326,6 @@ static double rain_drop_radius(t_rain_tilde *x) {
                     x->smoothed.drop_lambda.current;
     return std::min(x->smoothed.radius_max.current,
                     x->smoothed.radius_min.current + (bin * step + offset) / 2000);
-}
-
-// ─────────────────────────────────────
-static double rain_texture_random(uint32_t &state) {
-    state ^= state << 13;
-    state ^= state >> 17;
-    state ^= state << 5;
-    return state * (1.0 / 4294967296.0);
 }
 
 // ─────────────────────────────────────
@@ -414,7 +369,7 @@ static double rain_background(t_rain_tilde *x) {
     double result = 0;
     for (int j = 0; j < TEXTURE_BANDS; ++j) {
         auto &b = x->texture[j];
-        double noise = 2 * rain_texture_random(x->bed_rng) - 1;
+        double noise = 2 * xlab_random_uniform(&x->bed_rng) - 1;
         b.lo += (1 - b.a) * (noise - b.lo);
         b.hi += (1 - b.b) * (noise - b.hi);
         double high = double(j) / (TEXTURE_BANDS - 1);
@@ -435,13 +390,14 @@ static double rain_eq2(double tau, double a, double x0, double H, double rho, do
     double Rs = std::hypot(x0 - a, H), Rl = std::hypot(x0 + a, H);
     // Algebraic rationalization of Rl-Rs avoids cancellation for small drops.
     double duration = 4 * x0 * a / ((Rl + Rs) * c);
-    if (tau <= 0 || tau >= duration)
+    if (tau <= 0 || tau >= duration) {
         return 0;
+    }
     // c^2*t^2-H^2 = (x0-a)^2 + c*tau*(2*Rs+c*tau).
     double radial2 = (x0 - a) * (x0 - a) + c * tau * (2 * Rs + c * tau);
     double cosine = (radial2 + x0 * x0 - a * a) / (2 * x0 * std::sqrt(radial2));
     // Roundoff guard only; this does not introduce a different pressure model.
-    cosine = std::max(-1.0, std::min(cosine, 1.0));
+    cosine = xlab_clip_nan_low(cosine, -1.0, 1.0);
     return rho * c / PI * std::acos(cosine);
 }
 
@@ -456,16 +412,18 @@ static double rain_bin(double lo, double hi, double a, double x0, double H, doub
     double duration = 4 * x0 * a / ((Rl + Rs) * c);
     lo = std::max(0.0, lo);
     hi = std::min(duration, hi);
-    if (hi <= lo)
+    if (hi <= lo) {
         return 0;
+    }
     static constexpr double nodes[] = {0.1834346424956498, 0.5255324099163290, 0.7966664774136267,
                                        0.9602898564975363};
     static constexpr double weights[] = {0.3626837833783620, 0.3137066458778873, 0.2223810344533745,
                                          0.1012285362903763};
     double mid = (lo + hi) / 2, half = (hi - lo) / 2, sum = 0;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; ++i) {
         sum += weights[i] * (rain_eq2(mid - half * nodes[i], a, x0, H, rho, c) +
                              rain_eq2(mid + half * nodes[i], a, x0, H, rho, c));
+    }
     return sum * half * sr;
 }
 
@@ -475,12 +433,14 @@ static int rain_kernel(double *out, double fraction, double a, double x0, const 
            Rl = std::hypot(x0 + a, x->smoothed.height.current);
     double duration = 4 * x0 * a / ((Rl + Rs) * x->smoothed.c.current);
     int count = static_cast<int>(std::ceil(duration * x->sample_rate + fraction));
-    if (count > MAX_KERNEL)
+    if (count > MAX_KERNEL) {
         return 0;
-    for (int i = 0; i < count; ++i)
+    }
+    for (int i = 0; i < count; ++i) {
         out[i] = rain_bin((i - fraction) / x->sample_rate, (i + 1 - fraction) / x->sample_rate, a,
                           x0, x->smoothed.height.current, x->smoothed.rho.current,
                           x->smoothed.c.current, x->sample_rate);
+    }
     return count;
 }
 
@@ -504,16 +464,19 @@ static bool rain_prepare_water(t_rain_tilde *x) {
     x->water_mix.reset(0);
     x->water_mix.aim(1, x->ramp_seconds);
     x->water_size = 0;
-    if (!x->pinch_size || x->cone_length <= 0)
+    if (!x->pinch_size || x->cone_length <= 0) {
         return false;
+    }
     // Section 2.2: s=sqrt(A/pi)/lambda; A=pi*opening_radius^2.
     double s = x->opening_radius / x->splay;
     double z = 0, previous = 0, scale = 0;
-    for (int i = 0; i < x->pinch_size; ++i)
+    for (int i = 0; i < x->pinch_size; ++i) {
         scale = std::max(scale, std::fabs(x->pinch[i]));
+    }
     int source_frames = static_cast<int>(std::ceil(x->pinch_size * x->sample_rate / x->pinch_rate));
-    if (source_frames > MAX_WATER - 2)
+    if (source_frames > MAX_WATER - 2) {
         return false;
+    }
     for (int n = 0; n < MAX_WATER - 1; ++n) {
         int index = static_cast<int>(std::floor(n * x->pinch_rate / x->sample_rate));
         double v0 = index < x->pinch_size ? x->pinch[index] : 0;
@@ -553,7 +516,7 @@ static void rain_trigger(t_rain_tilde *x, double arrival, bool manual = false) {
         std::nextafter(std::max(x->smoothed.radius_max.current, x->smoothed.opening_radius.current),
                        INFINITY));
     const double outer = std::max(inner, x->smoothed.outer.current);
-    double x0 = std::sqrt(inner * inner + rain_uniform(x) * (outer * outer - inner * inner));
+    double x0 = std::sqrt(xlab_lerp(inner * inner, outer * outer, xlab_random_uniform(&x->rng)));
 
     // Empirical scene input added to Section 3.1; equal limits still fix size.
     double a = rain_drop_radius(x);
@@ -601,12 +564,13 @@ static void rain_trigger(t_rain_tilde *x, double arrival, bool manual = false) {
     // Manual bangs always receive detail. Selection uses a separate PRNG so
     // enabling these layers never changes paper-event positions or sizes.
     if (x->hybrid_mix > 0 &&
-        (manual || rain_texture_random(x->texture_rng) <
+        (manual || xlab_random_uniform(&x->texture_rng) <
                        std::min(1.0, 800 / std::max(1.0, x->smoothed.density.current)))) {
         v.detail_start = v.hard_start;
         double pulse_area = 0;
-        for (int k = 0; k < v.hard_size; ++k)
+        for (int k = 0; k < v.hard_size; ++k) {
             pulse_area += v.hard[k] / x->sample_rate;
+        }
         // Artistic excitation gain from pulse area, referenced to 48 kHz;
         // it is not a calibrated pressure/energy relationship from the paper.
         double body = pulse_area * 48000 * v.amplitude * 5 * v.size_gain;
@@ -616,9 +580,10 @@ static void rain_trigger(t_rain_tilde *x, double arrival, bool manual = false) {
         // This is event-level sound design; layer controls still apply.
         double sparse = 1 - std::min(1.0, x->smoothed.density.current / 150);
         sparse = sparse * sparse * (3 - 2 * sparse);
-        v.noise_rng = static_cast<uint32_t>(rain_texture_random(x->texture_rng) * 4294967296.0);
-        if (!v.noise_rng)
+        v.noise_rng = xlab_xorshift32(&x->texture_rng);
+        if (!v.noise_rng) {
             v.noise_rng = 1;
+        }
         v.splash_env = body * material.splash_gain * (1 - 0.35 * sparse);
         double splash_seconds = material.splash_seconds * (1 + 1.667 * size) * (1 - 0.6 * sparse);
         v.splash_decay = std::exp(-1 / (splash_seconds * x->sample_rate));
@@ -635,20 +600,21 @@ static void rain_trigger(t_rain_tilde *x, double arrival, bool manual = false) {
         // fixed chord. Larger drops emphasize lower, more damped modes. These
         // frequency/decay distributions are perceptual choices, not paper math.
         double size_pitch = 1 / std::sqrt(std::max(0.5, a / 0.001));
-        double jitter = 0.75 + 0.5 * rain_texture_random(x->texture_rng);
+        double jitter = 0.75 + 0.5 * xlab_random_uniform(&x->texture_rng);
         double decay = x->smoothed.resonance.current * 0.001 * material.damping *
-                       (0.65 + 0.55 * rain_texture_random(x->texture_rng));
+                       (0.65 + 0.55 * xlab_random_uniform(&x->texture_rng));
         double longest_decay = 0;
         for (int k = 0; k < 3; ++k) {
-            double mode_jitter = 0.85 + 0.3 * rain_texture_random(x->texture_rng);
+            double mode_jitter = 0.85 + 0.3 * xlab_random_uniform(&x->texture_rng);
             double mode_decay =
-                decay * (0.7 + 0.3 * rain_texture_random(x->texture_rng)) / (1 + 0.6 * k);
+                decay * (0.7 + 0.3 * xlab_random_uniform(&x->texture_rng)) / (1 + 0.6 * k);
             mode_decay /= std::sqrt(std::max(1.0, a / 0.001));
             longest_decay = std::max(longest_decay, mode_decay);
             double strength = body * material.tone_gain * (1 + 1.5 * sparse) *
-                              (0.45 + 0.35 * rain_texture_random(x->texture_rng)) / (1 + k);
-            if (rain_texture_random(x->texture_rng) < 0.5)
+                              (0.45 + 0.35 * xlab_random_uniform(&x->texture_rng)) / (1 + k);
+            if (xlab_random_uniform(&x->texture_rng) < 0.5) {
                 strength = -strength;
+            }
             rain_ring(v.rings[k], material.frequencies[k] * size_pitch * jitter * mode_jitter,
                       mode_decay, strength, x->sample_rate);
         }
@@ -657,11 +623,11 @@ static void rain_trigger(t_rain_tilde *x, double arrival, bool manual = false) {
         // Here I implement an optional, rare water plink. It is deliberately
         // quiet, short and low pitched; it is NOT the paper's Eq. 3 cone model.
         // Explicit plinks level enables it independently of surface water.
-        if (x->smoothed.plinks.current > 0 && rain_texture_random(x->texture_rng) < 0.08) {
+        if (x->smoothed.plinks.current > 0 && xlab_random_uniform(&x->texture_rng) < 0.08) {
             v.plink_start =
                 v.detail_start +
-                int((0.004 + 0.008 * rain_texture_random(x->texture_rng)) * x->sample_rate);
-            rain_ring(v.plink, 650 + 950 * rain_texture_random(x->texture_rng), 0.004, body * 0.3,
+                int((0.004 + 0.008 * xlab_random_uniform(&x->texture_rng)) * x->sample_rate);
+            rain_ring(v.plink, 650 + 950 * xlab_random_uniform(&x->texture_rng), 0.004, body * 0.3,
                       x->sample_rate);
             v.detail_end = std::max(v.detail_end, v.plink_start + int(0.028 * x->sample_rate));
         }
@@ -685,13 +651,14 @@ static t_int *rain_perform(t_int *w) {
         // mean density. Unlike the paper buffer-count scheme below, sparse rain
         // no longer repeats at nearly fixed intervals. This is a hybrid addition.
         if (x->smoothed.density.current > 0) {
-            if (x->arrival_hazard < 0)
-                x->arrival_hazard = -std::log1p(-rain_uniform(x));
+            if (x->arrival_hazard < 0) {
+                x->arrival_hazard = -std::log1p(-xlab_random_uniform(&x->rng));
+            }
             double duration = n / x->sample_rate, elapsed = 0;
             while (x->arrival_hazard < x->smoothed.density.current * (duration - elapsed)) {
                 elapsed += x->arrival_hazard / x->smoothed.density.current;
                 rain_trigger(x, elapsed * x->sample_rate);
-                x->arrival_hazard = -std::log1p(-rain_uniform(x));
+                x->arrival_hazard = -std::log1p(-xlab_random_uniform(&x->rng));
             }
             x->arrival_hazard -= x->smoothed.density.current * (duration - elapsed);
         }
@@ -701,8 +668,9 @@ static t_int *rain_perform(t_int *w) {
         x->count_fraction += x->smoothed.density.current * n / x->sample_rate;
         int count = static_cast<int>(x->count_fraction);
         x->count_fraction -= count;
-        for (int i = 0; i < count; ++i)
-            rain_trigger(x, rain_uniform(x) * n);
+        for (int i = 0; i < count; ++i) {
+            rain_trigger(x, xlab_random_uniform(&x->rng) * n);
+        }
     }
     while (x->pending > 0) {
         rain_trigger(x, 0, true);
@@ -715,15 +683,17 @@ static t_int *rain_perform(t_int *w) {
     const double bed_tau = bed_target > bed_begin ? BED_ATTACK_SECONDS : BED_RELEASE_SECONDS;
     const double bed_follow = -std::expm1(-n / (bed_tau * x->sample_rate));
     x->bed_envelope += bed_follow * (bed_target - x->bed_envelope);
-    if (bed_target == 0 && x->bed_envelope < 1e-12)
+    if (bed_target == 0 && x->bed_envelope < 1e-12) {
         x->bed_envelope = 0;
+    }
     const double bed_step = (x->bed_envelope - bed_begin) / n;
     for (int i = 0; i < n; ++i) {
         double l = 0;
         for (int j = 0; j < x->active;) {
             RainVoice &v = x->voices[j];
-            if (v.water_size && x->water_live_size)
+            if (v.water_size && x->water_live_size) {
                 v.end = std::max(v.end, v.water_start + v.water_size + x->water_live_size - 1);
+            }
             // Track only drops whose first layer starts in this block.
             // v.age - i is this voice's age at the beginning of the block;
             // later water arrivals and tails from older drops are excluded.
@@ -732,25 +702,27 @@ static t_int *rain_perform(t_int *w) {
             drop_played = drop_played || new_drop;
             double p = 0;
             int hard = v.age - v.hard_start;
-            if (hard >= 0 && hard < v.hard_size)
+            if (hard >= 0 && hard < v.hard_size) {
                 p = v.amplitude * v.hard[hard];
+            }
             int water = v.age - v.water_start;
             if (water >= 0 && v.water_size) {
                 int begin = std::max(0, water - x->water_live_size + 1);
                 int end = std::min(v.water_size - 1, water);
-                for (int k = begin; k <= end; ++k)
+                for (int k = begin; k <= end; ++k) {
                     p += x->surface_mix.current * v.water[k] * x->water_live[water - k];
+                }
             }
             // Here I implement the short filtered-noise splash, with a soft
             // attack and exponential tail. It is a perceptual layer, NOT Eq. 2.
             double detail = 0;
             if (v.age >= v.detail_start && v.age < v.detail_end) {
-                double noise = 2 * rain_texture_random(v.noise_rng) - 1;
+                double noise = 2 * xlab_random_uniform(&v.noise_rng) - 1;
                 v.splash_lp += (1 - v.splash_coeff) * (noise - v.splash_lp);
                 v.splash_low += (1 - v.splash_highpass_coeff) * (v.splash_lp - v.splash_low);
                 // Irregular amplitude flutter gives thin plastic a crinkly tail.
                 // All voices consume the same random sequence for material comparisons.
-                double motion = 2 * rain_texture_random(v.noise_rng) - 1;
+                double motion = 2 * xlab_random_uniform(&v.noise_rng) - 1;
                 v.flutter += (1 - v.flutter_coeff) * (motion - v.flutter);
                 double texture =
                     (v.splash_lp - v.splash_low) *
@@ -759,10 +731,12 @@ static t_int *rain_perform(t_int *w) {
                 detail = x->splash_smooth * texture * v.splash_env * v.attack;
                 v.splash_env *= v.splash_decay;
                 // Here I mix the quiet surface resonances separately from splash.
-                for (auto &ring : v.rings)
+                for (auto &ring : v.rings) {
                     detail += x->tone_smooth * rain_ring_sample(ring) * v.attack;
-                if (v.age >= v.plink_start)
+                }
+                if (v.age >= v.plink_start) {
                     detail += x->plinks_smooth * rain_ring_sample(v.plink);
+                }
             }
             // Here I blend the paper transient with the perceptual layers.
             // model paper restores its full level and removes all added layers.
@@ -770,16 +744,19 @@ static t_int *rain_perform(t_int *w) {
                 x->hybrid_mix * detail;
             // Linear absolute peak of the strongest new drop in this block,
             // including output gain, but excluding the bed and other drops.
-            if (new_drop)
+            if (new_drop) {
                 drop_peak = std::max(drop_peak, std::fabs(p * x->smoothed.gain.current));
+            }
             l += p; // Section 3.1: linear superposition at the mono listener.
             ++v.age;
             if (v.age >= v.end) {
                 --x->active;
-                if (j < x->active)
+                if (j < x->active) {
                     v = x->voices[x->active];
-            } else
+                }
+            } else {
                 ++j;
+            }
         }
         // Advance the noise even at zero volume. Interpolate the envelope
         // within this DSP block so the continuous bed has no boundary steps.
@@ -800,7 +777,7 @@ static t_int *rain_perform(t_int *w) {
 static void rain_density(t_rain_tilde *x, t_floatarg value) {
     if (std::isfinite(value)) {
         x->automatic_density = false;
-        x->density = std::max(0.0, std::min(double(value), MAX_DENSITY));
+        x->density = xlab_clamp(value, 0.0, MAX_DENSITY);
     }
 }
 
@@ -812,13 +789,15 @@ static void rain_rainrate(t_rain_tilde *x, t_floatarg value) {
     const bool changed = x->rain_rate != value;
     x->rain_rate = value;
     // Dry weather keeps the last wet size law available for manual bangs.
-    if (value > 0)
+    if (value > 0) {
         x->drop_lambda = 4.1 * std::pow(double(value), -0.21);
+    }
     x->automatic_density = true;
-    if (changed)
+    if (changed) {
         rain_prepare_drops(x);
-    else
+    } else {
         rain_update_density(x);
+    }
 }
 
 static void rain_collection(t_rain_tilde *x, t_floatarg value) {
@@ -832,40 +811,48 @@ static void rain_collection(t_rain_tilde *x, t_floatarg value) {
 
 // ─────────────────────────────────────
 static void rain_bang(t_rain_tilde *x) {
-    if (x->pending < MAX_VOICES)
+    if (x->pending < MAX_VOICES) {
         ++x->pending;
-    else
+    } else {
         pd_error(x, "x.rain~: pending drop capacity exceeded");
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_seed(t_rain_tilde *x, t_floatarg value) {
-    if (!std::isfinite(value))
+    if (!std::isfinite(value)) {
         return;
+    }
     double v = std::fmod(std::trunc(double(value)), 4294967296.0);
-    if (v < 0)
+    if (v < 0) {
         v += 4294967296.0;
+    }
     x->arrival_hazard = -1;
     x->rng = static_cast<uint32_t>(v);
-    if (!x->rng)
+    if (!x->rng) {
         x->rng = 1;
+    }
     x->texture_rng = x->rng ^ 0x9e3779b9u;
-    if (!x->texture_rng)
+    if (!x->texture_rng) {
         x->texture_rng = 1;
+    }
     x->bed_rng = x->rng ^ 0x85ebca6bu;
-    if (!x->bed_rng)
+    if (!x->bed_rng) {
         x->bed_rng = 1;
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_radius(t_rain_tilde *x, t_floatarg lo, t_floatarg hi) {
     if (!std::isfinite(lo) || !std::isfinite(hi) || lo <= 0 || hi < lo || hi > 0.02 ||
         hi >= x->inner) {
-        pd_error(x, "x.rain~: radius min max in meters: 0 < min <= max <= 0.02, max < inner radius");
+        pd_error(x,
+                 "x.rain~: radius min max in meters: 0 < min <= max <= 0.02, max < inner radius");
         return;
     }
-    if (x->radius_min == lo && x->radius_max == hi)
+    if (x->radius_min == lo && x->radius_max == hi) {
         return;
+    }
     x->radius_min = lo;
     x->radius_max = hi;
     rain_prepare_drops(x);
@@ -875,8 +862,8 @@ static void rain_radius(t_rain_tilde *x, t_floatarg lo, t_floatarg hi) {
 static void rain_area(t_rain_tilde *x, t_floatarg inner, t_floatarg outer) {
     if (!std::isfinite(inner) || !std::isfinite(outer) ||
         inner <= std::max(x->radius_max, x->opening_radius) || outer < inner || outer > 1000) {
-        pd_error(x,
-                 "x.rain~: area inner outer in meters: inner > source radii, inner <= outer <= 1000");
+        pd_error(
+            x, "x.rain~: area inner outer in meters: inner > source radii, inner <= outer <= 1000");
         return;
     }
     x->inner = inner;
@@ -885,46 +872,50 @@ static void rain_area(t_rain_tilde *x, t_floatarg inner, t_floatarg outer) {
 
 // ─────────────────────────────────────
 static void rain_height(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value) && value > 0 && value <= 1000)
+    if (std::isfinite(value) && value > 0 && value <= 1000) {
         x->height = value;
-    else
+    } else {
         pd_error(x, "x.rain~: height must be in (0, 1000] meters");
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_amplitude(t_rain_tilde *x, t_floatarg value) {
     // Section 2.1 names A(vterm) but DOES NOT give its function of velocity.
     // Accept A itself (surface step velocity), rather than inventing a law.
-    if (std::isfinite(value) && value >= 0 && value <= 1000)
+    if (std::isfinite(value) && value >= 0 && value <= 1000) {
         x->amplitude = value;
-    else
+    } else {
         pd_error(x, "x.rain~: amplitude A(vterm) must be in [0,1000] m/s");
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_gain(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value) && value >= 0 && value <= 1000000)
+    if (std::isfinite(value) && value >= 0 && value <= 1000000) {
         x->gain = value;
-    else
+    } else {
         pd_error(x, "x.rain~: gain must be in [0,1000000]");
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_surface(t_rain_tilde *x, t_symbol *name) {
-    if (!std::strcmp(name->s_name, "hard"))
+    if (!std::strcmp(name->s_name, "hard")) {
         x->water_surface = false;
-    else if (!std::strcmp(name->s_name, "water") && x->water_size)
+    } else if (!std::strcmp(name->s_name, "water") && x->water_size) {
         x->water_surface = true;
-    else
+    } else {
         pd_error(x, "x.rain~: use surface hard, or configure cone and pinch before surface water");
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_cone(t_rain_tilde *x, t_floatarg l, t_floatarg radius, t_floatarg splay) {
     if (!std::isfinite(l) || !std::isfinite(radius) || !std::isfinite(splay) || l <= 0 || l > 1 ||
         radius <= 0 || radius > 0.02 || radius >= x->inner || splay <= 0 || radius / splay <= l) {
-        pd_error(x,
-                 "x.rain~: cone l radius lambda requires l>0, radius<=0.02 m and s=radius/lambda>l");
+        pd_error(
+            x, "x.rain~: cone l radius lambda requires l>0, radius<=0.02 m and s=radius/lambda>l");
         return;
     }
     x->cone_length = l;
@@ -932,8 +923,9 @@ static void rain_cone(t_rain_tilde *x, t_floatarg l, t_floatarg radius, t_floata
     x->splay = splay;
     if (!rain_prepare_water(x)) {
         x->water_surface = false;
-        if (x->pinch_size)
+        if (x->pinch_size) {
             pd_error(x, "x.rain~: cone response exceeds water buffer capacity");
+        }
     }
 }
 
@@ -944,8 +936,9 @@ static void rain_pinch(t_rain_tilde *x, t_symbol *name, t_floatarg rate) {
     t_word *words = nullptr;
     if (!array || !garray_getfloatwords(array, &size, &words) || size < 1 || size > MAX_PINCH ||
         !std::isfinite(rate) || rate < 0) {
-        pd_error(x, "x.rain~: pinch requires a float array of 1..2048 velocity samples and optional "
-                    "sample rate");
+        pd_error(x,
+                 "x.rain~: pinch requires a float array of 1..2048 velocity samples and optional "
+                 "sample rate");
         return;
     }
     double input_rate = rate > 0 ? rate : x->sample_rate;
@@ -953,15 +946,17 @@ static void rain_pinch(t_rain_tilde *x, t_symbol *name, t_floatarg rate) {
         pd_error(x, "x.rain~: pinch sample rate must be 1000..384000 Hz");
         return;
     }
-    for (int i = 0; i < size; ++i)
+    for (int i = 0; i < size; ++i) {
         if (!std::isfinite(words[i].w_float) || std::fabs(words[i].w_float) > 1000) {
             pd_error(x, "x.rain~: pinch samples must be finite velocities within +/-1000 m/s");
             return;
         }
+    }
     x->pinch_size = size;
     x->pinch_rate = input_rate;
-    for (int i = 0; i < size; ++i)
+    for (int i = 0; i < size; ++i) {
         x->pinch[i] = words[i].w_float;
+    }
     if (!rain_prepare_water(x)) {
         x->water_surface = false;
         pd_error(x, "x.rain~: configure cone; waveform plus tail must fit the water buffer");
@@ -994,24 +989,28 @@ static void rain_status(t_rain_tilde *x) {
 
 // ─────────────────────────────────────
 static void rain_model(t_rain_tilde *x, t_symbol *name) {
-    if (!std::strcmp(name->s_name, "hybrid"))
+    if (!std::strcmp(name->s_name, "hybrid")) {
         x->hybrid = true;
-    else if (!std::strcmp(name->s_name, "paper"))
+    } else if (!std::strcmp(name->s_name, "paper")) {
         x->hybrid = false;
-    else
+    } else {
         pd_error(x, "x.rain~: model must be hybrid or paper");
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_material(t_rain_tilde *x, t_symbol *name) {
     const char *selected = name->s_name;
-    if (!std::strcmp(selected, "plastic-bag"))
+    if (!std::strcmp(selected, "plastic-bag")) {
         selected = "plastic";
-    if (!std::strcmp(selected, "dirt-floor"))
+    }
+    if (!std::strcmp(selected, "dirt-floor")) {
         selected = "dirt";
-    if (!std::strcmp(selected, "asphalt-floor"))
+    }
+    if (!std::strcmp(selected, "asphalt-floor")) {
         selected = "asphalt";
-    for (int i = 0; i < MATERIAL_COUNT; ++i)
+    }
+    for (int i = 0; i < MATERIAL_COUNT; ++i) {
         if (!std::strcmp(selected, RAIN_MATERIALS[i].name)) {
             if (x->material != i) {
                 x->material_from = x->material_live;
@@ -1021,71 +1020,82 @@ static void rain_material(t_rain_tilde *x, t_symbol *name) {
             }
             return;
         }
+    }
     pd_error(x, "x.rain~: material must be plastic, roof, wood, dirt, asphalt, ground or leaf");
 }
 
 // ─────────────────────────────────────
 // Independent layer levels; clamps are UI limits, not paper equations.
 static void rain_impact(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value))
-        x->impact = std::max(0.0, std::min(double(value), 1.0));
+    if (std::isfinite(value)) {
+        x->impact = xlab_clamp(value, 0.0, 1.0);
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_splash(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value))
-        x->splash = std::max(0.0, std::min(double(value), 1.0));
+    if (std::isfinite(value)) {
+        x->splash = xlab_clamp(value, 0.0, 1.0);
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_tone(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value))
-        x->tone = std::max(0.0, std::min(double(value), 1.0));
+    if (std::isfinite(value)) {
+        x->tone = xlab_clamp(value, 0.0, 1.0);
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_plinks(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value))
-        x->plinks = std::max(0.0, std::min(double(value), 1.0));
+    if (std::isfinite(value)) {
+        x->plinks = xlab_clamp(value, 0.0, 1.0);
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_bed(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value))
-        x->bed = std::max(0.0, std::min(double(value), 1.0));
+    if (std::isfinite(value)) {
+        x->bed = xlab_clamp(value, 0.0, 1.0);
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_brightness(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value))
-        x->brightness = std::max(0.0, std::min(double(value), 1.0));
+    if (std::isfinite(value)) {
+        x->brightness = xlab_clamp(value, 0.0, 1.0);
+    }
 }
 
 // ─────────────────────────────────────
 static void rain_resonance(t_rain_tilde *x, t_floatarg value) {
-    if (std::isfinite(value))
-        x->resonance = std::max(1.0, std::min(double(value), 30.0));
+    if (std::isfinite(value)) {
+        x->resonance = xlab_clamp(value, 1.0, 30.0);
+    }
 }
 
 // ─────────────────────────────────────
 // [smooth 100( sets the duration of subsequent target changes (milliseconds).
 static void rain_smooth(t_rain_tilde *x, t_floatarg milliseconds) {
-    if (std::isfinite(milliseconds) && milliseconds >= 1 && milliseconds <= 10000)
+    if (std::isfinite(milliseconds) && milliseconds >= 1 && milliseconds <= 10000) {
         x->ramp_seconds = milliseconds / 1000.0;
-    else
+    } else {
         pd_error(x, "x.rain~: smooth expects 1..10000 milliseconds");
+    }
 }
 
 static void rain_legacy(t_rain_tilde *x, t_symbol *, int, t_atom *) {
     pd_error(
-        x, "x.rain~: unsupported control; use impact/splash/tone/plinks/bed or radius, area, height, "
-           "amplitude and gain (see rain~.md)");
+        x,
+        "x.rain~: unsupported control; use impact/splash/tone/plinks/bed or radius, area, height, "
+        "amplitude and gain (see rain~.md)");
 }
 
 // ─────────────────────────────────────
 static void rain_dsp(t_rain_tilde *x, t_signal **sp) {
-    if (x->drop_clock)
+    if (x->drop_clock) {
         clock_unset(x->drop_clock);
+    }
     double sr = sp[0]->s_sr;
     if (!std::isfinite(sr) || sr < 1000 || sr > 384000) {
         pd_error(x, "x.rain~: supported sample rates are 1000..384000 Hz");
@@ -1111,8 +1121,9 @@ static void rain_drop_tick(t_rain_tilde *x) {
 }
 
 static void rain_free(t_rain_tilde *x) {
-    if (x->drop_clock)
+    if (x->drop_clock) {
         clock_free(x->drop_clock);
+    }
 }
 
 // [x.rain~], [x.rain~ 100], [x.rain~ -bang], [x.rain~ 100 -bang].
@@ -1143,8 +1154,9 @@ static void *rain_new(t_symbol *, int argc, t_atom *argv) {
     x->ramp_seconds = 0.1;
     x->smoothing_ready = false;
     x->sample_rate = sys_getsr();
-    if (x->sample_rate < 1000 || x->sample_rate > 384000 || !std::isfinite(x->sample_rate))
+    if (x->sample_rate < 1000 || x->sample_rate > 384000 || !std::isfinite(x->sample_rate)) {
         x->sample_rate = 44100;
+    }
     // Scene/playback defaults, NOT measured values supplied by the paper.
     x->radius_min = 0.0001;
     x->radius_max = 0.003; // Truncated empirical range: diameter 0.2..6 mm.
@@ -1170,14 +1182,17 @@ static void *rain_new(t_symbol *, int argc, t_atom *argv) {
     x->count_fraction = 0;
     x->dropped = 0;
     x->rng = 0x12345678u ^ static_cast<uint32_t>(reinterpret_cast<uintptr_t>(x));
-    if (!x->rng)
+    if (!x->rng) {
         x->rng = 1;
+    }
     x->texture_rng = x->rng ^ 0x9e3779b9u;
-    if (!x->texture_rng)
+    if (!x->texture_rng) {
         x->texture_rng = 1;
+    }
     x->bed_rng = x->rng ^ 0x85ebca6bu;
-    if (!x->bed_rng)
+    if (!x->bed_rng) {
         x->bed_rng = 1;
+    }
     x->bed_envelope = 0;
     x->hybrid = true;
     x->arrival_hazard = -1;

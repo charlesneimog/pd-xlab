@@ -1,4 +1,4 @@
-#include <m_pd.h>
+#include "../../xlab.h"
 
 #include <limits.h>
 #include <math.h>
@@ -82,10 +82,11 @@ static const double high_band_correction[] = {-0.377, -0.338, -0.232, -0.472, -0
 
 // ─────────────────────────────────────
 static const double gain_kernel[2][2 * KERNEL_RADIUS + 1] = {
-    {0.02180, 0.01490, 0.05240, 0.03850, -0.07520, 0.54150, -0.07520, 0.03850, 0.05240, 0.01490,
+    {0.02180, 0.01490, 0.05240,  0.03850, -0.07520, 0.54150, -0.07520, 0.03850, 0.05240,  0.01490,
      0.02180},
     {0.00770, 0.12950, -0.02030, 0.09970, -0.12750, 0.67900, -0.12750, 0.09970, -0.02030, 0.12950,
-     0.00770}};
+     0.00770}
+};
 
 // ─────────────────────────────────────
 typedef struct {
@@ -96,57 +97,44 @@ typedef struct {
 static const struct {
     double sample_rate;
     t_eq_band bands[CORRECTION_FILTERS];
-} correction_presets[] = {{44100,
-                           {{71, 1.40, -0.670},
-                            {123.7, 2.45, 4.070},
-                            {189.8, 1.80, -3.930},
-                            {274.4, 1.45, 0.850},
-                            {15460, 5.00, 1.022},
-                            {15600, 1.00, 3.450},
-                            {17520, 0.99, -8.050},
-                            {20000, 1.0, 0.0}}},
-                          {48000,
-                           {{71, 1.40, -0.670},
-                            {123.7, 2.45, 4.070},
-                            {189.8, 1.80, -3.930},
-                            {274.4, 1.45, 0.850},
-                            {7600, 0.70, 0.300},
-                            {17000, 1.20, 0.600},
-                            {17705, 1.00, -7.400},
-                            {20000, 1.0, 0.0}}},
-                          {96000,
-                           {{71, 1.40, -0.670},
-                            {123.7, 2.41, 3.900},
-                            {189.8, 1.80, -3.930},
-                            {274.4, 1.45, 0.850},
-                            {6000, 0.92, 3.200},
-                            {11500, 1.10, -1.600},
-                            {16940, 0.69, -11.300},
-                            {31740, 0.80, 1.600}}},
-                          {192000,
-                           {{71, 1.40, -0.670},
-                            {123.7, 2.45, 4.000},
-                            {189.8, 1.80, -3.930},
-                            {274.4, 1.45, 0.850},
-                            {5800, 0.80, 6.200},
-                            {16152, 0.50, -14.850},
-                            {29000, 1.00, 0.800},
-                            {41500, 0.66, 3.600}}}};
-
-// ─────────────────────────────────────
-static double clamp(double value, double low, double high) {
-    return fmin(fmax(value, low), high);
-}
-
-// ─────────────────────────────────────
-static double db_to_gain(double db) {
-    return pow(10.0, db / 20.0);
-}
-
-// ─────────────────────────────────────
-static double magnitude_to_db(double magnitude) {
-    return magnitude > 0.0 ? fmax(_mindBFS, 20.0 * log10(magnitude)) : _mindBFS;
-}
+} correction_presets[] = {
+    {44100,
+     {{71, 1.40, -0.670},
+      {123.7, 2.45, 4.070},
+      {189.8, 1.80, -3.930},
+      {274.4, 1.45, 0.850},
+      {15460, 5.00, 1.022},
+      {15600, 1.00, 3.450},
+      {17520, 0.99, -8.050},
+      {20000, 1.0, 0.0}}   },
+    {48000,
+     {{71, 1.40, -0.670},
+      {123.7, 2.45, 4.070},
+      {189.8, 1.80, -3.930},
+      {274.4, 1.45, 0.850},
+      {7600, 0.70, 0.300},
+      {17000, 1.20, 0.600},
+      {17705, 1.00, -7.400},
+      {20000, 1.0, 0.0}}   },
+    {96000,
+     {{71, 1.40, -0.670},
+      {123.7, 2.41, 3.900},
+      {189.8, 1.80, -3.930},
+      {274.4, 1.45, 0.850},
+      {6000, 0.92, 3.200},
+      {11500, 1.10, -1.600},
+      {16940, 0.69, -11.300},
+      {31740, 0.80, 1.600}}},
+    {192000,
+     {{71, 1.40, -0.670},
+      {123.7, 2.45, 4.000},
+      {189.8, 1.80, -3.930},
+      {274.4, 1.45, 0.850},
+      {5800, 0.80, 6.200},
+      {16152, 0.50, -14.850},
+      {29000, 1.00, 0.800},
+      {41500, 0.66, 3.600}}}
+};
 
 // ─────────────────────────────────────
 static double hz_to_bark(double hz) {
@@ -163,7 +151,7 @@ static double bark_to_hz(double bark) {
 // ╰─────────────────────────────────────╯
 
 static double shape_amount(double value) {
-    const double amount = clamp(value, -1.0, 1.0);
+    const double amount = xlab_clip_nan_low(value, -1.0, 1.0);
     return 0.5 * (amount * amount * amount + amount);
 }
 
@@ -184,7 +172,7 @@ static void xmasker_clear(t_xmasker *x, t_floatarg value) {
 // ─────────────────────────────────────
 static void xmasker_cleanup(t_xmasker *x, t_floatarg value) {
     if (isfinite(value)) {
-        const double amount = clamp(value, 0.0, 1.0);
+        const double amount = xlab_clip_nan_low(value, 0.0, 1.0);
         x->cleanup = fmin(1.0, 0.91 * (sqrt(amount) + 0.1 * amount));
     }
 }
@@ -192,35 +180,35 @@ static void xmasker_cleanup(t_xmasker *x, t_floatarg value) {
 // ─────────────────────────────────────
 static void xmasker_stereo(t_xmasker *x, t_floatarg value) {
     if (isfinite(value)) {
-        x->stereo = clamp(value, 0.0, 1.0);
+        x->stereo = xlab_clip_nan_low(value, 0.0, 1.0);
     }
 }
 
 // ─────────────────────────────────────
 static void xmasker_mix(t_xmasker *x, t_floatarg value) {
     if (isfinite(value)) {
-        x->mix = clamp(value, 0.0, 2.0);
+        x->mix = xlab_clip_nan_low(value, 0.0, 2.0);
     }
 }
 
 // ─────────────────────────────────────
 static void xmasker_input(t_xmasker *x, t_floatarg value) {
     if (isfinite(value)) {
-        x->input_gain = db_to_gain(clamp(value, -40.0, 40.0));
+        x->input_gain = xlab_db_to_gain(xlab_clip_nan_low(value, -40.0, 40.0));
     }
 }
 
 // ─────────────────────────────────────
 static void xmasker_output(t_xmasker *x, t_floatarg value) {
     if (isfinite(value)) {
-        x->output_gain = db_to_gain(clamp(value, -40.0, 40.0));
+        x->output_gain = xlab_db_to_gain(xlab_clip_nan_low(value, -40.0, 40.0));
     }
 }
 
 // ─────────────────────────────────────
 static void xmasker_sidechain(t_xmasker *x, t_floatarg value) {
     if (isfinite(value)) {
-        x->sidechain_gain = db_to_gain(clamp(value, -40.0, 40.0));
+        x->sidechain_gain = xlab_db_to_gain(xlab_clip_nan_low(value, -40.0, 40.0));
     }
 }
 
@@ -245,7 +233,7 @@ static void prepare_correction(t_masker_dsp *dsp, double max_frequency) {
         }
         const double omega = 2.0 * M_PI * band.frequency / rate;
         const double alpha = sin(omega) / (2.0 * band.q);
-        const double gain = db_to_gain(band.gain_db * 0.5);
+        const double gain = xlab_db_to_gain(band.gain_db * 0.5);
         const double scale = 1.0 / (1.0 + alpha / gain);
         const double middle = -2.0 * cos(omega) * scale;
         dsp->correction[dsp->correction_count++] =
@@ -294,7 +282,7 @@ static void prepare_bands(t_masker_dsp *dsp, double max_frequency) {
             const double rising = band == 0 ? 1.0 : (frequency - lower) / (center - lower);
             const double falling =
                 band == BAND_COUNT - 1 ? 1.0 : (upper - frequency) / (upper - center);
-            dsp->band_weights[band][i] = clamp(fmin(rising, falling), 0.0, 1.0);
+            dsp->band_weights[band][i] = xlab_clip_nan_low(fmin(rising, falling), 0.0, 1.0);
         }
 
         if (band > 0) {
@@ -306,7 +294,7 @@ static void prepare_bands(t_masker_dsp *dsp, double max_frequency) {
         const double distance = khz - 3.3;
         dsp->quiet_position[band] =
             8.5 / sqrt(khz) - 6.5 * exp(-0.6 * distance * distance) + 0.57 * pow(khz, 1.61);
-        dsp->static_gain[band] = db_to_gain(-0.32);
+        dsp->static_gain[band] = xlab_db_to_gain(-0.32);
     }
 
     double quiet_min = dsp->quiet_position[0];
@@ -321,11 +309,12 @@ static void prepare_bands(t_masker_dsp *dsp, double max_frequency) {
     }
 
     for (size_t i = 0; i < sizeof(low_band_correction) / sizeof(low_band_correction[0]); ++i) {
-        dsp->static_gain[i] = db_to_gain(low_band_correction[i]);
+        dsp->static_gain[i] = xlab_db_to_gain(low_band_correction[i]);
     }
     const size_t high_band_count = sizeof(high_band_correction) / sizeof(high_band_correction[0]);
     for (size_t i = 0; i < high_band_count; ++i) {
-        dsp->static_gain[BAND_COUNT - high_band_count + i] = db_to_gain(high_band_correction[i]);
+        dsp->static_gain[BAND_COUNT - high_band_count + i] =
+            xlab_db_to_gain(high_band_correction[i]);
     }
 
     /* The two slopes describe masking toward lower and higher Bark bands. */
@@ -336,7 +325,8 @@ static void prepare_bands(t_masker_dsp *dsp, double max_frequency) {
         const double db = i < BAND_COUNT
                               ? lower_slope + (-2.5 - lower_slope) * i / (BAND_COUNT - 1)
                               : 1.0 + (upper_slope - 1.0) * (i - BAND_COUNT) / (BAND_COUNT - 1);
-        dsp->spreading[i] = db_to_gain((db - 26.5) * _spreadExp);
+        // These weights extend below the -100 dB floor of Pd's dbtorms.
+        dsp->spreading[i] = pow(10.0, (db - 26.5) * _spreadExp / 20.0);
     }
 }
 
@@ -344,8 +334,8 @@ static void prepare_bands(t_masker_dsp *dsp, double max_frequency) {
 static void prepare_dsp(t_masker_dsp *dsp, double rate) {
     memset(dsp, 0, sizeof(*dsp));
     dsp->sample_rate = rate;
-    dsp->rise_samples = (int)clamp(floor(rate * _atkSmoothingSeconds), 1, INT_MAX);
-    dsp->fall_samples = (int)clamp(floor(rate * _relSmoothingSeconds), 1, INT_MAX);
+    dsp->rise_samples = (int)xlab_clip_nan_low(floor(rate * _atkSmoothingSeconds), 1, INT_MAX);
+    dsp->fall_samples = (int)xlab_clip_nan_low(floor(rate * _relSmoothingSeconds), 1, INT_MAX);
 
     for (int i = 0; i < FFT_SIZE; ++i) {
         const double phase = 2.0 * M_PI * i / (FFT_SIZE - 1);
@@ -386,7 +376,7 @@ static void measure_bands(t_masker_dsp *dsp, const t_sample *frame, double *magn
     double spectrum[SPECTRUM_POINTS];
     for (int i = 0; i < SPECTRUM_POINTS; ++i) {
         const int bin = dsp->grid[i].bin;
-        spectrum[i] = bins[bin] + dsp->grid[i].fraction * (bins[bin + 1] - bins[bin]);
+        spectrum[i] = xlab_lerp(bins[bin], bins[bin + 1], dsp->grid[i].fraction);
     }
     for (int band = 0; band < BAND_COUNT; ++band) {
         double magnitude = 0.0;
@@ -416,7 +406,7 @@ static void update_gain_targets(t_masker_dsp *dsp, int ch, const double *curve) 
             mean += curve[band];
         }
         mean /= (double)BAND_COUNT;
-        set_gain_target(&channel->mean_gain, db_to_gain(mean), dsp);
+        set_gain_target(&channel->mean_gain, xlab_db_to_gain(mean), dsp);
     }
 
     for (int band = 0; band < BAND_COUNT; ++band) {
@@ -433,7 +423,7 @@ static void update_gain_targets(t_masker_dsp *dsp, int ch, const double *curve) 
         } else {
             corrected = curve[band] - mean;
         }
-        set_gain_target(&channel->bands[band].gain, db_to_gain(corrected), dsp);
+        set_gain_target(&channel->bands[band].gain, xlab_db_to_gain(corrected), dsp);
     }
 }
 
@@ -457,7 +447,7 @@ static void analyze_frame(t_xmasker *x, int sidechain_streams) {
             for (int source = 0; source < BAND_COUNT; ++source) {
                 spread += sidechain[source] * dsp->spreading[BAND_COUNT - 1 - band + source];
             }
-            sidechain_db[ch][band] = magnitude_to_db(spread) + _relThreshLift;
+            sidechain_db[ch][band] = xlab_gain_to_db(spread) + _relThreshLift;
         }
     }
 
@@ -465,7 +455,7 @@ static void analyze_frame(t_xmasker *x, int sidechain_streams) {
         const double *sc_db = sidechain_db[sidechain_streams == 1 ? 0 : ch];
         measure_bands(dsp, dsp->channel[ch].main_frame, main_db[ch]);
         for (int band = 0; band < BAND_COUNT; ++band) {
-            main_db[ch][band] = magnitude_to_db(main_db[ch][band]) - 6.0;
+            main_db[ch][band] = xlab_gain_to_db(main_db[ch][band]) - 6.0;
             difference[ch][band] = main_db[ch][band] - (sc_db[band] + _relThreshBoost);
         }
     }

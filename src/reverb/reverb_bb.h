@@ -3,11 +3,11 @@
 **
 ** header file
 ** defines building blocks for reverb algorithms
-** 
+**
 ** 2002/05/20 started by Nathan Wolek
 ** 2002/07/18 first working version
 ** 2002.08.19 added new local vars in compute functions
-** 
+**
 */
 
 #ifndef __REVERB_BB
@@ -17,93 +17,93 @@
 #include <m_pd.h>
 
 #define PI_10 3.141592654
-#define OSC_TABLE_SIZE 1024			// size of oscillation table
-#define DELAY_SHORT_MAX 5000			// size of short delay line buffer
-#define DELAY_LONG_MAX 44100			// size of long delay line buffer
-#define COMB_LONG_DELAY_MAX 2000		// size of comb long delay line
-#define ALLPASS_SHORT_DELAY_MAX 500		// size of allpass short delay line
-#define ALLPASS_LONG_DELAY_MAX 3000		// size of allpass long delay line
-#define ALLPASS_MOD_DELAY_MAX 1000		// size of modulating allpass delay line
+#define OSC_TABLE_SIZE 1024         // size of oscillation table
+#define DELAY_SHORT_MAX 5000        // size of short delay line buffer
+#define DELAY_LONG_MAX 44100        // size of long delay line buffer
+#define COMB_LONG_DELAY_MAX 2000    // size of comb long delay line
+#define ALLPASS_SHORT_DELAY_MAX 500 // size of allpass short delay line
+#define ALLPASS_LONG_DELAY_MAX 3000 // size of allpass long delay line
+#define ALLPASS_MOD_DELAY_MAX 1000  // size of modulating allpass delay line
 
-typedef struct _sintable {			// sinTable info
-	long tableLength;
-	float *table_alloc;
-	float *table_mem;
+typedef struct _sintable { // sinTable info
+    long tableLength;
+    float *table_alloc;
+    float *table_mem;
 } rbb_sintable;
 
-typedef struct _lowpass {			// lowpass filter info
-	float coeff;
-	float oneMcoeff;
-	float last_out;
+typedef struct _lowpass { // lowpass filter info
+    float coeff;
+    float oneMcoeff;
+    float last_out;
 } rbb_lowpass;
 
-typedef struct _delaybuff_short {			// short delay buffer info
-	long buff_length;
-	float *buff_alloc;
-	float *buff_mem;
-	float *buff_start;		//added 2002.08.19
-	float *buff_end;		//added 2002.08.19
-	long delayLength;
+typedef struct _delaybuff_short { // short delay buffer info
+    long buff_length;
+    float *buff_alloc;
+    float *buff_mem;
+    float *buff_start; // added 2002.08.19
+    float *buff_end;   // added 2002.08.19
+    long delayLength;
 } rbb_delaybuff_short;
 
-typedef struct _delaybuff_long {			// long delay buffer info
-	long buff_length;
-	float *buff_alloc;
-	float *buff_mem;
-	float *buff_start;		//added 2002.08.19
-	float *buff_end;		//added 2002.08.19
-	long delayLength;
+typedef struct _delaybuff_long { // long delay buffer info
+    long buff_length;
+    float *buff_alloc;
+    float *buff_mem;
+    float *buff_start; // added 2002.08.19
+    float *buff_end;   // added 2002.08.19
+    long delayLength;
 } rbb_delaybuff_long;
 
-typedef struct _comb_long {		// comb_long filter info
-	float coeff;
-	long buff_length;
-	float *buff_alloc;
-	float *buff_mem;
-	float *buff_start;		//added 2002.08.19
-	float *buff_end;		//added 2002.08.19
-	long delayLength;
+typedef struct _comb_long { // comb_long filter info
+    float coeff;
+    long buff_length;
+    float *buff_alloc;
+    float *buff_mem;
+    float *buff_start; // added 2002.08.19
+    float *buff_end;   // added 2002.08.19
+    long delayLength;
 } rbb_comb_long;
 
-typedef struct _allpass_short {		// allpass_short filter info
-	float coeff;
-	float coeff_neg;
-	long buff_length;
-	float *buff_alloc;
-	float *buff_mem;
-	float *buff_start;		//added 2002.08.19
-	float *buff_end;		//added 2002.08.19
-	long delayLength;
+typedef struct _allpass_short { // allpass_short filter info
+    float coeff;
+    float coeff_neg;
+    long buff_length;
+    float *buff_alloc;
+    float *buff_mem;
+    float *buff_start; // added 2002.08.19
+    float *buff_end;   // added 2002.08.19
+    long delayLength;
 } rbb_allpass_short;
 
-typedef struct _allpass_long {		// allpass_long filter info
-	float coeff;
-	float coeff_neg;
-	long buff_length;
-	float *buff_alloc;
-	float *buff_mem;
-	float *buff_start;		//added 2002.08.19
-	float *buff_end;		//added 2002.08.19
-	long delayLength;
+typedef struct _allpass_long { // allpass_long filter info
+    float coeff;
+    float coeff_neg;
+    long buff_length;
+    float *buff_alloc;
+    float *buff_mem;
+    float *buff_start; // added 2002.08.19
+    float *buff_end;   // added 2002.08.19
+    long delayLength;
 } rbb_allpass_long;
 
-typedef struct _allpass_mod {		// allpass_mod filter info
-	float coeff;
-	float coeff_neg;
-	long buff_length;
-	float *buff_alloc;
-	float *buff_mem;
-	float *buff_start;		//added 2002.08.19
-	float *buff_end;		//added 2002.08.19
-	long buff_write;
-	long initDelayLength;
-	rbb_sintable *oscTable;
-	float oscPhase;
-	float oscFreq;
-	float oscSamplingInc;
-	float oscDepth;
-	float last_out;
-	float last_lfo;
+typedef struct _allpass_mod { // allpass_mod filter info
+    float coeff;
+    float coeff_neg;
+    long buff_length;
+    float *buff_alloc;
+    float *buff_mem;
+    float *buff_start; // added 2002.08.19
+    float *buff_end;   // added 2002.08.19
+    long buff_write;
+    long initDelayLength;
+    rbb_sintable *oscTable;
+    float oscPhase;
+    float oscFreq;
+    float oscSamplingInc;
+    float oscDepth;
+    float last_out;
+    float last_lfo;
 } rbb_allpass_mod;
 
 void rbb_init_sinTable(rbb_sintable *info_ptr);
@@ -143,8 +143,7 @@ void rbb_set_allpassMod_freq(rbb_allpass_mod *info_ptr, float f, float sr);
 void rbb_set_allpassMod_delay(rbb_allpass_mod *info_ptr, long d);
 void rbb_compute_allpassMod(float *in_ptr, rbb_allpass_mod *info_ptr, float *out_ptr);
 
-void rbb_allpassInterp(float *in_array, float index, long bufferLength, 
-	float last_out, float *out_ptr);
-	
-	
+void rbb_allpassInterp(float *in_array, float index, long bufferLength, float last_out,
+                       float *out_ptr);
+
 #endif /* __REVERB_BB */

@@ -293,10 +293,15 @@ static void xgemstream_config(t_xgemstream *x, t_symbol *s, int argc, t_atom *ar
         guint min;
         guint max;
     } settings[] = {
-        {"bitrate", &x->bitrate, 500, 100000}, {"audio-bitrate", &x->audio_bitrate, 64000, 320000},
-        {"keyframe", &x->keyframe, 1, 10},     {"bframes", &x->bframes, 0, 16},
-        {"lookahead", &x->lookahead, 0, 60},   {"vbv", &x->vbv, 0, 10000},
-        {"latency", &x->latency, 0, 5000},     {NULL, NULL, 0, 0}};
+        {"bitrate",       &x->bitrate,       500,   100000},
+        {"audio-bitrate", &x->audio_bitrate, 64000, 320000},
+        {"keyframe",      &x->keyframe,      1,     10    },
+        {"bframes",       &x->bframes,       0,     16    },
+        {"lookahead",     &x->lookahead,     0,     60    },
+        {"vbv",           &x->vbv,           0,     10000 },
+        {"latency",       &x->latency,       0,     5000  },
+        {NULL,            NULL,              0,     0     }
+    };
 
     for (int i = 0; settings[i].name; i++) {
         if (s != gensym(settings[i].name)) {

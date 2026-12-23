@@ -42,15 +42,19 @@ static void yin_tilde_analyze(t_yin_tilde *x) {
     x->pitch = 0;
     x->confidence = 0;
 
-    if (x->sample_rate <= 0 || min_tau >= half)
+    if (x->sample_rate <= 0 || min_tau >= half) {
         return;
+    }
 
-    if (min_tau < 2)
+    if (min_tau < 2) {
         min_tau = 2;
-    if (max_tau > half)
+    }
+    if (max_tau > half) {
         max_tau = half;
-    if (max_tau <= min_tau)
+    }
+    if (max_tau <= min_tau) {
         return;
+    }
 
     // YIN difference function and cumulative mean normalization.
     // Fixed comparison length (half) for every tau.
@@ -97,8 +101,9 @@ static void yin_tilde_analyze(t_yin_tilde *x) {
         }
     }
 
-    if (!tau_estimate || !isfinite(best))
+    if (!tau_estimate || !isfinite(best)) {
         return;
+    }
 
     // Parabolic interpolation.
     double refined_tau = (double)tau_estimate;
@@ -110,25 +115,31 @@ static void yin_tilde_analyze(t_yin_tilde *x) {
 
         if (fabs(denominator) > 1e-12) {
             double offset = 0.5 * (left - right) / denominator;
-            if (offset < -1.0)
+            if (offset < -1.0) {
                 offset = -1.0;
-            if (offset > 1.0)
+            }
+            if (offset > 1.0) {
                 offset = 1.0;
+            }
             refined_tau += offset;
         }
     }
 
     double confidence = 1.0 - best;
-    if (confidence < 0.0)
+    if (confidence < 0.0) {
         confidence = 0.0;
-    if (confidence > 1.0)
+    }
+    if (confidence > 1.0) {
         confidence = 1.0;
-    if (refined_tau <= 0.0 || confidence <= 0.0)
+    }
+    if (refined_tau <= 0.0 || confidence <= 0.0) {
         return;
+    }
 
     double pitch = x->sample_rate / refined_tau;
-    if (pitch < YIN_MIN_FREQUENCY || pitch > YIN_MAX_FREQUENCY)
+    if (pitch < YIN_MIN_FREQUENCY || pitch > YIN_MAX_FREQUENCY) {
         return;
+    }
 
     x->pitch = (t_float)pitch;
     x->confidence = (t_float)confidence;
@@ -168,8 +179,9 @@ static void *yin_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     int frame_size = YIN_DEFAULT_SIZE;
     if (argc > 0 && argv[0].a_type == A_FLOAT) {
         t_float requested = atom_getfloat(argv);
-        if (requested >= 64 && requested <= 65536)
+        if (requested >= 64 && requested <= 65536) {
             frame_size = (int)requested;
+        }
     }
 
     x->frame_size = frame_size;
@@ -200,14 +212,18 @@ static void *yin_tilde_new(t_symbol *s, int argc, t_atom *argv) {
 
 // ─────────────────────────────────────
 static void yin_tilde_free(t_yin_tilde *x) {
-    if (x->clock)
+    if (x->clock) {
         clock_free(x->clock);
-    if (x->buffer)
+    }
+    if (x->buffer) {
         freebytes(x->buffer, (size_t)x->frame_size * sizeof(t_sample));
-    if (x->difference)
+    }
+    if (x->difference) {
         freebytes(x->difference, (size_t)(x->frame_size / 2 + 1) * sizeof(double));
-    if (x->cmndf)
+    }
+    if (x->cmndf) {
         freebytes(x->cmndf, (size_t)(x->frame_size / 2 + 1) * sizeof(double));
+    }
 }
 
 // ─────────────────────────────────────

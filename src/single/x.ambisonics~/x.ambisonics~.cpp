@@ -107,9 +107,8 @@ static void ambi_configure(ambi_tilde *x, int blockSize, int sampleRate) {
 
     unsigned int DecoderSpeakers = 0;
     if (x->binaural) {
-        sucess =
-            x->Binauralizer->Configure(1, true, sampleRate, blockSize,
-                                       x->tailLength, x->hrtfPath, x->lowcpu);
+        sucess = x->Binauralizer->Configure(1, true, sampleRate, blockSize, x->tailLength,
+                                            x->hrtfPath, x->lowcpu);
         if (!sucess) {
             pd_error(x, "[x.ambisonics~]: Error configuring Binauralizer");
             return;
@@ -123,9 +122,8 @@ static void ambi_configure(ambi_tilde *x, int blockSize, int sampleRate) {
             x->nChOut = DecoderSpeakers;
         }
     } else if (x->useAllRAD) {
-        sucess =
-            x->AllRAD->Configure(1, blockSize, sampleRate, x->allradLayout,
-                                 x->allradUseLfe, x->allradUseOptimFilters);
+        sucess = x->AllRAD->Configure(1, blockSize, sampleRate, x->allradLayout, x->allradUseLfe,
+                                      x->allradUseOptimFilters);
         if (!sucess) {
             pd_error(x, "[x.ambisonics~]: Error configuring AllRAD decoder");
             return;
@@ -141,8 +139,7 @@ static void ambi_configure(ambi_tilde *x, int blockSize, int sampleRate) {
         }
         x->SpeakerPositionSet = true;
     } else {
-        sucess = x->Decoder->Configure(1, true, blockSize, sampleRate,
-                                       x->SpeakerSetUp, x->nChOut);
+        sucess = x->Decoder->Configure(1, true, blockSize, sampleRate, x->SpeakerSetUp, x->nChOut);
         if (!sucess) {
             pd_error(x, "[x.ambisonics~]: Error configuring Decoder");
             return;
@@ -151,8 +148,7 @@ static void ambi_configure(ambi_tilde *x, int blockSize, int sampleRate) {
     }
 
     if (x->SpeakersArray) {
-        for (unsigned niSpeaker = 0; niSpeaker < oldSpeakersCount;
-             niSpeaker++) {
+        for (unsigned niSpeaker = 0; niSpeaker < oldSpeakersCount; niSpeaker++) {
             delete[] x->SpeakersArray[niSpeaker];
         }
         delete[] x->SpeakersArray;
@@ -247,16 +243,14 @@ static bool ambi_hrtf_readable(const std::string &path) {
 }
 
 // ─────────────────────────────────────
-static void ambi_binauralconfig(ambi_tilde *x, t_symbol *s, int argc,
-                                t_atom *argv) {
+static void ambi_binauralconfig(ambi_tilde *x, t_symbol *s, int argc, t_atom *argv) {
     if (argc == 2) {
         bool binaural = atom_getfloat(argv + 1);
         if (binaural) {
             x->binaural = true;
             if (!x->binauralSet) {
-                x->Binauralizer->Configure(1, true, sys_getsr(), x->blockSize,
-                                           x->tailLength, x->hrtfPath,
-                                           x->lowcpu);
+                x->Binauralizer->Configure(1, true, sys_getsr(), x->blockSize, x->tailLength,
+                                           x->hrtfPath, x->lowcpu);
             }
             post("[x.ambisonics~]: Binaural on");
             x->binauralSet = true;
@@ -273,8 +267,7 @@ static void ambi_binauralconfig(ambi_tilde *x, t_symbol *s, int argc,
                 pd_error(x, "[x.ambisonics~]: HRTF file path not provided");
                 return;
             }
-            std::string file =
-                x->patchDir + "/" + atom_getsymbol(argv + 2)->s_name;
+            std::string file = x->patchDir + "/" + atom_getsymbol(argv + 2)->s_name;
             if (ambi_hrtf_readable(file)) {
                 x->hrtfPath = file;
             } else {
@@ -293,15 +286,14 @@ static void ambi_binauralconfig(ambi_tilde *x, t_symbol *s, int argc,
         }
 
         if (x->binaural) {
-            x->Binauralizer->Configure(1, true, sys_getsr(), x->blockSize,
-                                       x->tailLength, x->hrtfPath, x->lowcpu);
+            x->Binauralizer->Configure(1, true, sys_getsr(), x->blockSize, x->tailLength,
+                                       x->hrtfPath, x->lowcpu);
         }
     }
 }
 
 // ─────────────────────────────────────
-static void ambi_encoderconfig(ambi_tilde *x, t_symbol *s, int argc,
-                               t_atom *argv) {
+static void ambi_encoderconfig(ambi_tilde *x, t_symbol *s, int argc, t_atom *argv) {
     std::string method = atom_getsymbol(argv + 1)->s_name;
     if (method == "gain") {
         if (argc < 3) {
@@ -338,8 +330,7 @@ static void ambi_encoderconfig(ambi_tilde *x, t_symbol *s, int argc,
 }
 
 // ─────────────────────────────────────
-static void ambi_decoderconfig(ambi_tilde *x, t_symbol *s, int argc,
-                               t_atom *argv) {
+static void ambi_decoderconfig(ambi_tilde *x, t_symbol *s, int argc, t_atom *argv) {
     std::string method = atom_getsymbol(argv + 1)->s_name;
     if (method == "allrad") {
         if (x->binaural) {
@@ -402,8 +393,7 @@ static void ambi_decoderconfig(ambi_tilde *x, t_symbol *s, int argc,
             return;
         }
 
-        post("[x.ambisonics~]: Speaker %d Order %d Weight %f", speaker + 1, order,
-             weight);
+        post("[x.ambisonics~]: Speaker %d Order %d Weight %f", speaker + 1, order, weight);
         x->Decoder->SetOrderWeight(speaker, order, weight);
     } else if (method == "coeff") {
         if (argc < 5) {
@@ -429,12 +419,10 @@ static void ambi_decoderconfig(ambi_tilde *x, t_symbol *s, int argc,
             return;
         }
 
-        post("[x.ambisonics~]: Speaker %d Order %d Weight %f", speaker + 1, order,
-             weight);
+        post("[x.ambisonics~]: Speaker %d Order %d Weight %f", speaker + 1, order, weight);
 
         if (speaker > x->Decoder->GetSpeakerCount()) {
-            pd_error(x,
-                     "[x.ambisonics~]: There is just %d speakers in the configuration",
+            pd_error(x, "[x.ambisonics~]: There is just %d speakers in the configuration",
                      x->Decoder->GetSpeakerCount());
             return;
         } else if (speaker < 0) {
@@ -453,8 +441,7 @@ static void ambi_decoderconfig(ambi_tilde *x, t_symbol *s, int argc,
 }
 
 // ─────────────────────────────────────
-static void ambi_speakersconfig(ambi_tilde *x, t_symbol *s, int argc,
-                                t_atom *argv) {
+static void ambi_speakersconfig(ambi_tilde *x, t_symbol *s, int argc, t_atom *argv) {
     std::string method = atom_getsymbol(argv + 1)->s_name;
     if (method == "pos") {
         if (argc < 3) {
@@ -476,8 +463,7 @@ static void ambi_speakersconfig(ambi_tilde *x, t_symbol *s, int argc,
         }
         unsigned nCh = atom_getint(argv + 2);
         if (nCh < 1) {
-            pd_error(x,
-                     "[x.ambisonics~]: Amount of speakers must be a positive number");
+            pd_error(x, "[x.ambisonics~]: Amount of speakers must be a positive number");
             return;
         }
         x->nChOut = nCh;
@@ -524,7 +510,9 @@ static void ambi_ele(ambi_tilde *x, t_floatarg f) {
 }
 
 // ─────────────────────────────────────
-static void ambi_dis(ambi_tilde *x, t_floatarg f) { x->Position.distance = f; }
+static void ambi_dis(ambi_tilde *x, t_floatarg f) {
+    x->Position.distance = f;
+}
 
 // ─────────────────────────────────────
 static t_int *ambi_perform(t_int *w) {
@@ -596,15 +584,13 @@ static void ambi_adddsp(ambi_tilde *x, t_signal **sp) {
     if (x->useAllRAD) {
         currentSpeakers = x->AllRAD->GetSpeakerCount();
     }
-    if (blockSize != x->blockSize || sampleRate != x->sampleRate ||
-        currentSpeakers != x->nChOut) {
+    if (blockSize != x->blockSize || sampleRate != x->sampleRate || currentSpeakers != x->nChOut) {
         ambi_configure(x, blockSize, sampleRate);
     }
 
     if (x->multichannel) {
         signal_setmultiout(&sp[1], x->nChOut);
-        dsp_add(ambi_perform, 4, x, sp[0]->s_length * sp[0]->s_nchans,
-                sp[0]->s_vec, sp[1]->s_vec);
+        dsp_add(ambi_perform, 4, x, sp[0]->s_length * sp[0]->s_nchans, sp[0]->s_vec, sp[1]->s_vec);
     } else {
         for (int i = 0; i < x->nChOut; i++) {
             signal_setmultiout(&sp[i + 1], 1);
@@ -631,9 +617,8 @@ static void *ambi_new(t_symbol *s, int argc, t_atom *argv) {
     t_symbol *patchDir = canvas_getdir(x->xCanvas);
 
     if (argv[0].a_type != A_FLOAT) {
-        pd_error(nullptr,
-                 "[x.ambisonics~]: First two arguments must be the number of input and "
-                 "output channels");
+        pd_error(nullptr, "[x.ambisonics~]: First two arguments must be the number of input and "
+                          "output channels");
         return NULL;
     }
 
@@ -660,8 +645,7 @@ static void *ambi_new(t_symbol *s, int argc, t_atom *argv) {
 
     // Check if the file exists
     if (!ambi_hrtf_readable(x->hrtfPath)) {
-        pd_error(x, "[x.ambisonics~]: Default HRTF not file found: %s",
-                 x->hrtfPath.c_str());
+        pd_error(x, "[x.ambisonics~]: Default HRTF not file found: %s", x->hrtfPath.c_str());
     }
 
     x->nChOut = atom_getfloat(argv);
@@ -700,8 +684,7 @@ static void *ambi_new(t_symbol *s, int argc, t_atom *argv) {
 // ==============================================
 static void *ambi_free(ambi_tilde *x) {
     if (x->SpeakersArray) {
-        for (unsigned niSpeaker = 0; niSpeaker < x->speakersCount;
-             niSpeaker++) {
+        for (unsigned niSpeaker = 0; niSpeaker < x->speakersCount; niSpeaker++) {
             delete[] x->SpeakersArray[niSpeaker];
         }
         delete[] x->SpeakersArray;
@@ -728,13 +711,11 @@ static void *ambi_free(ambi_tilde *x) {
 
 // ─────────────────────────────────────
 extern "C" void setup_x0x2eambisonics_tilde(void) {
-    ambi_class = class_new(gensym("x.ambisonics~"), (t_newmethod)ambi_new,
-                           (t_method)ambi_free, sizeof(ambi_tilde),
-                           CLASS_DEFAULT | CLASS_MULTICHANNEL, A_GIMME, 0);
+    ambi_class = class_new(gensym("x.ambisonics~"), (t_newmethod)ambi_new, (t_method)ambi_free,
+                           sizeof(ambi_tilde), CLASS_DEFAULT | CLASS_MULTICHANNEL, A_GIMME, 0);
 
     CLASS_MAINSIGNALIN(ambi_class, ambi_tilde, sample);
-    class_addmethod(ambi_class, (t_method)ambi_adddsp, gensym("dsp"), A_CANT,
-                    0);
+    class_addmethod(ambi_class, (t_method)ambi_adddsp, gensym("dsp"), A_CANT, 0);
 
     // speaker, chNumber, Azi, Ele, Dis
     class_addmethod(ambi_class, (t_method)ambi_set, gensym("set"), A_GIMME, 0);

@@ -39,8 +39,9 @@ struct infinite_record {
 
 // ─────────────────────────────────────
 static bool update_array_pointers(infinite_record *x) {
-    if (!x->arrayname)
+    if (!x->arrayname) {
         return false;
+    }
 
     x->array = (t_garray *)pd_findbyclass(x->arrayname, garray_class);
     if (!x->array) {
@@ -60,8 +61,9 @@ static bool update_array_pointers(infinite_record *x) {
 // ─────────────────────────────────────
 static void clock_cb_resize(infinite_record *x) {
     x->resize_pending = false;
-    if (!x->recording)
+    if (!x->recording) {
         return;
+    }
 
     if (!update_array_pointers(x)) {
         pd_error(x, "[x.record.infinite~] Array '%s' lost during recording.", x->arrayname->s_name);
@@ -70,8 +72,9 @@ static void clock_cb_resize(infinite_record *x) {
     }
 
     int chunk_size = x->sr * CHUNK_SECONDS;
-    if (chunk_size <= 0)
+    if (chunk_size <= 0) {
         chunk_size = 44100 * CHUNK_SECONDS;
+    }
 
     x->allocated_size += chunk_size;
     garray_resize_long(x->array, x->allocated_size);
@@ -82,8 +85,9 @@ static void clock_cb_resize(infinite_record *x) {
 
 // ─────────────────────────────────────
 static void clock_cb_redraw(infinite_record *x) {
-    if (!x->recording)
+    if (!x->recording) {
         return;
+    }
 
     if (update_array_pointers(x)) {
         garray_redraw(x->array);
@@ -104,8 +108,9 @@ static void clock_cb_report(infinite_record *x) {
 
 // ─────────────────────────────────────
 static void infinite_record_stop(infinite_record *x) {
-    if (!x->recording)
+    if (!x->recording) {
         return;
+    }
 
     x->recording = false;
     clock_unset(x->clock_resize);
@@ -147,8 +152,9 @@ static void infinite_record_stop(infinite_record *x) {
 
 // ─────────────────────────────────────
 static void infinite_record_start(infinite_record *x) {
-    if (x->recording)
+    if (x->recording) {
         return;
+    }
 
     if (!x->arrayname) {
         pd_error(x, "[x.record.infinite~] No array name specified.");
@@ -157,8 +163,9 @@ static void infinite_record_start(infinite_record *x) {
 
     // Refresh samplerate just in case it changed
     x->sr = static_cast<int>(sys_getsr());
-    if (x->sr <= 0)
+    if (x->sr <= 0) {
         x->sr = 44100;
+    }
 
     if (!update_array_pointers(x)) {
         pd_error(x, "[x.record.infinite~] Array '%s' not found.", x->arrayname->s_name);
@@ -183,12 +190,13 @@ static void infinite_record_start(infinite_record *x) {
 
 // ─────────────────────────────────────
 static void infinite_record_float(infinite_record *x, t_float f) {
-    if (f == 0.0f)
+    if (f == 0.0f) {
         infinite_record_stop(x);
-    else if (f == 1.0f)
+    } else if (f == 1.0f) {
         infinite_record_start(x);
-    else
+    } else {
         pd_error(x, "[x.record.infinite~] Input must be 0 or 1");
+    }
 }
 
 // ─────────────────────────────────────
@@ -206,7 +214,9 @@ static void infinite_record_arrayname(infinite_record *x, t_symbol *s) {
 }
 
 // ─────────────────────────────────────
-static void infinite_record_fade(infinite_record *x, t_floatarg f) { x->fade_in_out = (f != 0.0f); }
+static void infinite_record_fade(infinite_record *x, t_floatarg f) {
+    x->fade_in_out = (f != 0.0f);
+}
 
 // ─────────────────────────────────────
 static void infinite_record_fadesize(infinite_record *x, t_floatarg f) {
@@ -267,8 +277,9 @@ static void *infinite_record_new(t_symbol *s, int argc, t_atom *argv) {
     x->fade_size_samples = 64;
 
     x->sr = static_cast<int>(sys_getsr());
-    if (x->sr <= 0)
+    if (x->sr <= 0) {
         x->sr = 44100;
+    }
 
     // Setup inlet/outlet
     inlet_new(&x->x_obj, &x->x_obj.ob_pd, gensym("symbol"), gensym("arrayname"));

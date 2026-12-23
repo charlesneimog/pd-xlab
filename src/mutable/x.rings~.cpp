@@ -1,6 +1,4 @@
-extern "C" {
-#include "m_pd.h"
-}
+#include "../xlab.h"
 
 #include <cstring>
 #include <xmmintrin.h>
@@ -75,28 +73,20 @@ static void rings_tilde_strum(t_rings_tilde *x) {
     x->pending_strum = 1;
 }
 
-inline float clamp01(float v) {
-    return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
-}
-
-inline int clamp_int(int v, int lo, int hi) {
-    return v < lo ? lo : (v > hi ? hi : v);
-}
-
 static void rings_tilde_structure(t_rings_tilde *x, t_floatarg f) {
-    x->patch.structure = clamp01(f);
+    x->patch.structure = xlab_clampf(f, 0.f, 1.f);
 }
 
 static void rings_tilde_damping(t_rings_tilde *x, t_floatarg f) {
-    x->patch.damping = clamp01(f);
+    x->patch.damping = xlab_clampf(f, 0.f, 1.f);
 }
 
 static void rings_tilde_brightness(t_rings_tilde *x, t_floatarg f) {
-    x->patch.brightness = clamp01(f);
+    x->patch.brightness = xlab_clampf(f, 0.f, 1.f);
 }
 
 static void rings_tilde_position(t_rings_tilde *x, t_floatarg f) {
-    x->patch.position = clamp01(f);
+    x->patch.position = xlab_clampf(f, 0.f, 1.f);
 }
 
 static void rings_tilde_internal_exciter(t_rings_tilde *x, t_floatarg f) {
@@ -122,13 +112,13 @@ static void rings_tilde_model(t_rings_tilde *x, t_floatarg f) {
     // RESONATOR_MODEL_STRING_AND_REVERB,
     // RESONATOR_MODEL_LAST
 
-    int model = clamp_int((int)f, 0, rings::RESONATOR_MODEL_LAST - 1);
+    int model = xlab_clampi((int)f, 0, rings::RESONATOR_MODEL_LAST - 1);
     x->part.set_model((rings::ResonatorModel)model);
 }
 
 // ─────────────────────────────────────
 static void rings_tilde_polyphony(t_rings_tilde *x, t_floatarg f) {
-    int p = clamp_int((int)f, 1, 4);
+    int p = xlab_clampi((int)f, 1, 4);
     x->part.set_polyphony(p);
     x->string_synth.set_polyphony(p);
 }
@@ -140,7 +130,7 @@ static void rings_tilde_easter(t_rings_tilde *x, t_floatarg f) {
 
 // ─────────────────────────────────────
 static void rings_tilde_chord(t_rings_tilde *x, t_floatarg f) {
-    int chord = clamp_int((int)f, 0, rings::kNumChords - 1);
+    int chord = xlab_clampi((int)f, 0, rings::kNumChords - 1);
     x->performance.chord = chord;
 }
 

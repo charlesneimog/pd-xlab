@@ -5,7 +5,7 @@
 
 #define BUF_MAX 1024
 
-typedef struct _xclick {
+typedef struct _xclone {
     t_object x_obj;
 
     int x_nsamples;
@@ -28,10 +28,12 @@ static void fill_waveform(t_xclick *x) {
     switch (x->x_waveform) {
     case 0: {
         int samples = (int)(sr * 0.002f);
-        if (samples < 1)
+        if (samples < 1) {
             samples = 1;
-        if (samples > BUF_MAX)
+        }
+        if (samples > BUF_MAX) {
             samples = BUF_MAX;
+        }
 
         x->x_nsamples = samples;
         for (int i = 0; i < samples; ++i) {
@@ -44,8 +46,9 @@ static void fill_waveform(t_xclick *x) {
 
     case 1:
         x->x_nsamples = N;
-        for (int i = 0; i < N; ++i)
+        for (int i = 0; i < N; ++i) {
             x->x_buffer[i] = sinf(2.0f * (float)M_PI * 440.0f * i / sr);
+        }
         break;
 
     case 2: // rectangle
@@ -66,8 +69,9 @@ static void fill_waveform(t_xclick *x) {
 
     case 4: // noise
         x->x_nsamples = N;
-        for (int i = 0; i < N; ++i)
+        for (int i = 0; i < N; ++i) {
             x->x_buffer[i] = ((float)rand() / (float)RAND_MAX) * 2.0f - 1.0f;
+        }
         break;
     }
 
@@ -84,19 +88,21 @@ static void xclick_bang(t_xclick *x) {
 
 // ─────────────────────────────────────
 static void xclick_setwave(t_xclick *x, t_symbol *s) {
-    if (!s)
+    if (!s) {
         return;
+    }
 
-    if (!strcmp(s->s_name, "-osc"))
+    if (!strcmp(s->s_name, "-osc")) {
         x->x_waveform = 1;
-    else if (!strcmp(s->s_name, "-rect"))
+    } else if (!strcmp(s->s_name, "-rect")) {
         x->x_waveform = 2;
-    else if (!strcmp(s->s_name, "-triangle"))
+    } else if (!strcmp(s->s_name, "-triangle")) {
         x->x_waveform = 3;
-    else if (!strcmp(s->s_name, "-noise"))
+    } else if (!strcmp(s->s_name, "-noise")) {
         x->x_waveform = 4;
-    else
+    } else {
         x->x_waveform = 0;
+    }
 
     fill_waveform(x);
 }
@@ -136,10 +142,11 @@ static void *xclick_new(t_symbol *s, int ac, t_atom *av) {
     x->x_position = 0;
     x->x_waveform = 0;
     outlet_new(&x->x_obj, &s_signal);
-    if (ac > 0 && av[0].a_type == A_SYMBOL)
+    if (ac > 0 && av[0].a_type == A_SYMBOL) {
         xclick_setwave(x, atom_getsymbol(av));
-    else
+    } else {
         fill_waveform(x);
+    }
     return x;
 }
 

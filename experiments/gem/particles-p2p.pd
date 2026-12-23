@@ -17,7 +17,7 @@
 #X obj 9 535 tgl 25 0 empty empty empty 0 -10 0 10 #f8f8f8 #000000 #404040 0 1;
 #X obj 9 600 p2p.r.video piece flute1;
 #X obj 9 574 metro 16.667;
-#X obj 9 634 pix_share_write B 1920 1080 RGBA;
+#X obj 9 628 pix_share_write B 1920 1080 RGBA;
 #X msg 201 139 pd~ start -nogui video.pd;
 #X msg 426 366 animation \$1;
 #X obj 426 327 tgl 25 0 empty empty empty 0 -10 0 10 #f8f8f8 #000000 #404040 0 1;
@@ -42,7 +42,6 @@
 #X text 715 333 Paste the twitch key here!;
 #X obj 697 334 x.docs.step 6;
 #X obj 606 294 x.docs.step 7;
-#X obj 386 167 x.docs.step 3;
 #X msg 221 167 pd~ start video.pd;
 #X connect 2 0 1 0;
 #X connect 3 0 1 0;
@@ -66,4 +65,4 @@
 #X connect 28 0 12 0;
 #X connect 28 1 29 0;
 #X connect 29 0 28 0;
-#X connect 37 0 12 0;
+#X connect 36 0 12 0;

@@ -1,4 +1,4 @@
-#include <m_pd.h>
+#include "../xlab.h"
 #include <math.h>
 #include <limits.h>
 
@@ -41,7 +41,7 @@ static t_depth_params depth_params(double d, double sr) {
     double b = 2.0 - cos(6.283185307179586 * cutoff / sr);
 
     p.pole = 1.0 / (b + sqrt(b * b - 1.0));
-    p.gain = pow(10.0, -6.0 * d / 20.0);
+    p.gain = xlab_db_to_gain(-6.0 * d);
     p.send = 0.1 + 0.5 * d;
 
     return p;
@@ -49,7 +49,7 @@ static t_depth_params depth_params(double d, double sr) {
 
 // ─────────────────────────────────────
 static void depth_set(t_depth *x, double d, double ms) {
-    x->target_depth = fmax(0.0, fmin(1.0, d));
+    x->target_depth = xlab_clip_nan_high(d, 0.0, 1.0);
     x->target = depth_params(x->target_depth, x->sr);
 
     if (ms <= 0.0) {

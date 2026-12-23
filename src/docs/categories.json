@@ -12,6 +12,10 @@
     "documentation": {
         "description": "Display object descriptions, status, inlets, outlets, arguments, methods, references, and technical notes in Pd help patches."
     },
+    "gem": {
+        "title": "GEM",
+        "description": "Work with GEM video and stereo audio in Pure Data."
+    },
     "granular-synthesis": {
         "description": "Generate and play windowed grains from Pd arrays, with graphical control and options for spatialized playback."
     },

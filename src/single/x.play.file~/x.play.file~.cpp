@@ -397,7 +397,7 @@ static bool load_sndfile(t_mar_tilde *x, const char *fullpath, AudioBuffer &deco
                          int expected_format, const char *format_name) {
     SF_INFO info{};
     const std::unique_ptr<SNDFILE, decltype(&sf_close)> file(sf_open(fullpath, SFM_READ, &info),
-                                                            sf_close);
+                                                             sf_close);
     const int type = info.format & SF_FORMAT_TYPEMASK;
     const int subtype = info.format & SF_FORMAT_SUBMASK;
     const int expected_type = expected_format & SF_FORMAT_TYPEMASK;
@@ -528,46 +528,47 @@ static AudioFormat audio_format(const char *filename) {
     return AudioFormat::Unknown;
 }
 
-static bool decode_audio(t_mar_tilde *x, const char *path, AudioFormat format, AudioBuffer &decoded) {
+static bool decode_audio(t_mar_tilde *x, const char *path, AudioFormat format,
+                         AudioBuffer &decoded) {
     switch (format) {
-        case AudioFormat::Wave:
-        case AudioFormat::Aiff: {
-            const bool wave = format == AudioFormat::Wave;
+    case AudioFormat::Wave:
+    case AudioFormat::Aiff: {
+        const bool wave = format == AudioFormat::Wave;
 #ifdef X_MAR_HAVE_SNDFILE
-            const char *name = wave ? "WAV" : "AIFF";
-            if (load_sndfile(x, path, decoded, wave ? SF_FORMAT_WAV : SF_FORMAT_AIFF, name)) {
-                return true;
-            }
-            pd_error(x, "[x.play.file~] Failed to decode %s file", name);
-            return false;
-#else
-            return load_pcm_file(x, path, decoded, wave);
-#endif
+        const char *name = wave ? "WAV" : "AIFF";
+        if (load_sndfile(x, path, decoded, wave ? SF_FORMAT_WAV : SF_FORMAT_AIFF, name)) {
+            return true;
         }
-        case AudioFormat::Flac:
-#ifdef X_MAR_HAVE_SNDFILE
-            if (load_sndfile(x, path, decoded, SF_FORMAT_FLAC, "FLAC")) {
-                return true;
-            }
+        pd_error(x, "[x.play.file~] Failed to decode %s file", name);
+        return false;
+#else
+        return load_pcm_file(x, path, decoded, wave);
 #endif
-            return load_flac(x, path, decoded);
-        case AudioFormat::Vorbis:
+    }
+    case AudioFormat::Flac:
 #ifdef X_MAR_HAVE_SNDFILE
-            if (load_sndfile(x, path, decoded, SF_FORMAT_OGG | SF_FORMAT_VORBIS, "OGG (Vorbis)")) {
-                return true;
-            }
+        if (load_sndfile(x, path, decoded, SF_FORMAT_FLAC, "FLAC")) {
+            return true;
+        }
 #endif
-            return load_ogg(x, path, decoded);
-        case AudioFormat::Mp3:
+        return load_flac(x, path, decoded);
+    case AudioFormat::Vorbis:
+#ifdef X_MAR_HAVE_SNDFILE
+        if (load_sndfile(x, path, decoded, SF_FORMAT_OGG | SF_FORMAT_VORBIS, "OGG (Vorbis)")) {
+            return true;
+        }
+#endif
+        return load_ogg(x, path, decoded);
+    case AudioFormat::Mp3:
 #ifdef X_MAR_HAVE_SNDFILE_MPEG
-            if (load_sndfile(x, path, decoded, SF_FORMAT_MPEG | SF_FORMAT_MPEG_LAYER_III, "MP3")) {
-                return true;
-            }
+        if (load_sndfile(x, path, decoded, SF_FORMAT_MPEG | SF_FORMAT_MPEG_LAYER_III, "MP3")) {
+            return true;
+        }
 #endif
-            return load_mp3(x, path, decoded);
-        case AudioFormat::Unknown:
-            pd_error(x, "[x.play.file~] Supported formats: .mp3, .wav, .aiff, .aif, .ogg, .flac");
-            return false;
+        return load_mp3(x, path, decoded);
+    case AudioFormat::Unknown:
+        pd_error(x, "[x.play.file~] Supported formats: .mp3, .wav, .aiff, .aif, .ogg, .flac");
+        return false;
     }
     return false;
 }
@@ -716,7 +717,8 @@ static t_int *mar_tilde_perform(t_int *w) {
     while (out_pos < n) {
         const size_t count = std::min(n - out_pos, buf.frames - frame);
         for (int c = 0; c < channels; ++c) {
-            std::memcpy(out + c * n + out_pos, buf.channel_ptr(c) + frame, count * sizeof(t_sample));
+            std::memcpy(out + c * n + out_pos, buf.channel_ptr(c) + frame,
+                        count * sizeof(t_sample));
         }
         frame += count;
         out_pos += count;

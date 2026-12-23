@@ -1,4 +1,4 @@
-#include "m_pd.h"
+#include "../xlab.h"
 
 #include <algorithm>
 #include <cmath>
@@ -43,17 +43,6 @@ typedef struct _xdenoise {
 static t_class *xdenoise_class;
 
 // ─────────────────────────────────────
-static inline t_float xdenoise_clip(t_float value, t_float minimum, t_float maximum) {
-    if (value < minimum)
-        return minimum;
-
-    if (value > maximum)
-        return maximum;
-
-    return value;
-}
-
-// ─────────────────────────────────────
 static void xdenoise_make_window(t_xdenoise *x) {
     for (int i = 0; i < FFT_SIZE; ++i) {
         x->x_window[i] = 0.5f - 0.5f * cosf(2.0f * (t_float)M_PI * (t_float)i / (t_float)FFT_SIZE);
@@ -78,8 +67,9 @@ static void xdenoise_clear(t_xdenoise *x) {
 // Clear learned noise profile
 static void xdenoise_clearprofile(t_xdenoise *x) {
     memset(x->x_noise, 0, sizeof(x->x_noise));
-    for (int i = 0; i < NUM_BINS; ++i)
+    for (int i = 0; i < NUM_BINS; ++i) {
         x->x_gain[i] = 1.0f;
+    }
 }
 
 // ─────────────────────────────────────
@@ -87,8 +77,9 @@ static void xdenoise_clearprofile(t_xdenoise *x) {
 static void xdenoise_process_frame(t_xdenoise *x) {
     for (int i = 0; i < FFT_SIZE; ++i) {
         int index = x->x_input_pos + i;
-        if (index >= FFT_SIZE)
+        if (index >= FFT_SIZE) {
             index -= FFT_SIZE;
+        }
         x->x_real[i] = x->x_input[index] * x->x_window[i];
         x->x_imag[i] = 0.0f;
     }
@@ -117,7 +108,7 @@ static void xdenoise_process_frame(t_xdenoise *x) {
         t_float gain = 1.0f;
         if (!x->x_learning && x->x_noise[k] > 0.0f && magnitude > 1.0e-12f) {
             gain = 1.0f - x->x_reduction * x->x_noise[k] / (magnitude + 1.0e-12f);
-            gain = xdenoise_clip(gain, x->x_floor, 1.0f);
+            gain = xlab_clamp(gain, x->x_floor, 1.0f);
         }
 
         // Temporal gain smoothing
@@ -142,8 +133,9 @@ static void xdenoise_process_frame(t_xdenoise *x) {
     const t_float scale = 1.0f / ((t_float)FFT_SIZE * 1.5f);
     for (int i = 0; i < FFT_SIZE; ++i) {
         int index = x->x_output_pos + i;
-        if (index >= FFT_SIZE)
+        if (index >= FFT_SIZE) {
             index -= FFT_SIZE;
+        }
         x->x_output[index] += x->x_real[i] * x->x_window[i] * scale;
     }
 }
@@ -156,27 +148,28 @@ static void xdenoise_learn(t_xdenoise *x, t_floatarg value) {
 
 // ─────────────────────────────────────
 static void xdenoise_reduction(t_xdenoise *x, t_floatarg value) {
-    if (value < 0.0f)
+    if (value < 0.0f) {
         value = 0.0f;
+    }
     x->x_reduction = value;
     post("x.denoise~: reduction = %.3f", value);
 }
 
 // ─────────────────────────────────────
 static void xdenoise_floor(t_xdenoise *x, t_floatarg value) {
-    x->x_floor = xdenoise_clip(value, 0.0f, 1.0f);
+    x->x_floor = xlab_clamp(value, 0.0f, 1.0f);
     post("x.denoise~: floor = %.3f", x->x_floor);
 }
 
 // ─────────────────────────────────────
 static void xdenoise_smooth(t_xdenoise *x, t_floatarg value) {
-    x->x_gain_smooth = xdenoise_clip(value, 0.0f, 0.9999f);
+    x->x_gain_smooth = xlab_clamp(value, 0.0f, 0.9999f);
     post("x.denoise~: gain smoothing = %.4f", x->x_gain_smooth);
 }
 
 // ─────────────────────────────────────
 static void xdenoise_learnsmooth(t_xdenoise *x, t_floatarg value) {
-    x->x_learn_smooth = xdenoise_clip(value, 0.0f, 0.99999f);
+    x->x_learn_smooth = xlab_clamp(value, 0.0f, 0.99999f);
     post("x.denoise~: learning smoothing = %.5f", x->x_learn_smooth);
 }
 
@@ -196,14 +189,16 @@ static t_int *xdenoise_perform(t_int *w) {
     while (n--) {
         x->x_input[x->x_input_pos] = *in++;
         ++x->x_input_pos;
-        if (x->x_input_pos >= FFT_SIZE)
+        if (x->x_input_pos >= FFT_SIZE) {
             x->x_input_pos = 0;
+        }
 
         *out++ = x->x_output[x->x_output_pos];
         x->x_output[x->x_output_pos] = 0.0f;
         ++x->x_output_pos;
-        if (x->x_output_pos >= FFT_SIZE)
+        if (x->x_output_pos >= FFT_SIZE) {
             x->x_output_pos = 0;
+        }
 
         ++x->x_hop_counter;
         if (x->x_hop_counter >= HOP_SIZE) {
@@ -237,8 +232,9 @@ static void *xdenoise_new(t_symbol *s, int ac, t_atom *av) {
 
     if (ac > 0 && av[0].a_type == A_FLOAT) {
         t_float value = atom_getfloat(av);
-        if (value >= 0.0f)
+        if (value >= 0.0f) {
             x->x_reduction = value;
+        }
     }
 
     // Signal outlet

@@ -1,4 +1,228 @@
 {
+    "x.gem.stream~": {
+        "category": "gem",
+        "description": "Streams GEM video and stereo Pd audio over RTMP or RTMPS.",
+        "status": "experimental",
+        "arguments": [
+            {
+                "name": "width",
+                "type": "float",
+                "optional": true,
+                "default": 1280,
+                "min": 2,
+                "unit": "px",
+                "description": "Frame width. Rounded down to an even number. Values below 2 select 1280."
+            },
+            {
+                "name": "height",
+                "type": "float",
+                "optional": true,
+                "default": 720,
+                "min": 2,
+                "unit": "px",
+                "description": "Frame height. Rounded down to an even number. Values below 2 select 720."
+            },
+            {
+                "name": "fps",
+                "type": "float",
+                "optional": true,
+                "default": 30,
+                "min": 1,
+                "unit": "frames/s",
+                "description": "Frame rate. Fractions are truncated and values below 1 select 30."
+            }
+        ],
+        "inlets": [
+            {
+                "type": "gemlist",
+                "description": "GEM render chain with 8-bit RGBA pixels matching the configured width and height. Also accepts control messages."
+            },
+            {
+                "type": "signal",
+                "description": "Left audio channel."
+            },
+            {
+                "type": "signal",
+                "description": "Right audio channel."
+            }
+        ],
+        "outlets": [
+            {
+                "type": "gemlist",
+                "description": "Forwards the incoming gem_state unchanged, even when stopped."
+            }
+        ],
+        "methods": {
+            "start": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "destination",
+                        "type": "symbol",
+                        "description": "Full RTMP or RTMPS URL including the stream key, or the platform name youtube or twitch."
+                    },
+                    {
+                        "name": "key",
+                        "type": "symbol",
+                        "optional": true,
+                        "description": "Required only after a platform name."
+                    }
+                ],
+                "description": "Enable Pd DSP first. Send start <url> to use the current settings or start <platform> <key> to load platform settings. Starting again replaces the active stream."
+            },
+            "stop": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "Stops streaming and releases the audio and video pipeline. Settings are retained."
+            },
+            "stats": {
+                "inlet": 1,
+                "arguments": [],
+                "description": "While streaming, prints the dropped audio frame count and available RTMP statistics to the Pd console."
+            },
+            "bitrate": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 6000,
+                        "min": 500,
+                        "max": 100000,
+                        "unit": "kbit/s"
+                    }
+                ],
+                "description": "Sets the H.264 video bitrate. Send an integer while stopped."
+            },
+            "audio-bitrate": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 320000,
+                        "min": 64000,
+                        "max": 320000,
+                        "unit": "bit/s"
+                    }
+                ],
+                "description": "Sets the stereo AAC bitrate. Send an integer while stopped."
+            },
+            "keyframe": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 2,
+                        "min": 1,
+                        "max": 10,
+                        "unit": "s"
+                    }
+                ],
+                "description": "Sets the maximum interval between keyframes. Send an integer while stopped."
+            },
+            "bframes": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 2,
+                        "min": 0,
+                        "max": 16,
+                        "unit": "frames"
+                    }
+                ],
+                "description": "Sets the number of B-frames between reference frames. Zero disables B-frames. Send an integer while stopped."
+            },
+            "latency": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 2000,
+                        "min": 0,
+                        "max": 5000,
+                        "unit": "ms"
+                    }
+                ],
+                "description": "Sets the extra latency of the FLV multiplexer. Zero adds no extra latency. Send an integer while stopped."
+            },
+            "lookahead": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 20,
+                        "min": 0,
+                        "max": 60,
+                        "unit": "frames"
+                    }
+                ],
+                "description": "Stores the lookahead value. The current hardware encoder ignores this setting. Send an integer while stopped."
+            },
+            "vbv": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "value",
+                        "type": "float",
+                        "default": 1000,
+                        "min": 0,
+                        "max": 10000,
+                        "unit": "ms"
+                    }
+                ],
+                "description": "Stores the video buffer duration. The current hardware encoder ignores this setting. Send an integer while stopped."
+            },
+            "preset": {
+                "inlet": 1,
+                "arguments": [
+                    {
+                        "name": "name",
+                        "type": "symbol",
+                        "default": "fast",
+                        "values": [
+                            "ultrafast",
+                            "superfast",
+                            "veryfast",
+                            "faster",
+                            "fast",
+                            "medium",
+                            "slow",
+                            "slower",
+                            "veryslow",
+                            "placebo"
+                        ]
+                    }
+                ],
+                "description": "Stores a speed preset while stopped. The current hardware encoder ignores this setting."
+            }
+        },
+        "technical_notes": [
+            "Draw the scene before capturing it with pix_snap. Match the window and capture dimensions to the creation arguments and set gemwin to the same frame rate.",
+            "GStreamer uses vah264enc for hardware H.264 encoding and fdkaacenc for stereo AAC at 48 kHz. The system needs a compatible VA-API encoder.",
+            "The FLV multiplexer combines audio and video for rtmp2sink. Keep Pd DSP running at a constant sample rate while streaming.",
+            "Platform shortcuts overwrite bitrate, audio-bitrate, keyframe and bframes. These changes persist after stop.",
+            "YouTube uses RTMPS, 17000 kbit/s video, 320000 bit/s audio, a 2 s keyframe interval and 2 B-frames.",
+            "Twitch uses RTMP, 6000 kbit/s video, 160000 bit/s audio, a 2 s keyframe interval and no B-frames.",
+            "Stop before changing settings. Fractional and out-of-range control values are rejected."
+        ],
+        "references": [
+            {
+                "title": "GEM framebuffer capture",
+                "description": "See the pix_snap help patch in GEM."
+            },
+            {
+                "title": "GStreamer hardware H.264 encoder",
+                "url": "https://gstreamer.freedesktop.org/documentation/va/vah264enc.html"
+            }
+        ],
+        "seealso": ["gemwin", "gemhead", "pix_snap"]
+    },
     "x.pitchshift.formant~": {
         "category": "spectral-processing",
         "description": "Real-time spectral pitch shifting with optional formant correction.",
@@ -178,7 +402,13 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Charles K. Neimog",
+                "year": 2021,
+                "description": "Afinação justa, crivos e (as)simetrias: estratégias composicionais com implementação em OpenMusic"
+            }
+        ],
         "seealso": [
             "x.ji.arith-mean-sob",
             "x.ji.rt-octave",
@@ -243,7 +473,13 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Charles K. Neimog",
+                "year": 2021,
+                "description": "Afinação justa, crivos e (as)simetrias: estratégias composicionais com implementação em OpenMusic"
+            }
+        ],
         "seealso": [
             "x.ji.arith-mean",
             "x.ji.mos",
@@ -542,7 +778,13 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Harry Partch",
+                "year": 1949,
+                "description": "Genesis of a Music"
+            }
+        ],
         "seealso": [
             "x.ji.diamond-identity",
             "x.ji.mos",
@@ -602,7 +844,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Charles K. Neimog",
+                "year": 2021,
+                "description": "Afinação justa, crivos e (as)simetrias: estratégias composicionais com implementação em OpenMusic"
+            }
+        ],
         "seealso": [
             "x.ji.diamond",
             "x.ji.eikosany-triads",
@@ -658,7 +906,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Terumi Narushima",
+                "year": 2018,
+                "description": "Microtonality and the Tuning Systems of Erv Wilson"
+            }
+        ],
         "seealso": [
             "x.ji.hexany",
             "x.ji.eikosany-triads",
@@ -723,7 +977,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Terumi Narushima",
+                "year": 2018,
+                "description": "Microtonality and the Tuning Systems of Erv Wilson"
+            }
+        ],
         "seealso": [
             "x.ji.hexany-connections",
             "x.ji.eikosany",
@@ -783,7 +1043,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Terumi Narushima",
+                "year": 2018,
+                "description": "Microtonality and the Tuning Systems of Erv Wilson"
+            }
+        ],
         "seealso": [
             "x.ji.eikosany-tetrads",
             "x.ji.hexany-triads",
@@ -843,7 +1109,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Terumi Narushima",
+                "year": 2018,
+                "description": "Microtonality and the Tuning Systems of Erv Wilson"
+            }
+        ],
         "seealso": [
             "x.ji.eikosany-triads",
             "x.ji.hexany-triads",
@@ -925,7 +1197,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Charles K. Neimog",
+                "year": 2021,
+                "description": "Afinação justa, crivos e (as)simetrias: estratégias composicionais com implementação em OpenMusic"
+            }
+        ],
         "seealso": [
             "x.ji.modulation-notes-fund",
             "x.ji.modulation-notes",
@@ -981,7 +1259,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Terumi Narushima",
+                "year": 2018,
+                "description": "Microtonality and the Tuning Systems of Erv Wilson"
+            }
+        ],
         "seealso": [
             "x.ji.eikosany",
             "x.ji.hexany-triads",
@@ -1054,7 +1338,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Terumi Narushima",
+                "year": 2018,
+                "description": "Microtonality and the Tuning Systems of Erv Wilson"
+            }
+        ],
         "seealso": [
             "x.ji.eikosany-connections",
             "x.ji.hexany",
@@ -1114,7 +1404,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Terumi Narushima",
+                "year": 2018,
+                "description": "Microtonality and the Tuning Systems of Erv Wilson"
+            }
+        ],
         "seealso": [
             "x.ji.eikosany-triads",
             "x.ji.eikosany-tetrads",
@@ -1424,7 +1720,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Charles K. Neimog",
+                "year": 2021,
+                "description": "Afinação justa, crivos e (as)simetrias: estratégias composicionais com implementação em OpenMusic"
+            }
+        ],
         "seealso": [
             "x.ji.modulation-notes-fund",
             "x.ji.filter-ac-inst",
@@ -1520,7 +1822,13 @@
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets.",
             "Supply list-valued inputs through their inlets. Creation arguments are read as individual Pd atoms."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Charles K. Neimog",
+                "year": 2021,
+                "description": "Afinação justa, crivos e (as)simetrias: estratégias composicionais com implementação em OpenMusic"
+            }
+        ],
         "seealso": [
             "x.ji.filter-ac-inst",
             "x.ji.modulation-notes",
@@ -1597,7 +1905,13 @@
         "technical_notes": [
             "Nested lists and ratios use dddd. Results are sent right to left when there are multiple outlets."
         ],
-        "references": [],
+        "references": [
+            {
+                "authors": "Charles K. Neimog",
+                "year": 2021,
+                "description": "Afinação justa, crivos e (as)simetrias: estratégias composicionais com implementação em OpenMusic"
+            }
+        ],
         "seealso": [
             "x.ji.mos-check",
             "x.ji.mos-complementary",
@@ -11806,7 +12120,7 @@
                 "name": "fundamental",
                 "type": "float",
                 "description": "Optional tuning in Hz.",
-                "range": "greater than 0",
+                "range": "greater than 0 and at least the zero-tension bending frequency",
                 "unit": "Hz",
                 "optional": true
             },
@@ -11814,9 +12128,16 @@
                 "name": "modes",
                 "type": "float",
                 "default": 32,
-                "description": "Number of modes.",
-                "min": 1,
-                "max": 128,
+                "description": "Active modes. Fractions are truncated and the result is clamped to the instance capacity.",
+                "range": "1 to capacity, inclusive",
+                "optional": true
+            },
+            {
+                "name": "capacity",
+                "type": "float",
+                "default": 128,
+                "description": "Maximum modes allocated at creation. Positive fractions are truncated with a minimum of 1. Larger capacities increase startup time and memory use.",
+                "range": "greater than 0, limited by integer indices and available memory",
                 "optional": true
             }
         ],
@@ -11847,7 +12168,7 @@
                         "min": 0
                     }
                 ],
-                "description": "Strikes with the supplied velocity."
+                "description": "Strikes with the supplied velocity. Zero produces no strike."
             },
             "strike": {
                 "inlet": 1,
@@ -11856,13 +12177,15 @@
                         "name": "x",
                         "type": "float",
                         "min": -1,
-                        "max": 1
+                        "max": 1,
+                        "optional": true
                     },
                     {
                         "name": "y",
                         "type": "float",
                         "min": -1,
-                        "max": 1
+                        "max": 1,
+                        "optional": true
                     },
                     {
                         "name": "velocity",
@@ -11888,7 +12211,7 @@
                         "max": 1
                     }
                 ],
-                "description": "Sets the default strike position."
+                "description": "Sets the default strike position. Points outside the unit disk are projected onto its rim."
             },
             "pickup": {
                 "inlet": 1,
@@ -11906,7 +12229,7 @@
                         "max": 1
                     }
                 ],
-                "description": "Sets the pickup position."
+                "description": "Sets the pickup position for future strikes. Points outside the unit disk are projected onto its rim."
             },
             "freq": {
                 "inlet": 1,
@@ -11914,7 +12237,7 @@
                     {
                         "name": "hertz",
                         "type": "float",
-                        "range": "greater than 0",
+                        "range": "greater than 0 and at least the zero-tension bending frequency",
                         "unit": "Hz"
                     }
                 ],
@@ -11926,7 +12249,7 @@
                     {
                         "name": "hertz",
                         "type": "float",
-                        "range": "greater than 0",
+                        "range": "greater than 0 and at least the zero-tension bending frequency",
                         "unit": "Hz"
                     }
                 ],
@@ -12070,7 +12393,7 @@
                         "min": 0
                     }
                 ],
-                "description": "Sets output gain."
+                "description": "Sets gain for future strikes. Strikes are rejected if their combined modal amplitudes exceed the numeric range of a Pd sample."
             },
             "modes": {
                 "inlet": 1,
@@ -12078,12 +12401,11 @@
                     {
                         "name": "count",
                         "type": "float",
-                        "min": 1,
-                        "max": 128,
+                        "range": "1 to capacity, inclusive",
                         "default": 32
                     }
                 ],
-                "description": "Sets the number of modes."
+                "description": "Truncates fractions, clamps the count to 1 through capacity and clears ringing modes."
             },
             "normalize": {
                 "inlet": 1,
@@ -12109,6 +12431,7 @@
             }
         },
         "technical_notes": [
+            "The fundamental argument, tune and freq adjust tension. The lowest attainable frequency depends on radius, density, thickness, Young's modulus and Poisson ratio. Lower targets leave tension unchanged.",
             "Material changes set stiffness, density, thickness, and damping. Geometry and tension remain separate. Amplitude decay rate is loss0 + loss1 × f + loss2 × f² for frequency f in Hz."
         ],
         "references": [],
@@ -12129,8 +12452,8 @@
     },
     "x.clarinet~": {
         "category": "synthesis",
-        "description": "Synthesizes a clarinet with a physical reed and modal bore.",
-        "status": "experimental",
+        "description": "Models a clarinet with a vibrating reed and resonances of the air column.",
+        "status": "ai_generated",
         "arguments": [
             {
                 "name": "frequency",
@@ -12144,12 +12467,32 @@
             {
                 "name": "modes",
                 "type": "float",
-                "description": "Optional initial number of bore modes.",
+                "description": "Initial bore mode count. Fractions truncate. Values below 1 use the default. The count cannot exceed the bore capacity.",
                 "default": 16,
                 "optional": true,
                 "min": 1,
-                "max": 32,
-                "unit": "modes"
+                "unit": "modes",
+                "range": "1 through the bore capacity after truncation"
+            },
+            {
+                "name": "bore_capacity",
+                "type": "float",
+                "description": "Maximum number of bore modes for this instance. Fractions truncate.",
+                "default": 32,
+                "optional": true,
+                "min": 1,
+                "unit": "modes",
+                "range": "Both mode arrays together must fit in 1 MiB."
+            },
+            {
+                "name": "reed_capacity",
+                "type": "float",
+                "description": "Maximum number of reed modes for this instance. Fractions truncate.",
+                "default": 4,
+                "optional": true,
+                "min": 1,
+                "unit": "modes",
+                "range": "Both mode arrays together must fit in 1 MiB."
             }
         ],
         "inlets": [
@@ -12182,7 +12525,7 @@
                         "max": 127
                     }
                 ],
-                "description": "Plays a MIDI note. A velocity of zero releases it."
+                "description": "Plays a MIDI note. Pitch and velocity clamp to 0 through 127. Zero or negative velocity releases the note."
             },
             "freq": {
                 "inlet": 1,
@@ -12209,7 +12552,7 @@
                         "max": 1
                     }
                 ],
-                "description": "Sets breath intensity."
+                "description": "Sets the target pressure as a fraction of maxpressure."
             },
             "pressure": {
                 "inlet": 1,
@@ -12223,7 +12566,7 @@
                         "unit": "Pa"
                     }
                 ],
-                "description": "Sets mouth pressure."
+                "description": "Sets the target pressure directly in pascals, independent of maxpressure."
             },
             "maxpressure": {
                 "inlet": 1,
@@ -12237,7 +12580,7 @@
                         "range": "greater than 100 and up to 20000"
                     }
                 ],
-                "description": "Sets the maximum mouth pressure."
+                "description": "Sets the pressure scale for subsequent breath and velocity messages. Values above 20000 Pa clamp to 20000 Pa."
             },
             "attack": {
                 "inlet": 1,
@@ -12251,7 +12594,7 @@
                         "unit": "ms"
                     }
                 ],
-                "description": "Sets the attack time."
+                "description": "Sets the rising pressure time constant. Pressure covers about 63% of the remaining change in this time."
             },
             "release": {
                 "inlet": 1,
@@ -12265,7 +12608,7 @@
                         "unit": "ms"
                     }
                 ],
-                "description": "Sets the release time."
+                "description": "Sets the falling pressure time constant. About 37% of the original pressure difference remains after this time."
             },
             "temperature": {
                 "inlet": 1,
@@ -12293,7 +12636,7 @@
                         "range": "greater than 50 and up to 18000"
                     }
                 ],
-                "description": "Sets the reed resonance frequency."
+                "description": "Sets the first reed resonance. Values above 18000 Hz clamp to 18000 Hz."
             },
             "reedq": {
                 "inlet": 1,
@@ -12316,10 +12659,11 @@
                         "type": "float",
                         "default": 2,
                         "min": 1,
-                        "max": 4
+                        "unit": "modes",
+                        "range": "1 through the reed capacity after truncation"
                     }
                 ],
-                "description": "Sets the number of reed modes."
+                "description": "Sets the number of reed modes. Fractions truncate and the count clamps to the available range."
             },
             "opening": {
                 "inlet": 1,
@@ -12388,7 +12732,7 @@
                         "max": 2
                     }
                 ],
-                "description": "Sets the contribution of reed motion."
+                "description": "Scales flow from reed motion. Zero keeps the moving opening but removes this additional flow."
             },
             "discharge": {
                 "inlet": 1,
@@ -12414,7 +12758,7 @@
                         "max": 0.5
                     }
                 ],
-                "description": "Sets reed contact behavior."
+                "description": "Sets the fraction of closing speed reflected when the reed hits the mouthpiece."
             },
             "boreradius": {
                 "inlet": 1,
@@ -12438,10 +12782,11 @@
                         "type": "float",
                         "default": 16,
                         "min": 1,
-                        "max": 32
+                        "unit": "modes",
+                        "range": "1 through the bore capacity after truncation"
                     }
                 ],
-                "description": "Sets the number of bore modes."
+                "description": "Sets the number of bore modes. Fractions truncate and the count clamps to the available range."
             },
             "boreq": {
                 "inlet": 1,
@@ -12503,10 +12848,11 @@
                         "type": "float",
                         "default": 0.00012,
                         "min": 0,
-                        "max": 0.01
+                        "max": 0.01,
+                        "unit": "amplitude/Pa"
                     }
                 ],
-                "description": "Sets output gain."
+                "description": "Scales the filtered mouthpiece pressure at the outlet. Start with the default and monitor at low volume."
             },
             "mode": {
                 "inlet": 1,
@@ -12515,8 +12861,8 @@
                         "name": "index",
                         "type": "float",
                         "min": 1,
-                        "max": 32,
-                        "description": "One-based bore mode index."
+                        "description": "One-based bore mode index. Fractions truncate. Out-of-range indices are rejected.",
+                        "range": "1 through the bore capacity after truncation"
                     },
                     {
                         "name": "ratio",
@@ -12539,11 +12885,39 @@
                         "range": "any finite number"
                     }
                 ],
-                "description": "Sets an individual bore mode."
+                "description": "Overrides one bore resonance. Send its index, frequency ratio relative to freq, Q, then the real and imaginary parts of its residue normalized by 4 times the fundamental frequency."
             }
         },
-        "technical_notes": [],
-        "references": [],
+        "technical_notes": [
+            "Send 57 100 to play A3 and 57 0 to release it. Compare modes 1 and modes 16. The outlet carries filtered mouthpiece pressure.",
+            "The optional arguments are frequency, bore mode count, bore capacity and reed capacity. For example, [x.clarinet~ 220 16 64 8] reserves 64 bore modes and 8 reed modes. The arrays share a 1 MiB allocation limit to prevent oversized requests.",
+            "Bore modes must be above 5 Hz and below 47% of the sample rate. Reed modes must be below 45% of the sample rate.",
+            "Controls with inclusive limits clamp unless stated otherwise. The object ignores values outside strict bounds and nonfinite messages.",
+            "See x.clarinet~.md for the equations, listening experiments and differences from the cited papers."
+        ],
+        "references": [
+            {
+                "authors": [
+                    "S. Karkar",
+                    "C. Vergez",
+                    "B. Cochelin"
+                ],
+                "year": 2012,
+                "title": "Oscillation threshold of a clarinet model: a numerical continuation approach",
+                "description": "Section 2 covers reed dynamics, bore impedance and flow. The code uses the opposite sign for the motion term in Eq. 6.",
+                "url": "https://arxiv.org/pdf/1202.2562"
+            },
+            {
+                "authors": [
+                    "J.-P. Dalmont",
+                    "J. Gilbert",
+                    "S. Ollivier"
+                ],
+                "year": 2003,
+                "title": "Nonlinear characteristics of single-reed instruments: Quasistatic volume flow and reed opening measurements",
+                "doi": "10.1121/1.1603235"
+            }
+        ],
         "seealso": [
             "x.bessel-drum~",
             "x.soundfont~",

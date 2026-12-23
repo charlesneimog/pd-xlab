@@ -1,6 +1,4 @@
-extern "C" {
-#include "m_pd.h"
-}
+#include "../xlab.h"
 
 #define TSF_IMPLEMENTATION
 #include "tsf.h"
@@ -68,7 +66,7 @@ static int tsf_tilde_pd_channel(t_float f) {
     // Pd-facing MIDI channel: 1..16
     int ch = static_cast<int>(f);
 
-    ch = std::clamp(ch, 1, 16);
+    ch = xlab_clampi(ch, 1, 16);
 
     return ch - 1;
 }
@@ -193,11 +191,11 @@ static void tsf_tilde_list(t_tsf_tilde *x, t_symbol *, int argc, t_atom *argv) {
         return;
     }
 
-    pitch = std::clamp(pitch, 0.0f, 127.0f);
+    pitch = xlab_clampf(pitch, 0.0f, 127.0f);
 
     int key = static_cast<int>(std::floor(pitch));
     float tuning = pitch - static_cast<float>(key);
-    int velocity = std::clamp(static_cast<int>(velocity_f), 0, 127);
+    int velocity = xlab_clampi(static_cast<int>(velocity_f), 0, 127);
 
     // An optional third argument explicitly selects a channel.
     bool explicit_channel = argc >= 3 && argv[2].a_type == A_FLOAT;
@@ -331,7 +329,7 @@ static void tsf_tilde_program(t_tsf_tilde *x, t_floatarg f) {
         return;
     }
 
-    int program = std::clamp(static_cast<int>(f), 0, 127);
+    int program = xlab_clampi(static_cast<int>(f), 0, 127);
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -353,7 +351,7 @@ static void tsf_tilde_drums(t_tsf_tilde *x, t_floatarg f) {
         return;
     }
 
-    int program = std::clamp(static_cast<int>(f), 0, 127);
+    int program = xlab_clampi(static_cast<int>(f), 0, 127);
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -392,7 +390,7 @@ static void tsf_tilde_bankpreset(t_tsf_tilde *x, t_floatarg bank_f, t_floatarg p
 
     int bank = std::max(0, static_cast<int>(bank_f));
 
-    int program = std::clamp(static_cast<int>(program_f), 0, 127);
+    int program = xlab_clampi(static_cast<int>(program_f), 0, 127);
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -412,7 +410,7 @@ static void tsf_tilde_pan(t_tsf_tilde *x, t_floatarg f) {
         return;
     }
 
-    float pan = std::clamp(static_cast<float>(f), 0.0f, 1.0f);
+    float pan = xlab_clampf(static_cast<float>(f), 0.0f, 1.0f);
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -472,7 +470,7 @@ static void tsf_tilde_pitchwheel(t_tsf_tilde *x, t_floatarg f) {
         return;
     }
 
-    int value = std::clamp(static_cast<int>(f), 0, 16383);
+    int value = xlab_clampi(static_cast<int>(f), 0, 16383);
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -495,7 +493,7 @@ static void tsf_tilde_bend(t_tsf_tilde *x, t_floatarg f) {
         return;
     }
 
-    float bend = std::clamp(static_cast<float>(f), -1.0f, 1.0f);
+    float bend = xlab_clampf(static_cast<float>(f), -1.0f, 1.0f);
 
     int wheel;
 
@@ -579,9 +577,9 @@ static void tsf_tilde_cc(t_tsf_tilde *x, t_floatarg controller_f, t_floatarg val
         return;
     }
 
-    int controller = std::clamp(static_cast<int>(controller_f), 0, 127);
+    int controller = xlab_clampi(static_cast<int>(controller_f), 0, 127);
 
-    int value = std::clamp(static_cast<int>(value_f), 0, 127);
+    int value = xlab_clampi(static_cast<int>(value_f), 0, 127);
 
     std::lock_guard<std::mutex> lock(*x->mutex);
 
@@ -882,9 +880,10 @@ static void tsf_tilde_free(t_tsf_tilde *x) {
 
 // ─────────────────────────────────────
 extern "C" void setup_x0x2esoundfont_tilde(void) {
-    tsf_tilde_class = class_new(gensym("x.soundfont~"), reinterpret_cast<t_newmethod>(tsf_tilde_new),
-                                reinterpret_cast<t_method>(tsf_tilde_free), sizeof(t_tsf_tilde),
-                                CLASS_DEFAULT, A_DEFSYM, 0);
+    tsf_tilde_class =
+        class_new(gensym("x.soundfont~"), reinterpret_cast<t_newmethod>(tsf_tilde_new),
+                  reinterpret_cast<t_method>(tsf_tilde_free), sizeof(t_tsf_tilde), CLASS_DEFAULT,
+                  A_DEFSYM, 0);
     class_addlist(tsf_tilde_class, reinterpret_cast<t_method>(tsf_tilde_list));
     class_addmethod(tsf_tilde_class, reinterpret_cast<t_method>(tsf_tilde_note), gensym("note"),
                     A_GIMME, 0);

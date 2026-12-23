@@ -52,15 +52,17 @@ static void euclidean_storelist(t_euclidean *x, t_symbol *s, int argc, t_atom *a
             return;
         }
 
-        if (x->reference)
+        if (x->reference) {
             freebytes(x->reference, (size_t)x->reference_size * sizeof(t_float));
+        }
 
         x->reference = reference;
         x->reference_size = argc;
     }
 
-    for (int i = 0; i < argc; i++)
+    for (int i = 0; i < argc; i++) {
         x->reference[i] = atom_getfloat(argv + i);
+    }
 }
 
 // ─────────────────────────────────────
@@ -84,8 +86,9 @@ static void euclidean_list(t_euclidean *x, t_symbol *s, int argc, t_atom *argv) 
         sum += diff * diff;
     }
 
-    if (x->normalize)
+    if (x->normalize) {
         sum /= argc;
+    }
 
     x->distance = (t_float)sqrt(sum);
     outlet_float(x->out, x->distance);
@@ -110,8 +113,9 @@ static t_int *euclidean_perform(t_int *w) {
         sum += diff * diff;
     }
 
-    if (x->normalize && n > 0)
+    if (x->normalize && n > 0) {
         sum /= n;
+    }
 
     x->distance = (t_float)sqrt(sum);
     clock_delay(x->clock, 0);
@@ -121,8 +125,7 @@ static t_int *euclidean_perform(t_int *w) {
 
 // ─────────────────────────────────────
 static void euclidean_dsp(t_euclidean *x, t_signal **sp) {
-    dsp_add(euclidean_perform, 4, x,
-            sp[0]->s_vec, sp[1]->s_vec, sp[0]->s_n);
+    dsp_add(euclidean_perform, 4, x, sp[0]->s_vec, sp[1]->s_vec, sp[0]->s_n);
 }
 
 // ─────────────────────────────────────
@@ -164,8 +167,9 @@ static void euclidean_free(t_euclidean *x) {
         clock_free(x->clock);
     }
 
-    if (x->reference)
+    if (x->reference) {
         freebytes(x->reference, (size_t)x->reference_size * sizeof(t_float));
+    }
 }
 
 // ─────────────────────────────────────
@@ -174,41 +178,29 @@ extern "C" {
 #endif
 
 void setup_x0x2eeuclidean(void) {
-    if (euclidean_class)
+    if (euclidean_class) {
         return;
+    }
 
-    euclidean_class = class_new(
-        gensym("x.euclidean"),
-        (t_newmethod)euclidean_new,
-        (t_method)euclidean_free,
-        sizeof(t_euclidean),
-        CLASS_DEFAULT,
-        A_NULL
-    );
+    euclidean_class =
+        class_new(gensym("x.euclidean"), (t_newmethod)euclidean_new, (t_method)euclidean_free,
+                  sizeof(t_euclidean), CLASS_DEFAULT, A_NULL);
 
     class_addlist(euclidean_class, (t_method)euclidean_list);
     class_addbang(euclidean_class, (t_method)euclidean_bang);
-    class_addmethod(euclidean_class, (t_method)euclidean_storelist,
-                    gensym("_storelist"), A_GIMME, 0);
-    class_addmethod(euclidean_class, (t_method)euclidean_norm,
-                    gensym("norm"), A_FLOAT, 0);
+    class_addmethod(euclidean_class, (t_method)euclidean_storelist, gensym("_storelist"), A_GIMME,
+                    0);
+    class_addmethod(euclidean_class, (t_method)euclidean_norm, gensym("norm"), A_FLOAT, 0);
 
-    euclidean_tilde_class = class_new(
-        gensym("x.euclidean~"),
-        (t_newmethod)euclidean_tilde_new,
-        (t_method)euclidean_free,
-        sizeof(t_euclidean),
-        CLASS_DEFAULT,
-        A_NULL
-    );
+    euclidean_tilde_class =
+        class_new(gensym("x.euclidean~"), (t_newmethod)euclidean_tilde_new,
+                  (t_method)euclidean_free, sizeof(t_euclidean), CLASS_DEFAULT, A_NULL);
 
     CLASS_MAINSIGNALIN(euclidean_tilde_class, t_euclidean, f);
 
     class_addbang(euclidean_tilde_class, (t_method)euclidean_bang);
-    class_addmethod(euclidean_tilde_class, (t_method)euclidean_norm,
-                    gensym("norm"), A_FLOAT, 0);
-    class_addmethod(euclidean_tilde_class, (t_method)euclidean_dsp,
-                    gensym("dsp"), A_CANT, 0);
+    class_addmethod(euclidean_tilde_class, (t_method)euclidean_norm, gensym("norm"), A_FLOAT, 0);
+    class_addmethod(euclidean_tilde_class, (t_method)euclidean_dsp, gensym("dsp"), A_CANT, 0);
 }
 
 // Also supports a separately built x.euclidean~ binary.

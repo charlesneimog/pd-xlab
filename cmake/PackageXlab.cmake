@@ -34,6 +34,7 @@ pd_add_datafile(edit_files "${XLAB_SPAT_DATAFILES}")
 pd_add_datafile(edit_files "${BUNDLED_HELP_PATCHES};${BUNDLED_HELP_DATA}")
 pd_add_datafile(
     edit_files "${CMAKE_CURRENT_SOURCE_DIR}/docs/objects.json;${CMAKE_CURRENT_SOURCE_DIR}/docs/categories.json")
+pd_add_datafile(edit_files "${CMAKE_CURRENT_SOURCE_DIR}/instruments/x.clarinet~.md")
 pd_add_datafile(edit_files "${xlab_SOURCE_DIR}/README.deken.pd")
 pd_add_datafile(edit_files "${xlab_SOURCE_DIR}/experiments")
 

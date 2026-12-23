@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="210mm"
+   height="297mm"
+   viewBox="0 0 210 297"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="score.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.2076782"
+     inkscape:cx="392.07464"
+     inkscape:cy="330.80004"
+     inkscape:window-width="1870"
+     inkscape:window-height="1170"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect1"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:1;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+       id="rect1"
+       width="199.09856"
+       height="56.802216"
+       x="6.2036548"
+       y="27.334856">
+      <desc
+         id="desc3">onset 0, duration 5000</desc>
+    </rect>
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0000;stroke-width:0.332047;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+       d="m 16.68358,31.375038 c 4.769691,0 0.365842,0.0023 11.659246,-0.05763 3.7683,-0.01999 7.543458,-0.02732 11.305933,-0.05763 13.526487,-0.108955 17.517002,-0.164862 30.031387,-0.364986 18.552012,-0.296672 4.093297,-0.107009 23.671799,-0.345776 2.177791,-0.02656 4.345696,-0.07003 6.536245,-0.07684 5.50276,-0.01709 8.16291,0.0948 13.7791,0.230518"
+       id="path10" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0000;stroke-width:0.364614;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+       d="m 12.35314,78.531748 c 4.768089,0 0.365719,0.0028 11.65533,-0.06951 3.767035,-0.02411 7.540925,-0.03296 11.302137,-0.06951 13.521944,-0.13142 17.511119,-0.198856 30.021302,-0.440242 18.545783,-0.357842 4.091923,-0.129073 23.66385,-0.41707 2.17706,-0.03203 4.344237,-0.08447 6.53405,-0.09268 5.500921,-0.02062 8.160181,0.11435 13.774481,0.278047"
+       id="path10-1" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0000;stroke-width:0.364614;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+       d="m 34.852044,52.822861 c 4.768089,0 0.365719,0.0028 11.65533,-0.06951 3.767035,-0.02411 7.540925,-0.03296 11.302137,-0.06951 13.521944,-0.13142 17.511119,-0.198856 30.021302,-0.440242 18.545787,-0.357842 4.091923,-0.129073 23.663847,-0.41707 2.17707,-0.03203 4.34423,-0.08447 6.53405,-0.09268 5.50092,-0.02062 8.16018,0.11435 13.77448,0.278047"
+       id="path10-1-4" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0000;stroke-width:0.296353;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+       d="m 82.710357,64.371367 c 4.771446,0 0.365977,0.0018 11.663535,-0.04589 3.769685,-0.01592 7.546228,-0.02176 11.310088,-0.04589 13.53147,-0.08676 17.52345,-0.131277 30.04245,-0.29063 18.55883,-0.236233 4.09478,-0.08521 23.6805,-0.275332 2.17858,-0.02115 4.34728,-0.05577 6.53865,-0.06119 5.50479,-0.01361 8.16591,0.07549 13.78417,0.183555"
+       id="path10-1-1" />
+  </g>
+</svg>

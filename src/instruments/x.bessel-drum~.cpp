@@ -1,31 +1,18 @@
-#include "m_pd.h"
+#include "../xlab.h"
 
 #include <algorithm>
+#include <boost/math/special_functions/bessel.hpp>
 #include <cmath>
 #include <cstring>
 #include <limits>
 
 static t_class *besseldrum_tilde_class = nullptr;
-constexpr int kMaxModes = 128;
-constexpr int kMaxOrder = 32;
-constexpr int kMaxRadial = 32;
-constexpr int kMaxCandidates = (kMaxOrder + 1) * kMaxRadial;
-constexpr double kPi = 3.141592653589793238462643383279502884;
-
-#if defined(__APPLE__) || defined(__EMSCRIPTEN__)
-#include <boost/math/special_functions/bessel.hpp>
-#define CYL_BESSEL_J(v, x) boost::math::cyl_bessel_i(v, x)
-#else
-#include <cmath>
-#define CYL_BESSEL_J(v, x) std::cyl_bessel_j(v, x)
-#endif
 
 // The spatial modes below remain the zeros of J_m, which are exact for an
 // ideal fixed circular membrane. Adding D*k^4 gives useful stiff-membrane
 // dispersion, but it does not change those mode shapes or boundary conditions.
 // When bending dominates, this is therefore an approximation to a circular
 // plate, not an exact plate solution.
-
 // ─────────────────────────────────────
 struct Candidate {
     double alpha;
@@ -49,6 +36,7 @@ struct Mode {
     double im;
     double a;
     double b;
+    double coupling;
     double pickup_radial;
     double spatial_scale;
     double modal_scale;
@@ -59,6 +47,7 @@ struct Mode {
 // Keep this table together so the defaults are easy to audit and edit.
 // loss0, loss1, and loss2 produce an amplitude decay rate in s^-1:
 // gamma(f) = loss0 + loss1*f + loss2*f^2, with f measured in Hz.
+// ─────────────────────────────────────
 struct MaterialPreset {
     const char *name;
     double density;   // kg/m^3
@@ -70,19 +59,14 @@ struct MaterialPreset {
     double loss2;
 };
 
-static constexpr MaterialPreset kMaterialPresets[] = {
-    {"mylar", 1390.0, 0.000250, 4.0e9, 0.38, 0.70, 1.5e-4, 2.0e-8},
-    {"calfskin", 1200.0, 0.000400, 1.0e8, 0.35, 1.50, 1.2e-3, 1.0e-7},
-    {"kevlar", 1440.0, 0.000250, 7.0e10, 0.36, 0.45, 1.0e-4, 1.0e-8},
-    {"paper", 800.0, 0.000300, 3.0e9, 0.30, 2.00, 1.0e-3, 1.0e-7},
-    {"metal", 7850.0, 0.000300, 2.0e11, 0.30, 0.20, 5.0e-5, 5.0e-9},
-};
-
 // ─────────────────────────────────────
-static Candidate g_candidates[kMaxCandidates];
-static int g_candidate_count = 0;
-static double g_alpha01 = 2.4048255576957727686;
-static bool g_table_ready = false;
+static constexpr MaterialPreset kMaterialPresets[] = {
+    {"mylar",    1390.0, 0.000250, 4.0e9,  0.38, 0.70, 1.5e-4, 2.0e-8},
+    {"calfskin", 1200.0, 0.000400, 1.0e8,  0.35, 1.50, 1.2e-3, 1.0e-7},
+    {"kevlar",   1440.0, 0.000250, 7.0e10, 0.36, 0.45, 1.0e-4, 1.0e-8},
+    {"paper",    800.0,  0.000300, 3.0e9,  0.30, 2.00, 1.0e-3, 1.0e-7},
+    {"metal",    7850.0, 0.000300, 2.0e11, 0.30, 0.20, 5.0e-5, 5.0e-9},
+};
 
 // ─────────────────────────────────────
 typedef struct _besseldrum_tilde {
@@ -110,100 +94,56 @@ typedef struct _besseldrum_tilde {
 
     int normalize;
     int num_modes;
-
-    Mode modes[kMaxModes];
+    int capacity;
+    Mode *modes;
 } t_besseldrum_tilde;
 
 // ─────────────────────────────────────
+static bool besseldrum_later(const Candidate &a, const Candidate &b) {
+    return a.alpha > b.alpha;
+}
+
+// ─────────────────────────────────────
 static double bessel_j(int order, double x) {
-    //
-    return CYL_BESSEL_J(static_cast<double>(order), x);
+    return boost::math::cyl_bessel_j(order, x);
 }
 
 // ─────────────────────────────────────
-static bool opposite_sign(double a, double b) {
-    return (a < 0.0 && b > 0.0) || (a > 0.0 && b < 0.0);
-}
-
-// ─────────────────────────────────────
-static int find_bessel_zeros(int order, int count, double *out) {
-    constexpr double scan_step = 0.25;
-    constexpr double max_x = 500.0;
-
-    int found = 0;
-    double left = 1.0e-4;
-    double f_left = bessel_j(order, left);
-
-    while (found < count && left < max_x) {
-        const double right = left + scan_step;
-        const double f_right = bessel_j(order, right);
-
-        if (opposite_sign(f_left, f_right)) {
-            double a = left;
-            double b = right;
-            double fa = f_left;
-
-            for (int iteration = 0; iteration < 64; ++iteration) {
-                const double mid = 0.5 * (a + b);
-                const double fm = bessel_j(order, mid);
-
-                if (fm == 0.0) {
-                    a = b = mid;
-                    break;
-                }
-
-                if (opposite_sign(fa, fm)) {
-                    b = mid;
-                } else {
-                    a = mid;
-                    fa = fm;
-                }
-            }
-
-            const double root = 0.5 * (a + b);
-            out[found++] = root;
-
-            // Resume just to the right of the zero.
-            left = root + 1.0e-6;
-            f_left = bessel_j(order, left);
-        } else {
-            left = right;
-            f_left = f_right;
-        }
+static bool besseldrum_initialize_modes(t_besseldrum_tilde *x) {
+    const size_t bytes = x->capacity * sizeof(Candidate);
+    Candidate *pending = static_cast<Candidate *>(getbytes(bytes));
+    if (!pending) {
+        return false;
     }
 
-    return found;
-}
+    // Merge the increasing sequences of radial zeros. First zeros increase
+    // with order, so order m+1 only enters the heap after (m, 1) is selected.
+    pending[0] = {boost::math::cyl_bessel_j_zero(0.0, 1), 0, 1};
+    int count = 1;
+    for (int i = 0; i < x->capacity; ++i) {
+        std::pop_heap(pending, pending + count, besseldrum_later);
+        const Candidate c = pending[--count];
+        Mode &mode = x->modes[i];
+        mode.m = c.m;
+        mode.n = c.n;
+        mode.alpha = c.alpha;
+        mode.ratio = c.alpha / x->modes[0].alpha;
+        // Nonzero angular orders have both sine and cosine eigenfunctions.
+        const double j_next = bessel_j(c.m + 1, c.alpha);
+        mode.spatial_scale = (c.m == 0 ? 1.0 : 2.0) / (j_next * j_next);
 
-// ─────────────────────────────────────
-static void initialize_mode_table() {
-    if (g_table_ready)
-        return;
-
-    g_candidate_count = 0;
-
-    for (int m = 0; m <= kMaxOrder; ++m) {
-        double zeros[kMaxRadial];
-        const int found = find_bessel_zeros(m, kMaxRadial, zeros);
-
-        for (int n = 0; n < found; ++n) {
-            if (g_candidate_count >= kMaxCandidates)
-                break;
-
-            Candidate &c = g_candidates[g_candidate_count++];
-            c.alpha = zeros[n];
-            c.m = m;
-            c.n = n + 1;
+        if (i + 1 == x->capacity) {
+            break;
+        }
+        pending[count++] = {boost::math::cyl_bessel_j_zero(double(c.m), c.n + 1), c.m, c.n + 1};
+        std::push_heap(pending, pending + count, besseldrum_later);
+        if (c.n == 1) {
+            pending[count++] = {boost::math::cyl_bessel_j_zero(double(c.m + 1), 1), c.m + 1, 1};
+            std::push_heap(pending, pending + count, besseldrum_later);
         }
     }
-
-    std::sort(g_candidates, g_candidates + g_candidate_count,
-              [](const Candidate &a, const Candidate &b) { return a.alpha < b.alpha; });
-
-    if (g_candidate_count > 0)
-        g_alpha01 = g_candidates[0].alpha;
-
-    g_table_ready = true;
+    freebytes(pending, bytes);
+    return true;
 }
 
 // ─────────────────────────────────────
@@ -225,45 +165,44 @@ static void besseldrum_clear(t_besseldrum_tilde *x) {
 }
 
 // ─────────────────────────────────────
-static bool finite_positive(double value) { return std::isfinite(value) && value > 0.0; }
-
-// ─────────────────────────────────────
-static bool finite_nonnegative(double value) { return std::isfinite(value) && value >= 0.0; }
-
-// ─────────────────────────────────────
-static double besseldrum_areal_density(const t_besseldrum_tilde *x) {
-    return x->density * x->thickness;
+static bool finite_positive(double value) {
+    return std::isfinite(value) && value > 0.0;
 }
 
 // ─────────────────────────────────────
-static double besseldrum_bending_stiffness(const t_besseldrum_tilde *x) {
-    const double h2 = x->thickness * x->thickness;
-    const double h3 = h2 * x->thickness;
-    return x->young * h3 / (12.0 * (1.0 - x->poisson * x->poisson));
+static bool finite_nonnegative(double value) {
+    return std::isfinite(value) && value >= 0.0;
 }
 
 // ─────────────────────────────────────
-static double besseldrum_mode_frequency(const t_besseldrum_tilde *x, double alpha) {
-    // Long-double intermediates keep extreme but finite control values from
-    // overflowing before the mode can be safely rejected.
-    const long double density = x->density;
-    const long double thickness = x->thickness;
-    const long double sigma = density * thickness;
-    const long double poisson = x->poisson;
-    const long double bending = static_cast<long double>(x->young) * thickness * thickness *
-                                thickness / (12.0L * (1.0L - poisson * poisson));
+static long double besseldrum_areal_density(const t_besseldrum_tilde *x) {
+    return static_cast<long double>(x->density) * x->thickness;
+}
+
+// ─────────────────────────────────────
+static long double besseldrum_bending_stiffness(const t_besseldrum_tilde *x) {
+    const long double h = x->thickness;
+    const long double nu = x->poisson;
+    return x->young * h * h * h / (12.0L * (1.0L - nu * nu));
+}
+
+// ─────────────────────────────────────
+static double besseldrum_mode_frequency(const t_besseldrum_tilde *x, double alpha,
+                                        long double sigma, long double bending) {
     const long double k = static_cast<long double>(alpha) / x->radius;
     const long double k2 = k * k;
     const long double omega2 =
         (static_cast<long double>(x->tension) / sigma) * k2 + (bending / sigma) * k2 * k2;
 
-    if (std::isnan(omega2) || omega2 <= 0.0L)
+    if (std::isnan(omega2) || omega2 <= 0.0L) {
         return 0.0;
+    }
 
-    const long double frequency = std::sqrt(omega2) / (2.0L * kPi);
+    const long double frequency = std::sqrt(omega2) / (2.0L * M_PI);
     if (!std::isfinite(frequency) ||
-        frequency > static_cast<long double>(std::numeric_limits<double>::max()))
+        frequency > static_cast<long double>(std::numeric_limits<double>::max())) {
         return std::numeric_limits<double>::infinity();
+    }
 
     return static_cast<double>(frequency);
 }
@@ -272,16 +211,19 @@ static double besseldrum_mode_frequency(const t_besseldrum_tilde *x, double alph
 static void besseldrum_update_coefficients(t_besseldrum_tilde *x) {
     const double sr = (x->sample_rate > 1.0) ? x->sample_rate : 44100.0;
     const double nyquist = 0.5 * sr;
-    const double fundamental = besseldrum_mode_frequency(x, g_alpha01);
+    const long double sigma = besseldrum_areal_density(x);
+    const long double bending = besseldrum_bending_stiffness(x);
 
     for (int i = 0; i < x->num_modes; ++i) {
         Mode &mode = x->modes[i];
-        mode.frequency = besseldrum_mode_frequency(x, mode.alpha);
+        mode.frequency = besseldrum_mode_frequency(x, mode.alpha, sigma, bending);
+        const double fundamental = x->modes[0].frequency;
         mode.decay_rate = std::isfinite(mode.frequency)
                               ? x->loss0 + mode.frequency * (x->loss1 + x->loss2 * mode.frequency)
                               : std::numeric_limits<double>::infinity();
-        if (!std::isfinite(mode.decay_rate))
+        if (!std::isfinite(mode.decay_rate)) {
             mode.decay_rate = std::numeric_limits<double>::infinity();
+        }
         mode.modal_scale = (std::isfinite(mode.frequency) && mode.frequency > 0.0 &&
                             std::isfinite(fundamental) && fundamental > 0.0)
                                ? mode.spatial_scale * fundamental / mode.frequency
@@ -297,7 +239,7 @@ static void besseldrum_update_coefficients(t_besseldrum_tilde *x) {
         }
 
         mode.active = 1;
-        const double omega = 2.0 * kPi * mode.frequency / sr;
+        const double omega = 2.0 * M_PI * mode.frequency / sr;
         const double decay = std::isfinite(mode.decay_rate) ? std::exp(-mode.decay_rate / sr) : 0.0;
         mode.a = decay * std::cos(omega);
         mode.b = decay * std::sin(omega);
@@ -319,49 +261,9 @@ static void besseldrum_update_pickup(t_besseldrum_tilde *x) {
 }
 
 // ─────────────────────────────────────
-static void besseldrum_rebuild_modes(t_besseldrum_tilde *x, int requested_modes) {
-    initialize_mode_table();
-    requested_modes = std::max(1, std::min(requested_modes, kMaxModes));
-    requested_modes = std::min(requested_modes, g_candidate_count);
-    x->num_modes = requested_modes;
-    for (int i = 0; i < x->num_modes; ++i) {
-        const Candidate &c = g_candidates[i];
-        Mode &mode = x->modes[i];
-        mode.m = c.m;
-        mode.n = c.n;
-        mode.active = 1;
-        mode.alpha = c.alpha;
-        mode.ratio = c.alpha / g_alpha01;
-        mode.frequency = 0.0;
-        mode.decay_rate = 0.0;
-        mode.re = 0.0;
-        mode.im = 0.0;
-        mode.a = 0.0;
-        mode.b = 0.0;
-        mode.pickup_radial = 0.0;
-
-        // Fixed circular membrane eigenfunction:
-        //
-        // J_m(alpha_mn r)
-        //
-        // with:
-        //
-        // J_m(alpha_mn) = 0
-        //
-        // For m > 0 there are two degenerate angular
-        // eigenfunctions, cos(m theta) and sin(m theta),
-        // hence the factor 2.
-        //
-        // The frequency-dependent 1 / omega impulse scaling is applied later,
-        // when the physical modal frequencies are updated.
-
-        const double j_next = bessel_j(mode.m + 1, mode.alpha);
-        const double degeneracy = (mode.m == 0) ? 1.0 : 2.0;
-        const double denom = j_next * j_next;
-        mode.spatial_scale = (denom > 1.0e-20) ? degeneracy / denom : 0.0;
-        mode.modal_scale = 0.0;
-    }
-
+static void besseldrum_rebuild_modes(t_besseldrum_tilde *x, double requested) {
+    x->num_modes = static_cast<int>(xlab_clamp(requested, 1, x->capacity));
+    besseldrum_clear(x);
     besseldrum_update_pickup(x);
     besseldrum_update_coefficients(x);
 }
@@ -369,8 +271,9 @@ static void besseldrum_rebuild_modes(t_besseldrum_tilde *x, int requested_modes)
 // ─────────────────────────────────────
 static void besseldrum_do_strike(t_besseldrum_tilde *x, double sx, double sy, double velocity) {
     if (!std::isfinite(sx) || !std::isfinite(sy) || !finite_positive(velocity)) {
-        if (!std::isfinite(sx) || !std::isfinite(sy) || !std::isfinite(velocity))
+        if (!std::isfinite(sx) || !std::isfinite(sy) || !std::isfinite(velocity)) {
             pd_error(x, "x.bessel-drum~: strike values must be finite");
+        }
         return;
     }
     project_to_membrane(sx, sy);
@@ -378,28 +281,38 @@ static void besseldrum_do_strike(t_besseldrum_tilde *x, double sx, double sy, do
     const double strike_theta = std::atan2(sy, sx);
     const double pickup_theta = std::atan2(x->pickup_y, x->pickup_x);
     const double delta_theta = pickup_theta - strike_theta;
-    double coupling[kMaxModes];
     double energy = 0.0;
+    double absolute_sum = 0.0;
 
     for (int i = 0; i < x->num_modes; ++i) {
-        const Mode &mode = x->modes[i];
+        Mode &mode = x->modes[i];
         if (!mode.active) {
-            coupling[i] = 0.0;
+            mode.coupling = 0.0;
             continue;
         }
         const double strike_radial = bessel_j(mode.m, mode.alpha * strike_r);
         const double angular = (mode.m == 0) ? 1.0 : std::cos(mode.m * delta_theta);
         const double c = mode.modal_scale * strike_radial * mode.pickup_radial * angular;
-        coupling[i] = c;
+        mode.coupling = c;
         energy += c * c;
+        absolute_sum += std::abs(c);
     }
 
     double scale = x->gain * velocity;
     if (x->normalize && energy > 1.0e-24) {
         scale /= std::sqrt(energy);
     }
+    // Reject an unrepresentable impulse before it can mask later strikes.
+    if (!std::isfinite(scale) || scale * absolute_sum > std::numeric_limits<t_sample>::max()) {
+        pd_error(x, "x.bessel-drum~: strike exceeds the signal range");
+        return;
+    }
     for (int i = 0; i < x->num_modes; ++i) {
-        x->modes[i].re += scale * coupling[i];
+        Mode &mode = x->modes[i];
+        const double next = mode.re + scale * mode.coupling;
+        if (std::isfinite(next)) {
+            mode.re = next;
+        }
     }
 }
 
@@ -467,17 +380,13 @@ static void besseldrum_tune(t_besseldrum_tilde *x, t_floatarg f) {
         return;
     }
 
-    const long double density = x->density;
-    const long double thickness = x->thickness;
-    const long double sigma = density * thickness;
-    const long double poisson = x->poisson;
-    const long double bending = static_cast<long double>(x->young) * thickness * thickness *
-                                thickness / (12.0L * (1.0L - poisson * poisson));
-    const long double k = static_cast<long double>(g_alpha01) / x->radius;
+    const long double sigma = besseldrum_areal_density(x);
+    const long double bending = besseldrum_bending_stiffness(x);
+    const long double k = static_cast<long double>(x->modes[0].alpha) / x->radius;
     const long double k2 = k * k;
-    const long double target_omega = 2.0L * kPi * value;
+    const long double target_omega = 2.0L * M_PI * value;
     long double tension = sigma * target_omega * target_omega / k2 - bending * k2;
-    const long double minimum_frequency = std::sqrt((bending / sigma) * k2 * k2) / (2.0L * kPi);
+    const long double minimum_frequency = std::sqrt((bending / sigma) * k2 * k2) / (2.0L * M_PI);
 
     if (!std::isfinite(tension) ||
         tension > static_cast<long double>(std::numeric_limits<double>::max())) {
@@ -659,10 +568,7 @@ static void besseldrum_modes(t_besseldrum_tilde *x, t_floatarg f) {
         pd_error(x, "x.bessel-drum~: modes must be finite");
         return;
     }
-    const int requested = value <= 1.0         ? 1
-                          : value >= kMaxModes ? kMaxModes
-                                               : static_cast<int>(value);
-    besseldrum_rebuild_modes(x, requested);
+    besseldrum_rebuild_modes(x, value);
 }
 
 // ─────────────────────────────────────
@@ -686,9 +592,10 @@ static void besseldrum_print(t_besseldrum_tilde *x) {
     post("  areal density sigma: %.6g kg/m2", sigma);
     post("  bending stiffness D: %.6g N*m", bending);
     post("  losses: gamma(f) = %.6g + %.6g*f + %.6g*f^2 [1/s]", x->loss0, x->loss1, x->loss2);
-    if (x->num_modes > 0)
+    if (x->num_modes > 0) {
         post("  fundamental: %.3f Hz", x->modes[0].frequency);
-    post("  modes: %d", x->num_modes);
+    }
+    post("  modes: %d of %d", x->num_modes, x->capacity);
     post("  gain: %.3f", x->gain);
     post("  normalize: %s", x->normalize ? "on" : "off");
     post("  strike position: %.3f %.3f", x->strike_x, x->strike_y);
@@ -726,8 +633,9 @@ static t_int *besseldrum_perform(t_int *w) {
         double sum = 0.0;
         for (int i = 0; i < x->num_modes; ++i) {
             Mode &mode = x->modes[i];
-            if (!mode.active)
+            if (!mode.active) {
                 continue;
+            }
 
             const double re = mode.re;
             const double im = mode.im;
@@ -738,7 +646,9 @@ static t_int *besseldrum_perform(t_int *w) {
             mode.im = new_im;
             sum += new_im;
         }
-        out[sample] = static_cast<t_sample>(sum);
+        // Reject overflow before narrowing to Pd's sample format.
+        out[sample] =
+            std::abs(sum) <= std::numeric_limits<t_sample>::max() ? static_cast<t_sample>(sum) : 0;
     }
 
     // Kill tiny denormal values after long decays.
@@ -761,19 +671,14 @@ static void besseldrum_dsp(t_besseldrum_tilde *x, t_signal **sp) {
 }
 
 // ─────────────────────────────────────
-static void besseldrum_free(t_besseldrum_tilde *x) {
-    if (x->outlet)
-        outlet_free(x->outlet);
-}
-
-// ─────────────────────────────────────
 static void *besseldrum_new(t_symbol *, int argc, t_atom *argv) {
     auto *x = reinterpret_cast<t_besseldrum_tilde *>(pd_new(besseldrum_tilde_class));
 
     x->sample_rate = sys_getsr();
 
-    if (!std::isfinite(x->sample_rate) || x->sample_rate <= 1.0)
+    if (!std::isfinite(x->sample_rate) || x->sample_rate <= 1.0) {
         x->sample_rate = 44100.0;
+    }
 
     // Defaults: the first material preset plus independent geometry/tension.
     const MaterialPreset &default_material = kMaterialPresets[0];
@@ -797,38 +702,44 @@ static void *besseldrum_new(t_symbol *, int argc, t_atom *argv) {
     x->pickup_x = 0.30;
     x->pickup_y = 0.20;
 
-    int requested_modes = 32;
-    double requested_tuning = 0.0;
-
-    // Backward-compatible creation form: [x.bessel-drum~ fundamental modes].
-    // The fundamental now tunes the physical model by changing tension.
-    if (argc >= 1) {
-        const double f = atom_getfloat(argv + 0);
-
-        if (finite_positive(f))
-            requested_tuning = f;
+    // [x.bessel-drum~ fundamental modes capacity]
+    const double requested_tuning = argc > 0 ? atom_getfloat(argv) : 0;
+    const double requested_modes = argc > 1 ? atom_getfloat(argv + 1) : 32;
+    const double capacity = argc > 2 ? atom_getfloat(argv + 2) : 128;
+    // Mode indices must fit in int and both allocation sizes must fit in size_t.
+    if (!finite_positive(capacity) || capacity > std::numeric_limits<int>::max() ||
+        capacity > SIZE_MAX / sizeof(Mode) || capacity > SIZE_MAX / sizeof(Candidate)) {
+        pd_error(x, "x.bessel-drum~: invalid mode capacity");
+        pd_free(&x->x_obj.ob_pd);
+        return nullptr;
     }
-
-    if (argc >= 2) {
-        const double modes = atom_getfloat(argv + 1);
-        if (std::isfinite(modes)) {
-            requested_modes = modes <= 1.0         ? 1
-                              : modes >= kMaxModes ? kMaxModes
-                                                   : static_cast<int>(modes);
-        }
+    x->capacity = std::max(1, static_cast<int>(capacity));
+    x->modes = static_cast<Mode *>(getbytes(x->capacity * sizeof(Mode)));
+    if (!x->modes || !besseldrum_initialize_modes(x)) {
+        pd_error(x, "x.bessel-drum~: unable to allocate mode storage");
+        pd_free(&x->x_obj.ob_pd);
+        return nullptr;
     }
-
     x->outlet = outlet_new(&x->x_obj, &s_signal);
-    besseldrum_rebuild_modes(x, requested_modes);
-    if (requested_tuning > 0.0)
+    besseldrum_rebuild_modes(x, std::isfinite(requested_modes) ? requested_modes : 32);
+    if (finite_positive(requested_tuning)) {
         besseldrum_tune(x, static_cast<t_floatarg>(requested_tuning));
+    }
     return x;
 }
 
 // ─────────────────────────────────────
-extern "C" void setup_x0x2ebessel0x2ddrum_tilde(void) {
-    initialize_mode_table();
+static void besseldrum_free(t_besseldrum_tilde *x) {
+    if (x->modes) {
+        freebytes(x->modes, x->capacity * sizeof(Mode));
+    }
+    if (x->outlet) {
+        outlet_free(x->outlet);
+    }
+}
 
+// ─────────────────────────────────────
+extern "C" void setup_x0x2ebessel0x2ddrum_tilde(void) {
     besseldrum_tilde_class =
         class_new(gensym("x.bessel-drum~"), reinterpret_cast<t_newmethod>(besseldrum_new),
                   reinterpret_cast<t_method>(besseldrum_free), sizeof(t_besseldrum_tilde),
@@ -901,8 +812,4 @@ extern "C" void setup_x0x2ebessel0x2ddrum_tilde(void) {
 
     class_addmethod(besseldrum_tilde_class, reinterpret_cast<t_method>(besseldrum_print),
                     gensym("print"), A_NULL, 0);
-
-    post("x.bessel-drum~: circular membrane "
-         "modal synthesizer (%d modes max)",
-         kMaxModes);
 }

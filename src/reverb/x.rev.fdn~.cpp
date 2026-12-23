@@ -3,7 +3,7 @@
 #include <cstring>
 #include <vector>
 
-#include <m_pd.h>
+#include "../xlab.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -102,7 +102,7 @@ static inline float fdn_read_delay_linear(const std::vector<float> &buf, int wri
     }
 
     float frac = read_pos - (float)i0;
-    return buf[i0] + frac * (buf[i1] - buf[i0]);
+    return xlab_lerpf(buf[i0], buf[i1], frac);
 }
 
 // ─────────────────────────────────────
@@ -114,7 +114,7 @@ static void fdn_update_coefficients(t_fdn_tilde *x) {
     }
 
     float pole = expf(-2.0f * (float)M_PI * x->damping / (float)x->sr);
-    x->lp_coeff = std::clamp(1.0f - pole, 0.0f, 1.0f);
+    x->lp_coeff = xlab_clampf(1.0f - pole, 0.0f, 1.0f);
 }
 
 // ─────────────────────────────────────
@@ -136,7 +136,7 @@ static void fdn_resize_predelay(t_fdn_tilde *x) {
     int max_samples = std::max(1, (int)ceilf(FDN_MAX_PREDELAY_MS * 0.001f * (float)x->sr) + 1);
     x->predelay_buffer.assign(max_samples, 0.0f);
     x->predelay_samples =
-        std::clamp((int)roundf(x->predelay_ms * 0.001f * (float)x->sr), 0, max_samples - 1);
+        xlab_clampi((int)roundf(x->predelay_ms * 0.001f * (float)x->sr), 0, max_samples - 1);
     x->predelay_write_index = 0;
 }
 
@@ -297,46 +297,46 @@ static void fdn_tilde_set(t_fdn_tilde *x, t_symbol *s, int argc, t_atom *argv) {
     const char *method = s->s_name;
     if (!strcmp(method, "rt60")) {
         if (argc == 1) {
-            x->rt60 = std::clamp<t_float>(atom_getfloat(argv), 0.05f, 30.0f);
+            x->rt60 = xlab_clamp(atom_getfloat(argv), 0.05f, 30.0f);
             fdn_update_coefficients(x);
         }
     } else if (!strcmp(method, "damping")) {
         if (argc == 1) {
-            x->damping = std::clamp<t_float>(atom_getfloat(argv), 20.0f, 20000.0f);
+            x->damping = xlab_clamp(atom_getfloat(argv), 20.0f, 20000.0f);
             fdn_update_coefficients(x);
         }
     } else if (!strcmp(method, "wet")) {
         if (argc == 1) {
-            x->wet = std::clamp<t_float>(atom_getfloat(argv), 0.0f, 2.0f);
+            x->wet = xlab_clamp(atom_getfloat(argv), 0.0f, 2.0f);
         }
     } else if (!strcmp(method, "dry")) {
         if (argc == 1) {
-            x->dry = std::clamp<t_float>(atom_getfloat(argv), 0.0f, 2.0f);
+            x->dry = xlab_clamp(atom_getfloat(argv), 0.0f, 2.0f);
         }
     } else if (!strcmp(method, "input")) {
         if (argc == 1) {
-            x->input_gain = std::clamp<t_float>(atom_getfloat(argv), 0.0f, 2.0f);
+            x->input_gain = xlab_clamp(atom_getfloat(argv), 0.0f, 2.0f);
         }
     } else if (!strcmp(method, "roomsize")) {
         if (argc == 1) {
-            x->roomsize = std::clamp<t_float>(atom_getfloat(argv), 0.5f, 2.0f);
+            x->roomsize = xlab_clamp(atom_getfloat(argv), 0.5f, 2.0f);
             fdn_resize_buffers(x);
             fdn_update_coefficients(x);
         }
     } else if (!strcmp(method, "predelay")) {
         if (argc == 1) {
             int max_samples = (int)x->predelay_buffer.size();
-            x->predelay_ms = std::clamp<t_float>(atom_getfloat(argv), 0.0f, FDN_MAX_PREDELAY_MS);
-            x->predelay_samples = std::clamp((int)roundf(x->predelay_ms * 0.001f * (float)x->sr), 0,
-                                             std::max(0, max_samples - 1));
+            x->predelay_ms = xlab_clamp(atom_getfloat(argv), 0.0f, FDN_MAX_PREDELAY_MS);
+            x->predelay_samples = xlab_clampi((int)roundf(x->predelay_ms * 0.001f * (float)x->sr),
+                                              0, std::max(0, max_samples - 1));
         }
     } else if (!strcmp(method, "diffusion")) {
         if (argc == 1) {
-            x->diffusion = std::clamp<t_float>(atom_getfloat(argv), 0.0f, 1.0f);
+            x->diffusion = xlab_clamp(atom_getfloat(argv), 0.0f, 1.0f);
         }
     } else if (!strcmp(method, "moddepth")) {
         if (argc == 1) {
-            x->moddepth = std::clamp<t_float>(atom_getfloat(argv), 0.0f, FDN_MAX_MOD_DEPTH_SAMPLES);
+            x->moddepth = xlab_clamp(atom_getfloat(argv), 0.0f, FDN_MAX_MOD_DEPTH_SAMPLES);
         }
     } else if (!strcmp(method, "matrix")) {
         if (argc == 1 && argv->a_type == A_SYMBOL) {
@@ -438,12 +438,14 @@ static void *fdn_tilde_new(t_symbol *s, int argc, t_atom *argv) {
 }
 
 // ─────────────────────────────────────
-static void fdn_tilde_free(t_fdn_tilde *x) { outlet_free(x->x_out); }
+static void fdn_tilde_free(t_fdn_tilde *x) {
+    outlet_free(x->x_out);
+}
 
 // ─────────────────────────────────────
 extern "C" void setup_x0x2erev0x2efdn_tilde(void) {
-    fdn_class = class_new(gensym("x.rev.fdn~"), (t_newmethod)fdn_tilde_new, (t_method)fdn_tilde_free,
-                          sizeof(t_fdn_tilde), CLASS_DEFAULT, A_GIMME, 0);
+    fdn_class = class_new(gensym("x.rev.fdn~"), (t_newmethod)fdn_tilde_new,
+                          (t_method)fdn_tilde_free, sizeof(t_fdn_tilde), CLASS_DEFAULT, A_GIMME, 0);
 
     CLASS_MAINSIGNALIN(fdn_class, t_fdn_tilde, f);
 

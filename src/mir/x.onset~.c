@@ -1,6 +1,6 @@
 #include "onsetsds.h"
 
-#include <m_pd.h>
+#include "../xlab.h"
 #include <math.h>
 
 static t_class *onsetsds_tilde_class;
@@ -35,8 +35,9 @@ typedef struct _yin_tilde {
 
 // ─────────────────────────────────────
 static void onsetsds_tilde_restart(t_onsetsds_tilde *x) {
-    if (x->ods_data)
+    if (x->ods_data) {
         freebytes(x->ods_data, x->ods_data_size);
+    }
     x->ods_data_size = onsetsds_memneeded(x->onset_type, x->fftsize, x->medspan);
     x->ods_data = (float *)getbytes(x->ods_data_size);
     onsetsds_init(x->ODS, x->ods_data, ODS_FFT_FFTW3_R2C, x->onset_type, x->fftsize, x->medspan,
@@ -242,7 +243,7 @@ static void *onsetsds_tilde_new(t_symbol *s, int argc, t_atom *argv) {
     t_onsetsds_tilde *x = (t_onsetsds_tilde *)pd_new(onsetsds_tilde_class);
     x->fftsize = (argc > 0) ? atom_getint(argv) : 512;
     x->medspan = (argc > 1) ? atom_getint(argv + 1) : 20;
-    if (x->fftsize < 2 || (x->fftsize & (x->fftsize - 1)) != 0) {
+    if (x->fftsize < 2 || !xlab_is_power_of_two(x->fftsize)) {
         pd_error(x, "[x.onset~] FFT size must be a power of two; using 512");
         x->fftsize = 512;
     }

@@ -185,7 +185,8 @@ static void ambiroom_tilde_set(t_ambi_roomsim_tilde *x, t_symbol *s, int argc, t
         int maxReflectionOrder = atom_getint(argv);
         pd_assert(x, maxReflectionOrder > 0, "[x.spat.roomsim~] Max reflection order must be > 0");
         if (maxReflectionOrder > 7) {
-            logpost(x, 2, "[x.spat.roomsim~] Numbers higher than 7 is a very high reflection order");
+            logpost(x, 2,
+                    "[x.spat.roomsim~] Numbers higher than 7 is a very high reflection order");
         }
         ambi_roomsim_setMaxReflectionOrder(x->hAmbi, maxReflectionOrder);
     } else if (strcmp(method, "wallabscoeff") == 0) {

@@ -1,4 +1,4 @@
-#include "m_pd.h"
+#include "../xlab.h"
 
 #include <Analyzer.h>
 #include <Dilator.h>
@@ -59,8 +59,9 @@ typedef struct _loris_morph {
 // a completed job accesses the destination array or reports through Pd.
 static void loris_dilate_deliver(t_pd *obj, void *data) {
     std::unique_ptr<LorisMorphJob> job(static_cast<LorisMorphJob *>(data));
-    if (!obj)
+    if (!obj) {
         return;
+    }
 
     auto *x = reinterpret_cast<t_loris_dilate *>(obj);
     x->state->busy = false;
@@ -86,8 +87,9 @@ static void loris_dilate_deliver(t_pd *obj, void *data) {
     }
 
     const int count = std::min(dst_size, static_cast<int>(job->output.size()));
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < count; ++i) {
         dst_data[i].w_float = static_cast<t_float>(job->output[static_cast<size_t>(i)]);
+    }
 
     garray_redraw(dst_array);
     post("[x.loris.dilate] %.2f -> %.2f seconds", job->duration, job->output_duration);
@@ -103,8 +105,9 @@ static void loris_dilate_worker(LorisMorphJob *job, LorisDilateState *state) {
         Loris::PartialList partials = analyzer.analyze(job->input, job->samplerate);
 
         Loris::Dilator dilator;
-        for (size_t i = 0; i < job->initial_times.size(); ++i)
+        for (size_t i = 0; i < job->initial_times.size(); ++i) {
             dilator.insert(job->initial_times[i], job->target_times[i]);
+        }
         dilator.dilate(partials.begin(), partials.end());
 
         if (!partials.empty()) {
@@ -150,10 +153,14 @@ static int loris_get_array(t_loris_dilate *x, t_symbol *name, t_garray **array, 
 }
 
 // ─────────────────────────────────────
-static void loris_dilate_source(t_loris_dilate *x, t_symbol *s) { x->source = s; }
+static void loris_dilate_source(t_loris_dilate *x, t_symbol *s) {
+    x->source = s;
+}
 
 // ─────────────────────────────────────
-static void loris_dilate_destination(t_loris_dilate *x, t_symbol *s) { x->destination = s; }
+static void loris_dilate_destination(t_loris_dilate *x, t_symbol *s) {
+    x->destination = s;
+}
 
 // ─────────────────────────────────────
 static bool loris_dilate_set_times(t_loris_dilate *x, const char *name, int argc, t_atom *argv,
@@ -191,27 +198,31 @@ static double loris_dilate_warp_time(const std::vector<double> &initial,
     const auto position = std::lower_bound(initial.begin(), initial.end(), time);
     const size_t index = static_cast<size_t>(position - initial.begin());
     if (index == 0) {
-        if (initial[0] != 0.0)
+        if (initial[0] != 0.0) {
             return time * target[0] / initial[0];
+        }
         return target[0] + time - initial[0];
     }
-    if (index == initial.size())
+    if (index == initial.size()) {
         return target.back() + time - initial.back();
+    }
 
     const double amount = (time - initial[index - 1]) / (initial[index] - initial[index - 1]);
-    return target[index - 1] + amount * (target[index] - target[index - 1]);
+    return xlab_lerp(target[index - 1], target[index], amount);
 }
 
 // ─────────────────────────────────────
 static void loris_dilate_samplerate(t_loris_dilate *x, t_floatarg f) {
-    if (std::isfinite(f) && f > 0)
+    if (std::isfinite(f) && f > 0) {
         x->samplerate = f;
+    }
 }
 
 // ─────────────────────────────────────
 static void loris_dilate_resolution(t_loris_dilate *x, t_floatarg f) {
-    if (std::isfinite(f) && f > 0)
+    if (std::isfinite(f) && f > 0) {
         x->resolution = f;
+    }
 }
 
 // ─────────────────────────────────────
@@ -251,10 +262,12 @@ static void loris_dilate_process(t_loris_dilate *x, t_symbol *, int argc, t_atom
     t_garray *src_array = nullptr;
     t_word *src_data = nullptr;
     int src_size = 0;
-    if (!loris_get_array(x, x->source, &src_array, &src_size, &src_data))
+    if (!loris_get_array(x, x->source, &src_array, &src_size, &src_data)) {
         return;
-    if (src_size <= 0)
+    }
+    if (src_size <= 0) {
         return;
+    }
 
     if (!pd_findbyclass(x->destination, garray_class)) {
         pd_error(x, "[x.loris.dilate] destination '%s' not found", x->destination->s_name);
@@ -304,8 +317,9 @@ static void loris_dilate_process(t_loris_dilate *x, t_symbol *, int argc, t_atom
         job->target_times = std::move(target_times);
         job->input.resize(static_cast<size_t>(src_size));
         job->output.assign(static_cast<size_t>(output_samples), 0.0);
-        for (int i = 0; i < src_size; ++i)
+        for (int i = 0; i < src_size; ++i) {
             job->input[static_cast<size_t>(i)] = src_data[i].w_float;
+        }
 
         {
             std::lock_guard<std::mutex> lock(x->state->mutex);
@@ -355,13 +369,16 @@ static void *loris_dilate_new(t_symbol *, int argc, t_atom *argv) {
     x->resolution = 60.0;
     x->state = new LorisDilateState();
 
-    if (x->samplerate <= 0)
+    if (x->samplerate <= 0) {
         x->samplerate = 48000.0;
+    }
 
-    if (argc > 0 && argv[0].a_type == A_SYMBOL)
+    if (argc > 0 && argv[0].a_type == A_SYMBOL) {
         x->source = atom_getsymbol(argv);
-    if (argc > 1 && argv[1].a_type == A_SYMBOL)
+    }
+    if (argc > 1 && argv[1].a_type == A_SYMBOL) {
         x->destination = atom_getsymbol(argv + 1);
+    }
 
     return x;
 }

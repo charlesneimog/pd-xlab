@@ -7,7 +7,7 @@
 
 #include "DSP/ReverbController.h"
 #include "Programs.h"
-#include <m_pd.h>
+#include "../xlab.h"
 
 static t_class *cloudseed_class;
 
@@ -108,7 +108,7 @@ static bool cloudseed_normalized(t_cloudseed_tilde *x, const t_atom &atom, float
         pd_error(x, "x.rev.cloudseed~: expected a finite numeric value");
         return false;
     }
-    value = std::max(0.f, std::min(1.f, static_cast<float>(atom_getfloat(&atom))));
+    value = xlab_clampf(atom_getfloat(&atom), 0.f, 1.f);
     return true;
 }
 
@@ -159,7 +159,7 @@ static void cloudseed_mix(t_cloudseed_tilde *x, t_floatarg value) {
         pd_error(x, "x.rev.cloudseed~: mix expects a finite value (0..1)");
         return;
     }
-    x->state->mix = std::max(0.f, std::min(1.f, static_cast<float>(value)));
+    x->state->mix = xlab_clampf(value, 0.f, 1.f);
 }
 
 static void cloudseed_clear(t_cloudseed_tilde *x) {
