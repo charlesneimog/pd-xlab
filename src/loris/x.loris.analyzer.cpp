@@ -24,7 +24,13 @@ typedef struct _loris_anal {
 } t_loris_anal;
 
 // ─────────────────────────────────────
-enum t_loris_message_type { LORIS_BEGIN, LORIS_PARTIAL, LORIS_POINTS, LORIS_FINISH, LORIS_ERROR };
+enum t_loris_message_type {
+    LORIS_BEGIN,
+    LORIS_PARTIAL,
+    LORIS_POINTS,
+    LORIS_FINISH,
+    LORIS_ERROR
+};
 
 // ─────────────────────────────────────
 typedef struct _loris_message {

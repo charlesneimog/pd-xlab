@@ -16,7 +16,10 @@ static t_class *fdn_class;
 #define FDN_MAX_PREDELAY_MS 250.0f
 #define FDN_MAX_MOD_DEPTH_SAMPLES 3.0f
 
-enum { FDN_MATRIX_HADAMARD = 0, FDN_MATRIX_HOUSEHOLDER = 1 };
+enum {
+    FDN_MATRIX_HADAMARD = 0,
+    FDN_MATRIX_HOUSEHOLDER = 1
+};
 
 // ─────────────────────────────────────
 typedef struct _fdn_tilde {

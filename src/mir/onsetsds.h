@@ -122,7 +122,7 @@ typedef struct OnsetsDS {
     OdsPolarBuf *curr; // Current FFT frame, as polar
 
     float srate, ///< The sampling rate of the input audio. Set by onsetsds_init()
-        // Adaptive whitening params
+                 // Adaptive whitening params
         relaxtime, ///< Do NOT set this directly. Use onsetsds_setrelax() which will also update
                    ///< relaxcoef.
         relaxcoef, ///< Relaxation coefficient (memory coefficient). See also onsetsds_setrelax()

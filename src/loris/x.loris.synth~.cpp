@@ -67,7 +67,12 @@ struct LorisPlaybackLink {
 };
 
 // ─────────────────────────────────────
-enum class LorisTransport { Stopped, Playing, Paused, Ended };
+enum class LorisTransport {
+    Stopped,
+    Playing,
+    Paused,
+    Ended
+};
 
 // ─────────────────────────────────────
 struct LorisSynthState {

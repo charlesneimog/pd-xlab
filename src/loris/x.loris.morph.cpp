@@ -87,7 +87,11 @@ struct LorisMorphSource {
     LorisMorphPreparation preparation;
 };
 
-enum class LorisMorphAction { Morph, Distill, Synthesize };
+enum class LorisMorphAction {
+    Morph,
+    Distill,
+    Synthesize
+};
 
 struct LorisMorphJob {
     LorisMorphAction action;

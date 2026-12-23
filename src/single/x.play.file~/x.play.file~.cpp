@@ -503,7 +503,14 @@ static bool load_pcm_file(t_mar_tilde *x, const char *fullpath, AudioBuffer &dec
 #endif
 
 // ─────────────────────────────────────
-enum class AudioFormat { Unknown, Wave, Aiff, Mp3, Flac, Vorbis };
+enum class AudioFormat {
+    Unknown,
+    Wave,
+    Aiff,
+    Mp3,
+    Flac,
+    Vorbis
+};
 
 static AudioFormat audio_format(const char *filename) {
     const char *ext = strrchr(filename, '.');
